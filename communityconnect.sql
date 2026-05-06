@@ -2,8 +2,7 @@ CREATE DATABASE communityconnect;
 USE communityconnect;
 
 CREATE TABLE users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100),
+    id INT AUTO_INCREMENT PRIMARY KEY, 
     email VARCHAR(100) UNIQUE,
     password VARCHAR(255),
     role ENUM('user','admin')DEFAULT 'user'
@@ -24,4 +23,10 @@ CREATE TABLE requests (
     status ENUM('pending','approved','rejected') DEFAULT 'pending',
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (service_id) REFERENCES services(id)
+);
+CREATE TABLE password_resets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255),
+    token VARCHAR(255),
+    expires_at DATETIME
 );

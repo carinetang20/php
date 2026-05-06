@@ -1,24 +1,128 @@
 <?php
-include "db.php";
+include "../db.php";
 
-if (isset($_POST['register'])){
-    $name = $_POST['name'];
+if (isset($_POST['register'])) {
+
     $email = $_POST['email'];
     $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
 
-    $sql = "INSERT INTO users (name,email,password) VALUES ('$name','$email','$password')";
+   
+    $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
+    $stmt->bind_param("s", $email);
+    $stmt->execute();
+    $check = $stmt->get_result();
 
-    if ($conn->query($sql)){
-        echo "Registered successfully!";
-    }else {
-        echo "Error: " . $conn->error;
+    if ($check->num_rows > 0) {
+        echo "<script>alert('Email already exists!');</script>";
+    } else {
+
+        $stmt = $conn->prepare("INSERT INTO users (email, password) VALUES (?, ?)");
+        $stmt->bind_param("ss", $email, $password);
+
+        if ($stmt->execute()) {
+            echo "<script>alert('Registered successfully!');
+            window.location.href = 'login.php';
+            </script>";
+            exit();
+        } else {
+            echo "<script>alert('Error registering user');</script>";
+        }
     }
 }
 ?>
 
-<form method="POST">
-    Name: <input type="text" name="name" required><br>
-    Email: <input type="email" name="email" required><br>
-    Password: <input type="password" name="password" required><br>
-    <button name="register">Register</button>
-</form>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body {
+            background: white;
+        }
+
+        .card {
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+
+            <div class="card p-4 shadow">
+
+                <h3 class="text-center mb-3">Register</h3>
+
+                <form method="POST">
+
+                    <!-- EMAIL -->
+                    <div class="form-floating mb-3 position-relative">
+                        <input type="email" class="form-control ps-5" id="email" name="email" placeholder="Email" required>
+                        
+
+                        <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                    </div>
+
+                    <!-- PASSWORD -->
+                    <div class="form-floating mb-3 position-relative">
+                        <input type="password" class="form-control ps-5 pe-5" id="password" name="password" placeholder="Password" required autocomplete="new-password">
+                        
+
+                        <!-- lock icon -->
+                        <i class="bi bi-lock position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+
+                        <!-- eye toggle -->
+                        <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3 text-muted"
+                           style="cursor:pointer;"
+                           onclick="togglePassword()"></i>
+                    </div>
+
+                    <!-- BUTTON -->
+                    <button type="submit" name="register" class="btn btn-primary w-100">
+                        Register
+                    </button>
+
+                    <p class="mt-3 text-center">
+                        Already have an account? <a href="login.php">Login</a>
+                    </p>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    const passwordField = document.getElementById("password");
+    const icon = event.target;
+
+    if (passwordField.type === "password") {
+        passwordField.type = "text";
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
+    } else {
+        passwordField.type = "password";
+        icon.classList.remove("bi-eye-slash");
+        icon.classList.add("bi-eye");
+    }
+}
+</script>
+
+</body>
+</html>
+<?php
+include("../includes/footer.html");
+?>

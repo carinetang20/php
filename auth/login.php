@@ -1,44 +1,150 @@
 <?php
 session_start();
-include "db.php";
+
+include "../db.php";
+
 
 if (isset($_POST['login'])){
     $email = $_POST['email'];
     $password = $_POST['password'];
 
-    $result = $conn->query("SELECT * FROM users WHERE email='$email'");
+    $stmt = $conn->prepare("SELECT * FROM users WHERE email=?");
+    $stmt->bind_param("s",$email);
+    $stmt->execute();
+    $result = $stmt->get_result();
     $user = $result->fetch_assoc();
 
     if ($user && password_verify($password, $user['password'])){
         $_SESSION['user_id'] = $user['id'];
-        header("Location: services.php");
+        header("Location: ../dashboard.php");
+        exit();
     }else {
-        echo "Invalid login !";
+        $error = "Invalid email or password!"; 
     }
-
 }
 ?>
-
 <!DOCTYPE html>
 <html>
-    <head>
-        <title>Login</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+<head>
+<title>Login</title>
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-<div class="container mt-5">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body{
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+        }
+        label,h3,p{
+            color:white;
+        }
+
+
+.card {
+    border-radius: 16px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+
+.form-control {
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: white;
+}
+
+.form-control:focus {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    box-shadow: 0 0 0 2px #38bdf8;
+}
+
+
+.form-floating i {
+    pointer-events: none;
+    
+}
+
+
+.btn-primary {
+    background: #38bdf8;
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-primary:hover {
+    background: #0ea5e9;
+    transform: translateY(-2px);
+}
+
+
+a {
+    color: #38bdf8;
+    text-decoration: none;
+}
+a:hover {
+    text-decoration: underline;
+}
+
+      
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-dark ">
+<div class="container mt-4">
     <div class="row justify-content-center">
         <div class="col-md-4">
+
             <div class="card p-4 shadow">
-                <h3 class="text-center">Login</h3>
-                
-<form method="POST">
-     <input class="form-control mb-2" type="email" name="email" placeholder="Email">
 
-                    <input class="form-control mb-3" type="password" name="password" placeholder="Password">
+                <h3 class="text-center mb-3">Login</h3>
 
-                    <button class="btn btn-primary w-100" name="login">Login</button>
+                <form method="POST">
+
+                    <!-- EMAIL -->
+                    <div class="form-floating mb-3 position-relative">
+                        <input type="email" class="form-control ps-5" id="email" name="email" placeholder="Email" required>
+                        
+
+                        <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
+                    </div>
+
+                    <!-- PASSWORD -->
+                    <div class="form-floating mb-3 position-relative">
+                        <input type="password" class="form-control ps-5 pe-5" id="password" name="password" placeholder="Password" required autocomplete="new-password">
+                    <!-- lock icon -->
+                        <i class="bi bi-lock position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
+
+                        <!-- eye toggle -->
+                        <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3 text-white"
+                           style="cursor:pointer;"
+                           onclick="togglePassword(event)"></i>
+                    </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <input type="checkbox" name="rememberme">
+                        <label>Remember Me</label>
+                </div>
+                <p class="mb-0">
+                    <a href="forgot_password.php">Forgot password?</a>
+                    
+                </p>
+                </div>
+
+                <!-- BUTTON -->
+                <button type="submit" name="login" class="btn btn-primary w-100">
+                    Login
+
+                    </button>
+
+                    <p class="mt-3 text-center">
+                        Don't have an account? <a href="register.php">Register</a>
+                    </p>
+
                 </form>
 
             </div>
@@ -47,5 +153,52 @@ if (isset($_POST['login'])){
     </div>
 </div>
 
-</body>
-</html>
+<script>
+function togglePassword(event) {
+    const passwordField = document.getElementById("password");
+    const icon = event.target; // get what the user clicked
+
+    if (passwordField.type === "password") {
+        passwordField.type = "text";
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
+    } else {
+        passwordField.type = "password";
+        icon.classList.remove("bi-eye-slash");
+        icon.classList.add("bi-eye");
+    }
+}
+</script>
+
+<?php if (isset($error)): ?>
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div class="toast align-items-center text-bg-danger border-0 shadow">
+        <div class="d-flex">
+            <div class="toast-body">
+                <?= $error ?>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var toastEl = document.querySelector('.toast');
+
+    if (toastEl) {
+        var toast = new bootstrap.Toast(toastEl, {
+            delay: 3000
+        });
+
+        toast.show();
+    }
+});
+</script>
+<?php endif; ?>
+<?php
+include("../includes/footer.html");
+?>
+

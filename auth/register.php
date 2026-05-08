@@ -43,13 +43,63 @@ if (isset($_POST['register'])) {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
-        body {
-            background: white;
-        }
 
-        .card {
-            border-radius: 12px;
-        }
+     body{
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+    }
+    label,h3,p{
+        color:white;
+    }
+    .card {
+    border-radius: 16px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+
+.form-control {
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: white;
+}
+
+.form-control:focus {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    box-shadow: 0 0 0 2px #38bdf8;
+}
+
+
+.form-floating i {
+    pointer-events: none;
+    
+}
+
+
+.btn-primary {
+    background: #38bdf8;
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-primary:hover {
+    background: #0ea5e9;
+    transform: translateY(-2px);
+}
+
+
+a {
+    color: #38bdf8;
+    text-decoration: none;
+}
+a:hover {
+    text-decoration: underline;
+}
+       
+
+        
     </style>
 </head>
 
@@ -70,7 +120,7 @@ if (isset($_POST['register'])) {
                         <input type="email" class="form-control ps-5" id="email" name="email" placeholder="Email" required>
                         
 
-                        <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                        <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
                     </div>
 
                     <!-- PASSWORD -->
@@ -79,10 +129,10 @@ if (isset($_POST['register'])) {
                         
 
                         <!-- lock icon -->
-                        <i class="bi bi-lock position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                        <i class="bi bi-lock position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
 
                         <!-- eye toggle -->
-                        <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3 text-muted"
+                        <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3 text-white"
                            style="cursor:pointer;"
                            onclick="togglePassword()"></i>
                     </div>

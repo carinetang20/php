@@ -7,10 +7,8 @@ ini_set('display_errors', 1);
 include "../db.php";
 include "../includes/navbar.php";
 
-
-
 if (!isset($_SESSION['user_id'])){
-    header("Location:../auth/login.php");
+    header("Location: ../auth/login.php");
     exit();
 }
 
@@ -23,122 +21,240 @@ JOIN services ON services.id = requests.service_id
 WHERE user_id=?
 ");
 
-$stmt->bind_param("i",$user_id); // i = integer
+$stmt->bind_param("i", $user_id);
 $stmt->execute();
+
 $result = $stmt->get_result();
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Requests</title>
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Icons -->
+    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
-        body {
+
+        body{
             background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
         }
 
-        .page-title {
-            font-weight: 600;
+        .hero-section{
+            background: linear-gradient(135deg,#2563eb,#7c3aed);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
         }
 
-        .card {
-            border-radius: 16px;
+        .hero-section h1{
+            font-weight: bold;
+        }
+
+        .requests-card{
             background: #1e293b;
-            border: none;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
         }
 
-        .table {
-            border-radius: 12px;
-            overflow: hidden;
+        .table{
+            color: white;
+            margin-bottom: 0;
         }
 
-        .table thead {
-            background: #1e293b;
-        }
-
-        .table tbody tr {
-            background: #1e293b;
-            transition: 0.2s;
-        }
-
-        .table tbody tr:hover {
+        .table thead{
             background: #334155;
         }
 
-        .badge {
-            padding: 6px 12px;
-            font-size: 0.8rem;
-            border-radius: 8px;
+        .table thead th{
+            border: none;
+            padding: 18px;
+            font-size: 0.95rem;
         }
+
+        .table tbody tr{
+            transition: 0.2s;
+        }
+
+        .table tbody tr:hover{
+            background: rgba(255,255,255,0.03);
+        }
+
+        .table td{
+            border-color: rgba(255,255,255,0.05);
+            padding: 18px;
+            vertical-align: middle;
+        }
+
+        .service-name{
+            font-weight: 600;
+        }
+
+        .status-badge{
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-pending{
+            background: rgba(245,158,11,0.15);
+            color: #fbbf24;
+        }
+
+        .badge-approved{
+            background: rgba(34,197,94,0.15);
+            color: #4ade80;
+        }
+
+        .badge-rejected{
+            background: rgba(239,68,68,0.15);
+            color: #f87171;
+        }
+
+        .back-btn{
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-weight: 600;
+        }
+
+        .empty-box{
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-box i{
+            font-size: 4rem;
+        }
+
     </style>
+
 </head>
 
-<body class="text-white d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100">
 
-<div class="container mt-5">
+<div class="container py-5 flex-grow-1">
 
-    <!-- TITLE -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="page-title">
-            <i class="bi bi-list me-2"></i> My Requests
-        </h2>
+    <!-- HERO -->
+    <div class="hero-section d-flex justify-content-between align-items-center flex-wrap">
 
-        <!-- Back button -->
-        <a href="../dashboard.php" class="btn btn-outline-light btn-sm">
-            <i class="bi bi-arrow-left"></i> Back
-        </a>
+        <div>
+            <h1>
+                <i class="bi bi-list-check me-2"></i>
+                My Requests
+            </h1>
+
+            <p class="mb-0 mt-2">
+                Track all your submitted community service requests here.
+            </p>
+        </div>
+
+        <div class="mt-3 mt-md-0">
+            <a href="../dashboard.php" class="btn btn-light back-btn">
+                <i class="bi bi-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+
     </div>
 
-    <!-- CARD WRAPPER -->
-    <div class="card p-4 shadow">
+    <!-- REQUESTS TABLE -->
+    <div class="requests-card">
+
+        <?php if($result->num_rows > 0): ?>
 
         <div class="table-responsive">
-            <table class="table text-white align-middle mb-0">
+
+            <table class="table align-middle">
 
                 <thead>
                     <tr>
-                        <th>Service</th>
+                        <th>Service Name</th>
                         <th>Status</th>
                     </tr>
                 </thead>
 
                 <tbody>
-                <?php while($row = $result->fetch_assoc()):?>
+
+                <?php while($row = $result->fetch_assoc()): ?>
+
                     <tr>
-                        <td><?= $row['title'] ?></td>
+
+                        <td class="service-name">
+                            <?= $row['title'] ?>
+                        </td>
+
                         <td>
+
                             <?php
                             $status = $row['status'];
 
-                            if($status=="pending"){
-                                echo "<span class='badge bg-warning text-dark'>Pending</span>";
+                            if($status == "pending"){
+                                echo "<span class='status-badge badge-pending'>
+                                <i class='bi bi-hourglass-split me-1'></i> Pending
+                                </span>";
                             }
-                            if($status=="approved"){
-                                echo "<span class='badge bg-success'>Approved</span>";
+
+                            if($status == "approved"){
+                                echo "<span class='status-badge badge-approved'>
+                                <i class='bi bi-check-circle me-1'></i> Approved
+                                </span>";
                             }
-                            if($status=="rejected"){
-                                echo "<span class='badge bg-danger'>Rejected</span>";
+
+                            if($status == "rejected"){
+                                echo "<span class='status-badge badge-rejected'>
+                                <i class='bi bi-x-circle me-1'></i> Rejected
+                                </span>";
                             }
                             ?>
+
                         </td>
+
                     </tr>
+
                 <?php endwhile; ?>
+
                 </tbody>
 
             </table>
+
         </div>
+
+        <?php else: ?>
+
+        <div class="empty-box">
+
+            <i class="bi bi-inbox"></i>
+
+            <h3 class="mt-4">No Requests Yet</h3>
+
+            <p>
+                You have not joined any community services yet.
+            </p>
+
+        </div>
+
+        <?php endif; ?>
 
     </div>
 
 </div>
 
+<!-- FOOTER -->
+<?php include "../includes/footer.html"; ?>
+
 </body>
 </html>
-<?php include "../includes/footer.html"; ?>

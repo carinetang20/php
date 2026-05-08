@@ -1,6 +1,6 @@
 <?php
 session_start();
-include "../config.php"; 
+include "../config.php";
 include "../db.php";
 include "../includes/navbar.php";
 
@@ -10,133 +10,261 @@ if(!isset($_SESSION['user_id'])){
 }
 
 $search = "";
+
 if(isset($_GET['search'])){
     $search = $_GET['search'];
+
     $stmt = $conn->prepare("SELECT * FROM services WHERE title LIKE ?");
     $likeSearch = "%$search%";
-    $stmt->bind_param("s",$likeSearch);
+
+    $stmt->bind_param("s", $likeSearch);
     $stmt->execute();
+
     $result = $stmt->get_result();
+
 } else {
-    $result = $conn->query("SELECT * FROM services");
+    $result = $conn->query("SELECT * FROM services ORDER BY event_date ASC");
 }
 ?>
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Community Services</title>
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Icons -->
+    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
-        body {
-            background: #0f172a; /* modern dark blue */
+
+        body{
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
         }
 
-        .page-title {
-            font-weight: 600;
-            letter-spacing: 0.5px;
+        .hero-section{
+            background: linear-gradient(135deg,#2563eb,#7c3aed);
+            border-radius: 24px;
+            padding: 45px;
+            margin-bottom: 35px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
         }
 
-        .search-box {
-            border-radius: 12px;
-            overflow: hidden;
+        .hero-section h1{
+            font-weight: bold;
         }
 
-        .card {
+        .search-box{
             border-radius: 16px;
-            border: none;
-            transition: all 0.25s ease;
+            overflow: hidden;
             background: #1e293b;
         }
 
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        .search-box input{
+            background: transparent;
+            border: none;
+            color: white;
         }
 
-        .card h5 {
+        .search-box input:focus{
+            background: transparent;
+            color: white;
+            box-shadow: none;
+        }
+
+        .search-box input::placeholder{
+            color: #94a3b8;
+        }
+
+        .service-card{
+            background: #1e293b;
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 25px;
+            height: 100%;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card:hover{
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+        }
+
+        .service-icon{
+            width: 60px;
+            height: 60px;
+            background: rgba(59,130,246,0.15);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .service-icon i{
+            font-size: 1.5rem;
+            color: #60a5fa;
+        }
+
+        .service-title{
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .service-description{
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            min-height: 70px;
+        }
+
+        .event-date{
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .join-btn{
+            border-radius: 12px;
             font-weight: 600;
+            padding: 10px;
         }
 
-        .btn-success {
-            border-radius: 10px;
-            font-weight: 500;
+        .section-title{
+            font-weight: bold;
+            margin-bottom: 20px;
         }
 
-        .container {
-            max-width: 1100px;
+        .empty-box{
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            color: #94a3b8;
         }
+
     </style>
+
 </head>
 
-<body class="text-white d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100">
 
-<div class="container mt-5">
+<div class="container py-5 flex-grow-1">
 
-    <!-- TITLE -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="page-title">
-            <i class="bi bi-grid me-2"></i> Community Services
-        </h2>
+    <!-- HERO -->
+    <div class="hero-section text-center">
+
+        <h1>
+            <i class="bi bi-people-fill me-2"></i>
+            Community Services
+        </h1>
+
+        <p class="mt-3 mb-0">
+            Discover and join community activities, volunteer programs,
+            and local services around you.
+        </p>
+
     </div>
 
     <!-- SEARCH -->
-    <form method="GET" class="mb-4">
-        <div class="input-group search-box shadow-sm">
-            <span class="input-group-text bg-dark text-white border-0">
+    <form method="GET" class="mb-5">
+
+        <div class="input-group search-box shadow">
+
+            <span class="input-group-text bg-transparent border-0 text-white">
                 <i class="bi bi-search"></i>
             </span>
 
             <input 
-                type="text" 
-                class="form-control bg-dark text-white border-0" 
-                name="search" 
-                placeholder="Search services..."
+                type="text"
+                class="form-control"
+                name="search"
+                placeholder="Search for services..."
                 value="<?= $search ?>"
             >
 
             <button class="btn btn-primary px-4">
                 Search
             </button>
+
         </div>
+
     </form>
 
-    <!-- CARDS -->
+    <!-- TITLE -->
+    <h4 class="section-title">Available Services</h4>
+
+    <!-- SERVICES -->
     <div class="row g-4">
-        <?php foreach($result as $row): ?>
-        <div class="col-md-6 col-lg-4">
-            <div class="card p-4 shadow-sm h-100">
 
-                <h5 class="mb-2"><?= $row['title'] ?></h5>
+        <?php if($result->num_rows > 0): ?>
 
-                <p class="text-secondary small">
-                    <?= $row['description'] ?>
-                </p>
+            <?php foreach($result as $row): ?>
 
-                <p class="mb-3">
-                    <i class="bi bi-calendar-event me-1"></i>
-                    <b><?= $row['event_date'] ?></b>
-                </p>
+            <div class="col-md-6 col-lg-4">
 
-                <div class="mt-auto">
-                    <a href="join.php?id=<?= $row['id'] ?>" 
-                       class="btn btn-success w-100">
+                <div class="service-card">
+
+                    <div class="service-icon">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+
+                    <div class="service-title mb-2">
+                        <?= $row['title'] ?>
+                    </div>
+
+                    <div class="service-description mb-3">
+                        <?= $row['description'] ?>
+                    </div>
+
+                    <div class="event-date mb-4">
+                        <i class="bi bi-clock me-1"></i>
+                        <?= $row['event_date'] ?>
+                    </div>
+
+                    <a href="join.php?id=<?= $row['id'] ?>"
+                       class="btn btn-success w-100 join-btn">
+                        <i class="bi bi-check-circle me-1"></i>
                         Join Service
                     </a>
+
                 </div>
 
             </div>
-        </div>
-        <?php endforeach; ?>
+
+            <?php endforeach; ?>
+
+        <?php else: ?>
+
+            <div class="col-12">
+
+                <div class="empty-box">
+                    <i class="bi bi-inbox fs-1"></i>
+
+                    <h4 class="mt-3">No Services Found</h4>
+
+                    <p>
+                        Try searching with another keyword.
+                    </p>
+                </div>
+
+            </div>
+
+        <?php endif; ?>
+
     </div>
 
 </div>
 
+<!-- FOOTER -->
+<?php include "../includes/footer.html"; ?>
+
 </body>
 </html>
-<?php include "../includes/footer.html"; ?>

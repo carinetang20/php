@@ -14,9 +14,7 @@ if (!isset($_SESSION['user_id'])){
 
 $user_id = $_SESSION['user_id'];
 
-// Total services
-$totalServices = $conn->query("SELECT COUNT(*) as total FROM services")
-    ->fetch_assoc()['total'];
+
 
 // My requests
 $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id=?");
@@ -42,7 +40,14 @@ $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $totalRejected = $stmt->get_result()->fetch_assoc()['total'];
 
+$total = max($totalRequests, 1);
+
+$approvedPercent = ($totalApproved / $total) * 100;
+$pendingPercent = ($totalPending / $total) * 100;
+$rejectedPercent = ($totalRejected / $total) * 100;
+
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -58,6 +63,43 @@ $totalRejected = $stmt->get_result()->fetch_assoc()['total'];
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
+        .circle-chart{
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+
+    background:
+    conic-gradient(
+        #22c55e 0% <?= $approvedPercent ?>%,
+        #f59e0b <?= $approvedPercent ?>% <?= $approvedPercent + $pendingPercent ?>%,
+        #ef4444 <?= $approvedPercent + $pendingPercent ?>% 100%
+    );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+}
+
+.circle-inner{
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #111827;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    color: white;
+}
+
+.circle-inner h2{
+    margin: 0;
+    font-weight: bold;
+}
 
         body{
             background: #0f172a;
@@ -148,18 +190,47 @@ $totalRejected = $stmt->get_result()->fetch_assoc()['total'];
     <h4 class="section-title">Dashboard Overview</h4>
 
     <div class="row g-4">
+    
+<!-- Analytics Circle -->
+<div class="col-12 mb-4">
+    <div class="stat-card bg-blue shadow text-center">
 
-        <!-- Total Services -->
-        <div class="col-md-4">
-            <div class="stat-card bg-blue shadow">
-                <h6>Total Services</h6>
-                <div class="card-title"><?= $totalServices ?></div>
-                <i class="bi bi-grid"></i>
+        <h4 class="mb-4">Request Analytics</h4>
+
+        <div class="circle-chart mx-auto mb-4">
+            <div class="circle-inner">
+                <h2><?= $totalRequests ?></h2>
+                <small>Total</small>
             </div>
         </div>
 
+        <div class="d-flex justify-content-center gap-4 flex-wrap">
+
+            <div>
+                <span class="badge bg-success p-2">
+                    Approved <?= round($approvedPercent) ?>%
+                </span>
+            </div>
+
+            <div>
+                <span class="badge bg-warning text-dark p-2">
+                    Pending <?= round($pendingPercent) ?>%
+                </span>
+            </div>
+
+            <div>
+                <span class="badge bg-danger p-2">
+                    Rejected <?= round($rejectedPercent) ?>%
+                </span>
+            </div>
+
+        </div>
+    </div>
+</div>
+       
+
         <!-- My Requests -->
-        <div class="col-md-4">
+        <div class="col-md-6">
             <div class="stat-card bg-purple shadow">
                 <h6>My Requests</h6>
                 <div class="card-title"><?= $totalRequests ?></div>
@@ -168,7 +239,7 @@ $totalRejected = $stmt->get_result()->fetch_assoc()['total'];
         </div>
 
         <!-- Approved -->
-        <div class="col-md-4">
+        <div class="col-md-6">
             <div class="stat-card bg-green shadow">
                 <h6>Approved</h6>
                 <div class="card-title"><?= $totalApproved ?></div>

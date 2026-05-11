@@ -19,8 +19,9 @@ if (isset($_POST['login'])){
         header("Location: ../dashboard.php");
         exit();
     }else {
-        $error = "Invalid email or password!"; 
+        $error = "Invalid email or password!";
     }
+    
 }
 ?>
 <!DOCTYPE html>
@@ -182,8 +183,8 @@ function togglePassword(event) {
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     var toastEl = document.querySelector('.toast');

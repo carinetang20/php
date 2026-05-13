@@ -179,7 +179,7 @@ $rejectedPercent = ($totalRejected / $total) * 100;
 
 <div class="container py-5 flex-grow-1">
 
-    <!-- HERO -->
+ 
     <div class="dashboard-header text-center">
         <h1>Welcome to Community Connect</h1>
         <p class="mb-0 mt-3">

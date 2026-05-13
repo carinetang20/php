@@ -9,175 +9,161 @@ $root = (strpos($_SERVER['PHP_SELF'], '/user/') !== false ||
          : '';
 ?>
 
-<!-- Bootstrap Icons -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bootstrap Sidebar</title>
 
-<style>
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    .modern-navbar{
-        background: rgba(15,23,42,0.95);
-        backdrop-filter: blur(10px);
-        border-bottom: 1px solid rgba(255,255,255,0.08);
-        padding: 14px 0;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.25);
-    }
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    .brand-logo{
-        font-size: 1.3rem;
-        font-weight: bold;
-        color: white !important;
-        letter-spacing: 0.5px;
-    }
+    <style>
 
-    .brand-logo span{
-        color: #60a5fa;
-    }
-
-    .nav-btn{
-        border-radius: 12px;
-        padding: 8px 16px;
-        font-weight: 500;
-        transition: 0.25s ease;
-        border: 1px solid transparent;
-        background: transparent;
-    }
-
-    .nav-btn i{
-        margin-right: 5px;
-    }
-
-    /* Dashboard */
-    .btn-dashboard{
-        color: #38bdf8 !important;
-        border-color: rgba(56,189,248,0.35) !important;
-        background: rgba(56,189,248,0.08);
-    }
-
-    .btn-dashboard:hover{
-        background: #38bdf8 !important;
-        color: #000 !important;
-       
-    }
-
-    /* Services */
-    .btn-services{
-        color: #facc15 !important;
-        border-color: rgba(250,204,21,0.35) !important;
-        background: rgba(250,204,21,0.08);
-    }
-
-    .btn-services:hover{
-        background: #facc15 !important;
-        color: #000 !important;
-        
-    }
-
-    /* Requests */
-    .btn-requests{
-        color: #fb923c !important;
-        border-color: rgba(251,146,60,0.35) !important;
-        background: rgba(251,146,60,0.08);
-    }
-
-    .btn-requests:hover{
-        background: #fb923c !important;
-        color: #000 !important;
-        
-    }
-
-    /* Logout */
-    .btn-logout{
-        color: #ef4444 !important;
-        border-color: rgba(239,68,68,0.35) !important;
-        background: rgba(239,68,68,0.08);
-    }
-
-    .btn-logout:hover{
-        background: #ef4444 !important;
-        color: white !important;
-        
-    }
-
-    @media(max-width:768px){
-
-        .navbar-buttons{
-            margin-top: 15px;
-            width: 100%;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
+        body{
+            background:#0f172a;
+            overflow-x:hidden;
         }
 
-        .nav-btn{
-            flex: 1;
-            text-align: center;
+        .sidebar{
+            width:260px;
+            height:100vh;
+            position:fixed;
+            top:0;
+            left:-260px;
+            background:#1e293b;
+            transition:0.3s ease;
+            z-index:1000;
+            padding-top:20px;
         }
+
+        .sidebar.active{
+            left:0;
+        }
+
+        .sidebar .navbar-brand{
+            color:white;
+            font-size:1.4rem;
+            font-weight:bold;
+            padding-left:20px;
+        }
+
+        .sidebar .navbar-brand span{
+            color:#38bdf8;
+        }
+
+        .sidebar .nav-link{
+            color:#cbd5e1;
+            margin:8px 15px;
+            padding:12px 16px;
+            border-radius:12px;
+            transition:0.25s;
+            font-weight:500;
+        }
+
+        .sidebar .nav-link:hover{
+            background:#334155;
+            color:white;
+            transform:translateX(5px);
+        }
+
+        .sidebar .nav-link i{
+            margin-right:10px;
+        }
+
+        
+        .toggle-btn{
+            position:fixed;
+            top:15px;
+            left:15px;
+            z-index:1100;
+        }
+
+    </style>
+</head>
+
+<body>
+<button class="btn btn-info toggle-btn "
+        onclick="toggleSidebar()">
+        <i class="bi bi-list"></i>
+</button>
+
+
+<div class="sidebar" id="sidebar">
+<div class="position-relative mb-4 py-2">
+
+  
+<a class="navbar-brand d-block mt-5 pe-4" href="#">
+    Community <span>Connect</span>
+</a>
+
+</div>
+    
+    <ul class="nav flex-column">
+
+        <li class="nav-item">
+            <a href="dashboard.php" class="nav-link">
+                <i class="bi bi-house-door-fill"></i>
+                Dashboard
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="services.php" class="nav-link">
+                <i class="bi bi-grid-fill"></i>
+                Services
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="my_requests.php" class="nav-link">
+                <i class="bi bi-list-check"></i>
+                My Requests
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="profile.php" class="nav-link">
+                <i class="bi bi-person-circle"></i>
+                Profile
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="../auth/logout.php" class="nav-link text-danger">
+                <i class="bi bi-box-arrow-right"></i>
+                Logout
+            </a>
+        </li>
+
+    </ul>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+function toggleSidebar(){
+    let sidebar = document.getElementById("sidebar");
+    let menuBtn = document.getElementById("menuBtn");
+
+    sidebar.classList.toggle("active");
+
+    if(sidebar.classList.contains("active")){
+        menuBtn.style.display = "none";
+    }else{
+        menuBtn.style.display = "block";
     }
+}
 
-</style>
+</script>
 
-<nav class="navbar navbar-expand-lg modern-navbar">
-
-    <div class="container">
-
-        <!-- LOGO -->
-        <a class="navbar-brand brand-logo" href="<?= $root ?>dashboard.php">
-            <i class="bi bi-people-fill"></i>
-            Community <span>Connect</span>
-        </a>
-
-        <!-- MOBILE TOGGLE -->
-        <button class="navbar-toggler border-0 shadow-none"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarNav">
-
-            <span class="navbar-toggler-icon"></span>
-
-        </button>
-
-        <!-- NAVIGATION -->
-        <div class="collapse navbar-collapse justify-content-end"
-             id="navbarNav">
-
-            <div class="d-flex gap-2 navbar-buttons">
-
-                <a href="<?= $root ?>dashboard.php"
-                   class="btn nav-btn btn-dashboard">
-
-                    <i class="bi bi-house-door-fill"></i>
-                    Dashboard
-
-                </a>
-
-                <a href="<?= $root ?>user/services.php"
-                   class="btn nav-btn btn-services">
-
-                    <i class="bi bi-grid-fill"></i>
-                    Services
-
-                </a>
-
-                <a href="<?= $root ?>user/my_requests.php"
-                   class="btn nav-btn btn-requests">
-
-                    <i class="bi bi-list-check"></i>
-                    My Requests
-
-                </a>
-
-                <a href="<?= $root ?>auth/logout.php"
-                   class="btn nav-btn btn-logout">
-
-                    <i class="bi bi-box-arrow-right"></i>
-                    Logout
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</nav>
+</body>
+</html>

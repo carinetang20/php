@@ -14,10 +14,18 @@ if (isset($_POST['login'])){
     $result = $stmt->get_result();
     $user = $result->fetch_assoc();
 
+    $error = null;
     if ($user && password_verify($password, $user['password'])){
         $_SESSION['user_id'] = $user['id'];
-        header("Location: ../dashboard.php");
+        $_SESSION['role'] = $user['role'];
+        
+        if($user['role'] == 'admin'){
+            header("Location:../admin/adminDashboard.php");    
+        }else{
+            header("Location:../user/dashboard.php");
+        }
         exit();
+        
     }else {
         $error = "Invalid email or password!";
     }
@@ -96,7 +104,7 @@ a:hover {
 </head>
 
 <body class="d-flex flex-column min-vh-100 bg-dark ">
-<div class="container mt-4">
+<div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-4">
 
@@ -108,21 +116,19 @@ a:hover {
 
                     <!-- EMAIL -->
                     <div class="form-floating mb-3 position-relative">
-                        <input type="email" class="form-control ps-5" id="email" name="email" placeholder="Email" required>
-                        
-
+                        <input type="email" class="form-control ps-5" id="email" name="email">
                         <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
                     </div>
 
                     <!-- PASSWORD -->
                     <div class="form-floating mb-3 position-relative">
-                        <input type="password" class="form-control ps-5 pe-5" id="password" name="password" placeholder="Password" required autocomplete="new-password">
+                        <input type="password" class="form-control ps-5 pe-5" id="password" name="password" autocomplete="new-password">
                     <!-- lock icon -->
                         <i class="bi bi-lock position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
 
                         <!-- eye toggle -->
                         <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3 text-white"
-                           style="cursor:pointer;"
+                           style="cursor:pointer;z-index:9999;pointer-events:auto;"
                            onclick="togglePassword(event)"></i>
                     </div>
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -157,7 +163,7 @@ a:hover {
 <script>
 function togglePassword(event) {
     const passwordField = document.getElementById("password");
-    const icon = event.target; // get what the user clicked
+    const icon = event.currentTarget; // get what the user clicked
 
     if (passwordField.type === "password") {
         passwordField.type = "text";
@@ -170,8 +176,7 @@ function togglePassword(event) {
     }
 }
 </script>
-
-<?php if (isset($error)): ?>
+<?php if(!empty($error)):?>
 <div class="toast-container position-fixed top-0 end-0 p-3">
     <div class="toast align-items-center text-bg-danger border-0 shadow">
         <div class="d-flex">
@@ -182,6 +187,7 @@ function togglePassword(event) {
         </div>
     </div>
 </div>
+<?php endif; ?>
 
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -198,7 +204,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 });
 </script>
-<?php endif; ?>
 <?php
 include("../includes/footer.html");
 ?>

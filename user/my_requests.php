@@ -7,10 +7,6 @@ ini_set('display_errors', 1);
 include "../db.php";
 include "../includes/navbar.php";
 
-if (!isset($_SESSION['user_id'])){
-    header("Location: ../auth/login.php");
-    exit();
-}
 
 $user_id = $_SESSION['user_id'];
 
@@ -163,7 +159,7 @@ $result = $stmt->get_result();
         </div>
 
         <div class="mt-3 mt-md-0">
-            <a href="../dashboard.php" class="btn btn-light back-btn">
+            <a href="dashboard.php" class="btn btn-light back-btn">
                 <i class="bi bi-arrow-left"></i>
                 Back to Dashboard
             </a>

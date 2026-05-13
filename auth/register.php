@@ -13,7 +13,7 @@ if (isset($_POST['register'])) {
     $check = $stmt->get_result();
 
     if ($check->num_rows > 0) {
-        echo "<script>alert('Email already exists!');</script>";
+        echo "<script>alert('Email already exists! Proceed to login page.');window.location.href='login.php';</script>";
     } else {
 
         $stmt = $conn->prepare("INSERT INTO users (email, password) VALUES (?, ?)");
@@ -133,7 +133,7 @@ a:hover {
 
                         <!-- eye toggle -->
                         <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3 text-white"
-                           style="cursor:pointer;"
+                           style="cursor:pointer;z-index:9999;pointer-events:auto"
                            onclick="togglePassword()"></i>
                     </div>
 

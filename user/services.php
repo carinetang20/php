@@ -1,23 +1,22 @@
 <?php
 session_start();
-include "../config.php";
+error_reporting(E_ALL);
+ini_set('display_errors',1);
+include "../admin/config.php";
 include "../db.php";
 include "../includes/navbar.php";
 
-if(!isset($_SESSION['user_id'])){
-    header("Location: ../auth/login.php");
-    exit();
-}
+$user_id = $_SESSION['user_id'];
 
 $search = "";
+$likeSearch = "%";
 
-if(isset($_GET['search'])){
-    $search = $_GET['search'];
-
-    $stmt = $conn->prepare("SELECT * FROM services WHERE title LIKE ?");
+if(isset($_GET['search']) && !empty(trim($_GET['search']))){
+    $search = trim($_GET['search']);
     $likeSearch = "%$search%";
 
-    $stmt->bind_param("s", $likeSearch);
+    $stmt = $conn->prepare("SELECT * FROM services WHERE title LIKE ? OR description LIKE ?");
+    $stmt->bind_param("ss", $likeSearch,$likeSearch);
     $stmt->execute();
 
     $result = $stmt->get_result();
@@ -28,7 +27,7 @@ if(isset($_GET['search'])){
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 
 <head>
     <meta charset="UTF-8">

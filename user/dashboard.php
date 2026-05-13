@@ -4,11 +4,11 @@ session_start();
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-include "db.php";
-include "includes/navbar.php";
+include "../db.php";
+include "../includes/navbar.php";
 
 if (!isset($_SESSION['user_id'])){
-    header("Location: auth/login.php");
+    header("Location: ../auth/login.php");
     exit();
 }
 
@@ -270,7 +270,7 @@ $rejectedPercent = ($totalRejected / $total) * 100;
 </div>
 
 <!-- Footer -->
-<?php include "includes/footer.html"; ?>
+<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

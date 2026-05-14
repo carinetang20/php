@@ -8,6 +8,9 @@ $root = (strpos($_SERVER['PHP_SELF'], '/user/') !== false ||
          ? '../'
          : '';
 ?>
+<?php
+$currentPage = basename($_SERVER['PHP_SELF']);
+?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -44,7 +47,14 @@ $root = (strpos($_SERVER['PHP_SELF'], '/user/') !== false ||
 
         .sidebar.active{
             left:0;
+            
         }
+        .sidebar .nav-link.active{
+            background:#0ea5e9;
+            color:white;
+            border-radius:12px;
+        }
+        
 
         .sidebar .navbar-brand{
             color:white;
@@ -75,14 +85,14 @@ $root = (strpos($_SERVER['PHP_SELF'], '/user/') !== false ||
         .sidebar .nav-link i{
             margin-right:10px;
         }
-
-        
+       
         .toggle-btn{
             position:fixed;
             top:15px;
             left:15px;
             z-index:1100;
         }
+    
 
     </style>
 </head>
@@ -107,46 +117,52 @@ $root = (strpos($_SERVER['PHP_SELF'], '/user/') !== false ||
     <ul class="nav flex-column">
 
         <li class="nav-item">
-            <a href="dashboard.php" class="nav-link">
-                <i class="bi bi-house-door-fill"></i>
-                Dashboard
-            </a>
-        </li>
+    <a href="dashboard.php"
+       class="nav-link <?= ($currentPage == 'dashboard.php') ? 'active' : ''; ?>">
+        <i class="bi bi-house-door-fill"></i>
+        Dashboard
+    </a>
+</li>
 
-        <li class="nav-item">
-            <a href="services.php" class="nav-link">
-                <i class="bi bi-grid-fill"></i>
-                Services
-            </a>
-        </li>
+<li class="nav-item">
+    <a href="services.php"
+       class="nav-link <?= ($currentPage == 'services.php') ? 'active' : ''; ?>">
+        <i class="bi bi-grid-fill"></i>
+        Services
+    </a>
+</li>
 
-        <li class="nav-item">
-            <a href="my_requests.php" class="nav-link">
-                <i class="bi bi-list-check"></i>
-                My Requests
-            </a>
-        </li>
+<li class="nav-item">
+    <a href="my_requests.php"
+       class="nav-link <?= ($currentPage == 'my_requests.php') ? 'active' : ''; ?>">
+        <i class="bi bi-list-check"></i>
+        My Requests
+    </a>
+</li>
 
-        <li class="nav-item">
-            <a href="profile.php" class="nav-link">
-                <i class="bi bi-person-circle"></i>
-                Profile
-            </a>
-        </li>
+<li class="nav-item">
+    <a href="profile.php"
+       class="nav-link <?= ($currentPage == 'profile.php') ? 'active' : ''; ?>">
+        <i class="bi bi-person-circle"></i>
+        Profile
+    </a>
+</li>
 
-        <li class="nav-item">
-            <a href="../auth/logout.php" class="nav-link text-danger">
-                <i class="bi bi-box-arrow-right"></i>
-                Logout
-            </a>
-        </li>
+<li class="nav-item">
+    <a href="../user/settings.php"
+       class="nav-link <?= ($currentPage == 'settings.php') ? 'active' : ''; ?>">
+        <i class="bi bi-gear"></i>
+        Settings
+    </a>
+</li>
+<li class="nav-item">
+    <a href="../auth/login.php"
+       class="nav-link text-danger <?= ($currentPage == 'logout.php') ? 'active' : ''; ?>">
 
-        <li class="nav-item">
-            <a href="../user/settings.php" class="nav-link">
-                <i class="bi bi-gear"></i>
-                Settings
-            </a>
-        </li>
+       <i class="bi bi-box-arrow-right me-2"></i>
+        Logout
+    </a>
+</li>
 
     </ul>
 

@@ -51,6 +51,7 @@ if (isset($_POST['register'])) {
     label,h3,p{
         color:white;
     }
+
     .card {
     border-radius: 16px;
     background: rgba(255,255,255,0.05);
@@ -97,6 +98,10 @@ a {
 a:hover {
     text-decoration: underline;
 }
+.form-control::placeholder {
+    color: #e2e8f0 !important; /* soft white */
+    opacity: 0.5;
+}
        
 
         
@@ -114,6 +119,11 @@ a:hover {
                 <h3 class="text-center mb-3">Register</h3>
 
                 <form method="POST">
+                    <!-- NAME -->
+                     <div class="form-floating mb-3 position-relative">
+                        <input type="text" class="form-control ps-5" id="name" name="name" placeholder="Username" required>
+                        <i class="bi bi-person position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
+                     </div>
 
                     <!-- EMAIL -->
                     <div class="form-floating mb-3 position-relative">

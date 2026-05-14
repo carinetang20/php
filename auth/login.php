@@ -18,6 +18,8 @@ if (isset($_POST['login'])){
     if ($user && password_verify($password, $user['password'])){
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['role'] = $user['role'];
+        $_SESSION['name'] = $user['name'];
+        $_SESSION['email'] = $user['email'];
         
         if($user['role'] == 'admin'){
             header("Location:../admin/adminDashboard.php");    
@@ -26,8 +28,10 @@ if (isset($_POST['login'])){
         }
         exit();
         
-    }else {
-        $error = "Invalid email or password!";
+    }else if (empty($email) || empty($password)) {
+        $error = "Please fill out all fields !";
+    }else{
+        $error = "Invalid email or password !";
     }
     
 }
@@ -98,6 +102,10 @@ a {
 a:hover {
     text-decoration: underline;
 }
+.form-control::placeholder {
+    color: #e2e8f0 !important; 
+    opacity: 0.5;
+}
 
       
     </style>
@@ -116,13 +124,13 @@ a:hover {
 
                     <!-- EMAIL -->
                     <div class="form-floating mb-3 position-relative">
-                        <input type="email" class="form-control ps-5" id="email" name="email">
+                        <input type="text" class="form-control ps-5" id="email" name="email" placeholder="Email">
                         <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
                     </div>
 
                     <!-- PASSWORD -->
                     <div class="form-floating mb-3 position-relative">
-                        <input type="password" class="form-control ps-5 pe-5" id="password" name="password" autocomplete="new-password">
+                        <input type="password" class="form-control ps-5 pe-5" id="password" name="password" placeholder="Password" autocomplete="new-password">
                     <!-- lock icon -->
                         <i class="bi bi-lock position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
 

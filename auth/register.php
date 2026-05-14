@@ -1,33 +1,40 @@
 <?php
 include "../db.php";
+$error = "";
 
 if (isset($_POST['register'])) {
 
+    $name = $_POST['name'];
     $email = $_POST['email'];
-    $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+    $password_input = trim($_POST['password']);
 
-   
-    $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    $check = $stmt->get_result();
+    $role = "user";
+    if (empty($name) || empty($email) || empty($password_input)){
+        $error = "Please fill out all fields!";
+    }else{
+        $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+        $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $check = $stmt->get_result();
 
-    if ($check->num_rows > 0) {
-        echo "<script>alert('Email already exists! Proceed to login page.');window.location.href='login.php';</script>";
-    } else {
+        if ($check->num_rows > 0) {
+           $error = "Email already exists !"; 
+        } 
+        else {
 
-        $stmt = $conn->prepare("INSERT INTO users (email, password) VALUES (?, ?)");
-        $stmt->bind_param("ss", $email, $password);
-
+        $stmt = $conn->prepare("INSERT INTO users (email, password,role,name) VALUES (?,?,?,?)");
+        $stmt->bind_param("ssss",$email, $password,$role,$name);
         if ($stmt->execute()) {
             echo "<script>alert('Registered successfully!');
             window.location.href = 'login.php';
             </script>";
             exit();
-        } else {
-            echo "<script>alert('Error registering user');</script>";
+        }else {
+            $error = "Failed to register user !";
         }
     }
+}
 }
 ?>
 
@@ -99,7 +106,7 @@ a:hover {
     text-decoration: underline;
 }
 .form-control::placeholder {
-    color: #e2e8f0 !important; /* soft white */
+    color: #e2e8f0 !important; 
     opacity: 0.5;
 }
        
@@ -121,13 +128,13 @@ a:hover {
                 <form method="POST">
                     <!-- NAME -->
                      <div class="form-floating mb-3 position-relative">
-                        <input type="text" class="form-control ps-5" id="name" name="name" placeholder="Username" required>
+                        <input type="text" class="form-control ps-5" id="name" name="name" placeholder="Username">
                         <i class="bi bi-person position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
                      </div>
 
                     <!-- EMAIL -->
                     <div class="form-floating mb-3 position-relative">
-                        <input type="email" class="form-control ps-5" id="email" name="email" placeholder="Email" required>
+                        <input type="email" class="form-control ps-5" id="email" name="email" placeholder="Email">
                         
 
                         <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
@@ -135,7 +142,7 @@ a:hover {
 
                     <!-- PASSWORD -->
                     <div class="form-floating mb-3 position-relative">
-                        <input type="password" class="form-control ps-5 pe-5" id="password" name="password" placeholder="Password" required autocomplete="new-password">
+                        <input type="password" class="form-control ps-5 pe-5" id="password" name="password" placeholder="Password" autocomplete="new-password">
                         
 
                         <!-- lock icon -->
@@ -179,8 +186,35 @@ function togglePassword() {
         icon.classList.add("bi-eye");
     }
 }
-</script>
 
+</script>
+<?php if(!empty($error)):?>
+
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div class="toast show align-items-center text-bg-danger border-0 shadow" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">
+                <?= $error ?>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var toastEl = document.querySelector('.toast');
+
+    if (toastEl) {
+        var toast = new bootstrap.Toast(toastEl, {
+            delay: 3000
+        });
+
+        toast.show();
+    }
+});
+</script>
 </body>
 </html>
 <?php

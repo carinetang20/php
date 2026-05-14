@@ -141,9 +141,17 @@ $root = (strpos($_SERVER['PHP_SELF'], '/user/') !== false ||
             </a>
         </li>
 
+        <li class="nav-item">
+            <a href="../user/settings.php" class="nav-link">
+                <i class="bi bi-gear"></i>
+                Settings
+            </a>
+        </li>
+
     </ul>
 
 </div>
+
 
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

@@ -4,7 +4,7 @@ error_reporting(E_ALL);
 ini_set('display_errors',1);
 include "../admin/config.php";
 include "../db.php";
-include "../includes/navbar.php";
+include "../includes/sidebar.php";
 
 $user_id = $_SESSION['user_id'];
 

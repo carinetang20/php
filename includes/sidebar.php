@@ -1,19 +1,6 @@
-<?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-$root = (strpos($_SERVER['PHP_SELF'], '/user/') !== false ||
-         strpos($_SERVER['PHP_SELF'], '/auth/') !== false)
-         ? '../'
-         : '';
-?>
-<?php
-$currentPage = basename($_SERVER['PHP_SELF']);
-?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -117,45 +104,43 @@ $currentPage = basename($_SERVER['PHP_SELF']);
     <ul class="nav flex-column">
 
         <li class="nav-item">
-    <a href="dashboard.php"
-       class="nav-link <?= ($currentPage == 'dashboard.php') ? 'active' : ''; ?>">
-        <i class="bi bi-house-door-fill"></i>
-        Dashboard
-    </a>
-</li>
+            <a href="dashboard.php" class="nav-link <?php if(basename($_SERVER['PHP_SELF']) == 'dashboard.php') echo 'active';?>">
+            <i class="bi bi-house-door-fill"></i>
+            Dashboard
+            </a>
+        </li>
 
-<li class="nav-item">
-    <a href="services.php"
-       class="nav-link <?= ($currentPage == 'services.php') ? 'active' : ''; ?>">
-        <i class="bi bi-grid-fill"></i>
-        Services
-    </a>
-</li>
+        <li class="nav-item">
+            <a href="services.php"
+            class="nav-link <?php if(basename($_SERVER['PHP_SELF']) == 'services.php') echo 'active'; ?>">
+                <i class="bi bi-grid-fill"></i>
+                Services
+            </a>
+        </li>
 
-<li class="nav-item">
-    <a href="my_requests.php"
-       class="nav-link <?= ($currentPage == 'my_requests.php') ? 'active' : ''; ?>">
-        <i class="bi bi-list-check"></i>
-        My Requests
-    </a>
-</li>
+        <li class="nav-item">
+            <a href="my_requests.php"
+            class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'my_requests.php') echo 'active'; ?>">
+                <i class="bi bi-list-check"></i>
+                My Requests
+            </a>
+        </li>
 
 
-<li class="nav-item">
-    <a href="../user/settings.php"
-       class="nav-link <?= ($currentPage == 'settings.php') ? 'active' : ''; ?>">
-        <i class="bi bi-gear"></i>
-        Settings
-    </a>
-</li>
-<li class="nav-item">
-    <a href="../auth/login.php"
-       class="nav-link text-danger <?= ($currentPage == 'logout.php') ? 'active' : ''; ?>">
-
-       <i class="bi bi-box-arrow-right me-2"></i>
-        Logout
-    </a>
-</li>
+        <li class="nav-item">
+            <a href="../user/settings.php"
+            class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'settings.php') echo 'active'; ?>">
+                <i class="bi bi-gear"></i>
+                Settings
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="../auth/login.php"
+            class="nav-link text-danger">
+            <i class="bi bi-box-arrow-right me-2"></i>
+            Logout
+            </a>
+        </li>
 
     </ul>
 
@@ -169,15 +154,8 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 
 function toggleSidebar(){
     let sidebar = document.getElementById("sidebar");
-    let menuBtn = document.getElementById("menuBtn");
-
     sidebar.classList.toggle("active");
-
-    if(sidebar.classList.contains("active")){
-        menuBtn.style.display = "none";
-    }else{
-        menuBtn.style.display = "block";
-    }
+    
 }
 
 </script>

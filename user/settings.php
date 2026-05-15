@@ -1,7 +1,7 @@
 <?php
 session_start();
 include "db.php";
-include "../includes/navbar.php";
+include "../includes/sidebar.php";
 ?>
 
 <!DOCTYPE html>
@@ -67,7 +67,7 @@ include "../includes/navbar.php";
 </head>
 
 <body>
-<h2>Settings</h2>
+
 
 <div class="container d-flex justify-content-center align-items-center min-vh-100">
 

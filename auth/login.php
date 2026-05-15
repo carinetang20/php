@@ -15,20 +15,23 @@ if (isset($_POST['login'])){
     $user = $result->fetch_assoc();
 
     $error = null;
-    if ($user && password_verify($password, $user['password'])){
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['role'] = $user['role'];
-        $_SESSION['name'] = $user['name'];
-        $_SESSION['email'] = $user['email'];
-        
-        if($user['role'] == 'admin'){
-            header("Location:../admin/adminDashboard.php");    
-        }else{
-            header("Location:../user/dashboard.php");
-        }
-        exit();
-        
-    }else if (empty($email) || empty($password)) {
+    if ($user && password_verify($password, $user['password'])) {
+
+    
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['role'] = $user['role'];
+    $_SESSION['name'] = $user['name'];
+    $_SESSION['email'] = $user['email'];
+
+    
+    if ($user['role'] == 'admin') {
+        header("Location: ../admin/admin_dashboard.php");
+    } else {
+        header("Location: ../user/dashboard.php");
+    }
+    exit();
+
+}else if (empty($email) || empty($password)) {
         $error = "Please fill out all fields !";
     }else{
         $error = "Invalid email or password !";
@@ -175,12 +178,12 @@ function togglePassword(event) {
 
     if (passwordField.type === "password") {
         passwordField.type = "text";
-        icon.classList.remove("bi-eye");
-        icon.classList.add("bi-eye-slash");
-    } else {
-        passwordField.type = "password";
         icon.classList.remove("bi-eye-slash");
         icon.classList.add("bi-eye");
+    } else {
+        passwordField.type = "password";
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
     }
 }
 </script>

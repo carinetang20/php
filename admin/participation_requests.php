@@ -1,5 +1,7 @@
 <?php
-include "db.php";
+session_start();
+include "../db.php";
+include "admin_sidebar.php";
 if (isset($_GET['approve'])){
     $id = $_GET['approve'];
     $conn->query("UPDATE requests SET status='approved' WHERE id=$id");
@@ -20,3 +22,25 @@ while ($row = $result->fetch_assoc()){
 
 }
 ?>
+<!DOCTYPE html>
+<html>
+    <head>
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+    body{
+        background:#0f172a;
+        overflow-x:hidden;
+    }
+
+    </style>
+
+    </head>
+    <body>
+        
+    </body>
+</html>

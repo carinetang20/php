@@ -1,7 +1,6 @@
 <?php
-session_start();
+
 include "../db.php";
-include "admin_sidebar.php";
 
 
 // add program
@@ -92,10 +91,7 @@ $result = $conn->query("SELECT * FROM programs ORDER BY id DESC");
         h2{
             margin-bottom:20px;
         }
-        .main-content{
-            margin-left:260px;
-            padding:20px;
-        }
+       
         
     </style>
 
@@ -103,7 +99,7 @@ $result = $conn->query("SELECT * FROM programs ORDER BY id DESC");
 
 <body>
 
-<div class="main-content">
+
 <div class="container mt-2">
 
     <div class="container-box">

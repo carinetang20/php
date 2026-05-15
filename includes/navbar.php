@@ -17,7 +17,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bootstrap Sidebar</title>
+    <title>Sidebar</title>
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -140,13 +140,6 @@ $currentPage = basename($_SERVER['PHP_SELF']);
     </a>
 </li>
 
-<li class="nav-item">
-    <a href="profile.php"
-       class="nav-link <?= ($currentPage == 'profile.php') ? 'active' : ''; ?>">
-        <i class="bi bi-person-circle"></i>
-        Profile
-    </a>
-</li>
 
 <li class="nav-item">
     <a href="../user/settings.php"

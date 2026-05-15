@@ -5,7 +5,8 @@ CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY, 
     email VARCHAR(100) UNIQUE,
     password VARCHAR(255),
-    role ENUM('user','admin')DEFAULT 'user'
+    name VARCHAR(30),
+    role ('user','admin')DEFAULT 'user'
 );
 
 CREATE TABLE services (

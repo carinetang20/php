@@ -79,6 +79,11 @@ $service_id = $_GET['id'];
 </head>
 
 <body>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<a href="services.php" class="btn btn-outline-light ms-5 mt-5">
+    <i class="bi bi-arrow-left"></i>
+</a>
+<form method="POST">
 
 <div class="container py-5">
 
@@ -91,8 +96,7 @@ $service_id = $_GET['id'];
                 <h3 class="text-center mb-4 title">
                     Join Service
                 </h3>
-
-                <form method="POST">
+               
 
                     <!-- First Name -->
                     <div class="mb-3">
@@ -126,18 +130,18 @@ $service_id = $_GET['id'];
 
                             <button type="button"
                                     class="btn btn-outline-light qty-btn"
-                                    onclick="decreaseQty()">−</button>
+                                    onclick="decreasePax()">−</button>
 
                             <input type="text"
                                    id="pax"
                                    name="pax"
                                    class="form-control"
                                    value="1"
-                                   readonly>
+                                   >
 
                             <button type="button"
                                     class="btn btn-outline-light qty-btn"
-                                    onclick="increaseQty()">+</button>
+                                    onclick="increasePax()">+</button>
 
                         </div>  
                     </div>
@@ -165,18 +169,36 @@ $service_id = $_GET['id'];
                 </div>
 
                 </div>
-                <div class="mb-3">
-                    <label>Age</label><br>
-                    <input type="number" name="age" min="1">
+                <div class="mb-4">
+                        <label>Age</label>
 
-                </div>
+                        <div class="input-group">
+
+                            <button type="button"
+                                    class="btn btn-outline-light qty-btn"
+                                    onclick="decreaseAge()">−</button>
+
+                            <input type="text"
+                                   id="age"
+                                   name="age"
+                                   class="form-control"
+                                   value="18"
+                                   >
+
+                            <button type="button"
+                                    class="btn btn-outline-light qty-btn"
+                                    onclick="increaseAge()">+</button>
+
+                        </div>  
+                        <small id="ageMsg" style="color:red;"></small>
+                    </div>
                 <div class="mb-3">
                     <label>Address</label>
                     <input type="text" name="address" class="form-control" required>
                 </div>
                 <div class="mb-3">
                     <label>Emergency Contact</label>
-                    <input type="tel" name="phone" class="form-control" required>
+                    <input type="tel" name="emergency_contact" class="form-control" required>
                 </div>
                 <div class="mb-3">
                     <label>Occupation</label>
@@ -186,7 +208,7 @@ $service_id = $_GET['id'];
                     <input type="hidden" name="service_id" value="<?= $service_id ?>">
 
                     <!-- Submit -->
-                    <button type="submit" class="btn btn-custom w-100">
+                    <button type="submit" class="btn btn-custom w-100" onClick="onClick()">
                         Submit Request
                     </button>
 
@@ -201,19 +223,53 @@ $service_id = $_GET['id'];
 </div>
 
 <script>
-function increaseQty(){
+function increasePax(){
     let pax = document.getElementById("pax");
-    pax.value = parseInt(pax.value) + 1;
+    pax.value = (parseInt(pax.value) || 1) + 1;
+    
 }
 
-function decreaseQty(){
+function decreasePax(){
     let pax = document.getElementById("pax");
+    let current = parseInt(pax.value) || 1;
+    
+    if (current > 1){
+        pax.value = current - 1;
+    }
+}
+function increaseAge(){
+    let age = document.getElementById("age");
+    age.value = (parseInt(age.value) || 18) + 1; 
+}
+function decreaseAge(){
+    let age = document.getElementById("age");
+    let current = parseInt(age.value) || 18;
 
-    if (parseInt(pax.value) > 1){
-        pax.value = parseInt(pax.value) - 1;
+    if (current > 18){
+        age.value = current - 1;
     }
 }
 </script>
+<script>
+    document.getElementById("age").addEventListener("input",function (){
+        let value = parseInt(this.value);
+        let ageMsg = document.getElementById("ageMsg");
+
+        if (isNaN(value) || value < 18){
+            ageMsg.textContent = "Age must be at least 18.";
+        }else {
+            ageMsg.textContent = "";
+        }
+    });
+</script>
+<script>
+    function onClick(){
+        alert("Request submitted successfully !");
+       
+
+    }
+</script>
+<?php include("../includes/footer.html");?>
 
 </body>
 </html>

@@ -1,11 +1,16 @@
-
+<!DOCTYPE html>
+<html>
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sidebar</title>
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
         <style>
-         body{
+        body{
             background:#0f172a;
             overflow-x:hidden;
         }
@@ -71,19 +76,21 @@
         }
     
         </style>
-   
+    </head>
+   <body>
         <button class="btn btn-info toggle-btn"
             onclick="toggleSidebar()">
             <i class="bi bi-list"></i>
         </button>
+
         <div class="sidebar" id="sidebar">
-            <div class="position-relative mb-4 py-2">
+        <div class="position-relative mb-4 py-2">
 
   
         <a class="navbar-brand d-block mt-5 pe-4" href="#">
             Community <span>Connect</span>
         </a>
-        <div>
+    </div>
         <ul class="nav flex-column">
 
         <li class="nav-item">
@@ -124,18 +131,22 @@
         <li class="nav-item">
     <a href="../auth/login.php"
        class="nav-link text-danger">
-
        <i class="bi bi-box-arrow-right me-2"></i>
         Logout
     </a>
 </li>
+    </ul>
     </div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     function toggleSidebar(){
         let sidebar = document.getElementById("sidebar");
         sidebar.classList.toggle('active');
-        document.body.classList.toggle('sidebar-open');
+        
     }
 </script>
+</body>
+</html>
+
   

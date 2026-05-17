@@ -1,45 +1,15 @@
 <?php
-
+session_start();
 include "../db.php";
+include "admin_sidebar.php";
 
-
-// add program
-if(isset($_POST['submit'])){
-
-    $title = $_POST['title'];
-    $description = $_POST['description'];
-    $location = $_POST['location'];
-    $date = $_POST['date'];
-
-    $sql = "INSERT INTO programs(title, description, location, date)
-            VALUES('$title','$description','$location','$date')";
-
-    $conn->query($sql);
-
-    header("Location: community_services.php");
-    exit();
-}
-
-// delete program
-if(isset($_GET['delete'])){
-
-    $id = $_GET['delete'];
-
-    $conn->query("DELETE FROM programs WHERE id=$id");
-
-    header("Location: community_services.php");
-    exit();
-}
-
-// get all programs
-$result = $conn->query("SELECT * FROM programs ORDER BY id DESC");
 ?>
-
 <!DOCTYPE html>
 <html>
-<head>
-
-    <title>Community Services</title>
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Service</title>
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -49,7 +19,6 @@ $result = $conn->query("SELECT * FROM programs ORDER BY id DESC");
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
-
         body{
             background:#0f172a;
             color:white;
@@ -84,15 +53,6 @@ $result = $conn->query("SELECT * FROM programs ORDER BY id DESC");
             border:1px solid #38bdf8;
         }
 
-        textarea{
-            resize:none;
-        }
-
-        h2{
-            margin-bottom:20px;
-        }
-       
-        
     </style>
 
 </head>
@@ -223,7 +183,6 @@ $result = $conn->query("SELECT * FROM programs ORDER BY id DESC");
     </div>
             </div>
             </div>
-</div>
 <?php include("../includes/footer.html")?>
 </body>
 </html>

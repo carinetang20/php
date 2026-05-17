@@ -72,6 +72,9 @@ $service_id = $_GET['id'];
         .title {
             font-weight: bold;
         }
+        .radio{
+            color:white;
+        }
     </style>
 </head>
 
@@ -112,7 +115,7 @@ $service_id = $_GET['id'];
                     <!-- Phone -->
                     <div class="mb-3">
                         <label>Phone Number</label>
-                        <input type="text" name="phone" class="form-control" required>
+                        <input type="tel" name="phone" class="form-control" required>
                     </div>
 
                     <!-- Pax -->
@@ -136,10 +139,50 @@ $service_id = $_GET['id'];
                                     class="btn btn-outline-light qty-btn"
                                     onclick="increaseQty()">+</button>
 
-                        </div>
+                        </div>  
                     </div>
+                    <div class="mb-3">
 
-                    <!-- Hidden service ID -->
+                <label class="form-label d-block">Gender</label>
+
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input"
+                        type="radio"
+                        name="gender"
+                        value="Male"
+                        required>
+
+                    <label class="form-check-label">Male</label>
+                </div>
+
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input"
+                        type="radio"
+                        name="gender"
+                        value="Female">
+
+                    <label class="form-check-label">Female</label>
+                </div>
+
+                </div>
+                <div class="mb-3">
+                    <label>Age</label><br>
+                    <input type="number" name="age" min="1">
+
+                </div>
+                <div class="mb-3">
+                    <label>Address</label>
+                    <input type="text" name="address" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label>Emergency Contact</label>
+                    <input type="tel" name="phone" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label>Occupation</label>
+                    <input type="text" name="occupation" class="form-control" required>
+                </div>
+
                     <input type="hidden" name="service_id" value="<?= $service_id ?>">
 
                     <!-- Submit -->

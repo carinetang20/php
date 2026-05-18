@@ -1,7 +1,8 @@
 <?php
-
+session_start();
 ini_set('display_errors', 1);
 include "../db.php";
+
 
 $user_id = $_SESSION['user_id'];
 $service_id = $_GET['id'];
@@ -90,9 +91,9 @@ $service_id = $_GET['id'];
 <body>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <a href="services.php" class="btn btn-outline-light ms-5 mt-5">
-    <i class="bi bi-arrow-left"></i>
+    <i class="bi bi-arrow-left"> Back</i>
 </a>
-<form method="POST">
+<form method="POST" onsubmit="return submitForm()">
 
 <div class="container py-5">
 
@@ -216,8 +217,8 @@ $service_id = $_GET['id'];
 
                     <input type="hidden" name="service_id" value="<?= $service_id ?>">
 
-                    <!-- Submit -->
-                    <button type="submit" class="btn btn-custom w-100" onClick="onClick()">
+
+                    <button type="submit" class="btn btn-custom w-100">
                         Submit Request
                     </button>
 
@@ -272,8 +273,9 @@ function decreaseAge(){
     });
 </script>
 <script>
-    function onClick(){
+    function submitForm(){
         alert("Request submitted successfully !");
+        return true;
     }
 </script>
 <script>

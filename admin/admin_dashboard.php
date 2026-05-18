@@ -1,16 +1,14 @@
 <?php
 session_start();
 
-
 include "../db.php";
 include "admin_sidebar.php";
 
 if (!isset($_SESSION['user_id'])){
     header("Location:../auth/login.php");
+    exit();
 }
 $user_id = $_SESSION['user_id'];
-
-
 
 ?>
 <!DOCTYPE html>

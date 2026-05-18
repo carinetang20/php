@@ -26,8 +26,11 @@
             position:fixed;
             top:0;
             left:-260px;
-            background:#1e293b;
-            transition:0.3s ease;
+            background: rgba(30, 41, 59, 0.65);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 10px 0 40px rgba(0,0,0,0.5);
+            transition: 0.35s cubic-bezier(.4,2,.3,1);
             z-index:1000;
             padding-top:20px;
         }
@@ -36,10 +39,28 @@
             left:0;
             
         }
+        .sidebar::after{
+            content:"";
+            position:absolute;
+            top:0;
+            right:0;
+            width:1px;
+            height:100%;
+            background: linear-gradient(to bottom, transparent, rgba(56,189,248,0.3), transparent);
+        }
         .sidebar .nav-link.active{
-            background:#0ea5e9;
-            color:white;
-            border-radius:12px;
+            background: linear-gradient(135deg, rgba(56,189,248,0.25), rgba(124,58,237,0.2));
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+         .sidebar::after{
+            content:"";
+            position:absolute;
+            top:0;
+            right:0;
+            width:1px;
+            height:100%;
+            background: linear-gradient(to bottom, transparent, rgba(56,189,248,0.3), transparent);
         }
         
 
@@ -74,18 +95,52 @@
         }
        
         .toggle-btn{
-            position:fixed;
-            top:15px;
-            left:15px;
-            z-index:1100;
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            z-index: 2000;
+
+            width: 46px;
+            height: 46px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 14px;
+
+            background: rgba(255, 255, 255, 0.06); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+
+            border: 1px solid rgba(255, 255, 255, 0.12);
+
+            color: #e2e8f0;
+            font-size: 1.3rem;
+
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+
+            cursor: pointer;
+            transition: all 0.25s ease;
         }
-    
+        
+        .toggle-btn:hover{
+             background: rgba(255, 255, 255, 0.10);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+
+        }
+        
+        .toggle-btn:active{
+            transform:scale(0.95);
+        }
+
 
     </style>
 </head>
 
 <body>
-<button class="btn btn-info toggle-btn "
+<button class="toggle-btn"
         onclick="toggleSidebar()">
         <i class="bi bi-list"></i>
 </button>

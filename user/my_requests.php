@@ -7,7 +7,6 @@ ini_set('display_errors', 1);
 include "../db.php";
 include "../includes/sidebar.php";
 
-
 $user_id = $_SESSION['user_id'];
 
 $stmt = $conn->prepare("
@@ -27,245 +26,279 @@ $result = $stmt->get_result();
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Requests</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Requests</title>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <style>
-        
-        body{
-            background: #0f172a;
-            color: white;
-            opacity: 0;
-            transform: translateY(20px) scale(0.98);
-            filter: blur(8px);
-            animation: pageIn 0.6s ease forwards;
-        }
-        body.fade-out{
-            opacity: 0;
-            transition: opacity 0.5s ease;
-            transform: translateY(-20px) scale(1.02);
-            filter: blur(8px);
-            transition: 0.5s ease;
-        }
+<style>
 
-        @keyframes pageIn{
-        to{
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            filter: blur(0);
-        }
+html{
+    scroll-behavior: smooth;
 }
 
-        .hero-section{
-            background: linear-gradient(135deg,#2563eb,#7c3aed);
-            border-radius: 24px;
-            padding: 40px;
-            margin-bottom: 35px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-        }
 
-        .hero-section h1{
-            font-weight: bold;
-        }
+body{
+    background: radial-gradient(circle at top, #0f172a, #020617);
+    color: white;
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+    filter: blur(10px);
+    animation: pageIn 0.7s ease forwards;
+}
 
-        .requests-card{
-            background: #1e293b;
-            border-radius: 20px;
-            padding: 30px;
-            border: 1px solid rgba(255,255,255,0.05);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-        }
 
-        .table{
-            color: white;
-            margin-bottom: 0;
-        }
+@keyframes pageIn{
+    to{
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
 
-        .table thead{
-            background: #334155;
-        }
+body.fade-out{
+    opacity: 0;
+    transition: 0.5s ease;
+    transform: translateY(-20px);
+    filter: blur(10px);
+}
 
-        .table thead th{
-            border: none;
-            padding: 18px;
-            font-size: 0.95rem;
-        }
 
-        .table tbody tr{
-            transition: 0.2s;
-        }
+.hero-section{
+    background: rgba(37, 99, 235, 0.15);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 26px;
+    padding: 40px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+    position: relative;
+    overflow: hidden;
+}
 
-        .table tbody tr:hover{
-            background: rgba(255,255,255,0.03);
-        }
+.hero-section::before{
+    content:"";
+    position:absolute;
+    top:-50%;
+    left:-50%;
+    width:200%;
+    height:200%;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.08), transparent);
+    transform: rotate(25deg);
+    animation: shine 6s infinite linear;
+}
 
-        .table td{
-            border-color: rgba(255,255,255,0.05);
-            padding: 18px;
-            vertical-align: middle;
-        }
+@keyframes shine{
+    0%{transform: translateX(-50%) rotate(25deg);}
+    100%{transform: translateX(50%) rotate(25deg);}
+}
 
-        .service-name{
-            font-weight: 600;
-        }
+.hero-section h1{
+    font-weight: 800;
+}
 
-        .status-badge{
-            padding: 8px 14px;
-            border-radius: 12px;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
 
-        .badge-pending{
-            background: rgba(245,158,11,0.15);
-            color: #fbbf24;
-        }
+.requests-card{
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(14px);
+    border-radius: 22px;
+    padding: 25px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+}
 
-        .badge-approved{
-            background: rgba(34,197,94,0.15);
-            color: #4ade80;
-        }
 
-        .badge-rejected{
-            background: rgba(239,68,68,0.15);
-            color: #f87171;
-        }
+.table{
+    color: white;
+    margin-bottom: 0;
+}
 
-        .back-btn{
-            border-radius: 12px;
-            padding: 10px 18px;
-            font-weight: 600;
-        }
+.table thead{
+    background: rgba(51, 65, 85, 0.7);
+}
 
-        .empty-box{
-            text-align: center;
-            padding: 60px 20px;
-            color: #94a3b8;
-        }
+.table thead th{
+    border: none;
+    padding: 16px;
+}
 
-        .empty-box i{
-            font-size: 4rem;
-        }
+.table tbody tr{
+    transition: 0.25s ease;
+}
 
-    </style>
+.table tbody tr:hover{
+    background: rgba(255,255,255,0.05);
+    transform: scale(1.01);
+}
 
+.table td{
+    border-color: rgba(255,255,255,0.06);
+    padding: 16px;
+}
+
+
+.status-badge{
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(10px);
+}
+
+.badge-pending{
+    background: rgba(245,158,11,0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245,158,11,0.25);
+}
+
+.badge-approved{
+    background: rgba(34,197,94,0.15);
+    color: #4ade80;
+    border: 1px solid rgba(34,197,94,0.25);
+}
+
+.badge-rejected{
+    background: rgba(239,68,68,0.15);
+    color: #f87171;
+    border: 1px solid rgba(239,68,68,0.25);
+}
+
+
+.back-btn{
+    border-radius: 14px;
+    padding: 10px 18px;
+    font-weight: 600;
+    transition: 0.25s ease;
+}
+
+.back-btn:hover{
+    transform: translateY(-2px);
+}
+
+
+.empty-box{
+    text-align: center;
+    padding: 70px 20px;
+    color: #94a3b8;
+}
+
+.empty-box i{
+    font-size: 4rem;
+    opacity: 0.7;
+}
+
+</style>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
 
 <div class="container py-5 flex-grow-1">
 
-    <!-- HERO -->
-    <div class="hero-section d-flex justify-content-between align-items-center flex-wrap">
 
-        <div>
-            <h1>
-                <i class="bi bi-list-check me-2"></i>
-                My Requests
-            </h1>
+<div class="hero-section d-flex justify-content-between align-items-center flex-wrap">
 
-            <p class="mb-0 mt-2">
-                Track all your submitted community service requests here.
-            </p>
-        </div>
-
-        <div class="mt-3 mt-md-0">
-           <a href="#" onclick="changePage('dashboard.php')" class="btn btn-light back-btn">
-            <i class="bi bi-arrow-left"></i>
-            Back to Dashboard
-            </a>
-        </div>
-
+    <div>
+        <h1>
+            <i class="bi bi-list-check me-2"></i>
+            My Requests
+        </h1>
+        <p class="mb-0 mt-2 text-secondary">
+            Track your community service applications in real time.
+        </p>
     </div>
 
-    <!-- requests table -->
-    <div class="requests-card">
-
-        <?php if($result->num_rows > 0): ?>
-
-        <div class="table-responsive">
-
-            <table class="table align-middle">
-
-                <thead>
-                    <tr>
-                        <th>Service Name</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                <?php while($row = $result->fetch_assoc()): ?>
-
-                    <tr>
-
-                        <td class="service-name">
-                            <?= $row['title'] ?>
-                        </td>
-
-                        <td>
-
-                            <?php
-                            $status = $row['status'];
-
-                            if($status == "pending"){
-                                echo "<span class='status-badge badge-pending'>
-                                <i class='bi bi-hourglass-split me-1'></i> Pending
-                                </span>";
-                            }
-
-                            if($status == "approved"){
-                                echo "<span class='status-badge badge-approved'>
-                                <i class='bi bi-check-circle me-1'></i> Approved
-                                </span>";
-                            }
-
-                            if($status == "rejected"){
-                                echo "<span class='status-badge badge-rejected'>
-                                <i class='bi bi-x-circle me-1'></i> Rejected
-                                </span>";
-                            }
-                            ?>
-
-                        </td>
-
-                    </tr>
-
-                <?php endwhile; ?>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-        <?php else: ?>
-
-        <div class="empty-box">
-
-            <i class="bi bi-inbox"></i>
-
-            <h3 class="mt-4">No Requests Yet</h3>
-
-            <p>
-                You have not joined any community services yet.
-            </p>
-
-        </div>
-
-        <?php endif; ?>
-
+    <div class="mt-3 mt-md-0">
+        <a href="#" onclick="changePage('dashboard.php')" class="btn btn-light back-btn">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </a>
     </div>
 
 </div>
+
+
+<div class="requests-card">
+
+<?php if($result->num_rows > 0): ?>
+
+<div class="table-responsive">
+
+<table class="table align-middle">
+
+<thead>
+<tr>
+    <th>Service Name</th>
+    <th>Status</th>
+</tr>
+</thead>
+
+<tbody>
+
+<?php while($row = $result->fetch_assoc()): ?>
+
+<tr>
+
+    <td class="fw-semibold">
+        <?= $row['title'] ?>
+    </td>
+
+    <td>
+
+        <?php
+        $status = $row['status'];
+
+        if($status == "pending"){
+            echo "<span class='status-badge badge-pending'>
+                <i class='bi bi-hourglass-split'></i> Pending
+            </span>";
+        }
+
+        if($status == "approved"){
+            echo "<span class='status-badge badge-approved'>
+                <i class='bi bi-check-circle'></i> Approved
+            </span>";
+        }
+
+        if($status == "rejected"){
+            echo "<span class='status-badge badge-rejected'>
+                <i class='bi bi-x-circle'></i> Rejected
+            </span>";
+        }
+        ?>
+
+    </td>
+
+</tr>
+
+<?php endwhile; ?>
+
+</tbody>
+</table>
+
+</div>
+
+<?php else: ?>
+
+<div class="empty-box">
+    <i class="bi bi-inbox"></i>
+    <h3 class="mt-3">No Requests Yet</h3>
+    <p>Start by joining a community service program.</p>
+</div>
+
+<?php endif; ?>
+
+</div>
+
+</div>
+
 <script>
 function changePage(url){
     document.body.classList.add("fade-out");
@@ -275,7 +308,6 @@ function changePage(url){
     }, 500);
 }
 </script>
-
 
 <?php include "../includes/footer.html"; ?>
 

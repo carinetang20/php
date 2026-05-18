@@ -54,9 +54,9 @@ include "../db.php";
             }
         </script>
     
-
-    </body>
-</html>
-<?php
+            <?php
     include "../includes/footer.html";
     ?>
+    </body>
+</html>
+

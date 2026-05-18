@@ -126,10 +126,17 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
             <input 
                 type="text"
                 class="form-control"
+                id="searchInput"
                 name="search"
                 placeholder="Search for services..."
                 value="<?= $search ?>"
             >
+            <button
+                type="button"
+                class="btn btn-outline-secondary"
+                onclick="clearSearch()">
+                <i class="bi bi-x-lg"></i>
+            </button>
 
             <button class="btn btn-primary px-4">
                 Search
@@ -217,6 +224,11 @@ function changePage(url){
     setTimeout(() => {
         window.location.href = url;
     }, 500);
+}
+</script>
+<script>
+function clearSearch(){
+    document.getElementById("searchInput").value = "";
 }
 </script>
 <?php include "../includes/footer.html"?>

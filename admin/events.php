@@ -117,10 +117,7 @@ $total = mysqli_num_rows($result);
             <p class="mb-0">Manage and monitor all community events</p>
         </div>
 
-        <a href="add_event.php" class="btn btn-light">
-            <i class="bi bi-plus-circle"></i>
-            Add Event
-        </a>
+       
     </div>
 
     <div class="row g-3 mb-4">

@@ -91,10 +91,10 @@ if(isset($_POST['submit'])){
 </head>
 <body>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <a href="manage_services.php" class="btn btn-outline-light ms-5 mt-5">
-    <i class="bi bi-arrow-left"> Back</i>
-    </a>
-<form method="POST">
+    <a href="#" onclick="changePage('manage_services.php')" class="btn btn-outline-light ms-5 mt-5">
+    <i class="bi bi-arrow-left"></i> Back
+</a>
+<form method="POST" onSubmit="return submitForm(event)">
 
 <div class="container py-5">
 
@@ -140,6 +140,17 @@ function changePage(url){
     setTimeout(() => {
         window.location.href = url;
     }, 500);
+}
+function submitForm(event){
+    event.preventDefault(); 
+
+    document.body.classList.add("fade-out");
+
+    setTimeout(() => {
+        event.target.submit(); 
+    }, 500);
+
+    return false;
 }
 </script>
 <?php

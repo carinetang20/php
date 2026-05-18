@@ -101,18 +101,25 @@
             </a>
         </li>
         <li class="nav-item">
-            <a href="community_services.php"
-            class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'community_services.php') echo 'active';?>">
+            <a href="manage_services.php"
+            class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'manage_services.php') echo 'active';?>">
             <i class="bi bi-tools"></i>
-            Community Services
+            Manage Services
             </a>
         </li>
         <li class="nav-item">
-            <a href="participation_requests.php"
-            class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'participation_requests.php') echo 'active';?>">
+            <a href="volunteers.php"
+            class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'volunteers.php') echo 'active';?>">
             <i class="bi bi-people"></i>
-            Participation Requests
+            Volunteers
             </a>
+        </li>
+        <li class="nav-item">
+            <a href="events.php"
+            class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'events.php') echo 'active';?>">
+            <i class="bi bi-calendar-event"></i>
+            Events
+        </a>
         </li>
         <li class="nav-item">
             <a href="reports_analytics.php"
@@ -122,6 +129,13 @@
             </a>
         </li>
         <li class="nav-item">
+            <a href="messages_feedback.php"
+            class="nav-link <?php if(basename($_SERVER['PHP_SELF']) == 'messages_feedback.php') echo 'active';?>">
+            <i class="bi bi-chat-left-text"></i>
+            Messages / Feedback
+        </a>
+        </li>
+        <li class="nav-item">
             <a href="admin_settings.php"
                 class="nav-link <?php if(basename($_SERVER['PHP_SELF']) == 'admin_settings.php') echo 'active';?>">
                 <i class="bi bi-gear"></i>
@@ -129,14 +143,14 @@
             </a>
         </li>
         <li class="nav-item">
-    <a href="../auth/login.php"
-       class="nav-link text-danger">
-       <i class="bi bi-box-arrow-right me-2"></i>
-        Logout
-    </a>
-</li>
+            <a href="../auth/login.php"
+                class="nav-link text-danger">
+                <i class="bi bi-box-arrow-right me-2"></i>
+                Logout
+        </a>
+        </li>
     </ul>
-    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>

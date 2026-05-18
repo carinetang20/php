@@ -38,12 +38,30 @@ $result = $stmt->get_result();
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
-
+        
         body{
             background: #0f172a;
             color: white;
-            font-family: Arial, sans-serif;
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            filter: blur(8px);
+            animation: pageIn 0.6s ease forwards;
         }
+        body.fade-out{
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            transform: translateY(-20px) scale(1.02);
+            filter: blur(8px);
+            transition: 0.5s ease;
+        }
+
+        @keyframes pageIn{
+        to{
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+}
 
         .hero-section{
             background: linear-gradient(135deg,#2563eb,#7c3aed);
@@ -159,15 +177,15 @@ $result = $stmt->get_result();
         </div>
 
         <div class="mt-3 mt-md-0">
-            <a href="dashboard.php" class="btn btn-light back-btn">
-                <i class="bi bi-arrow-left"></i>
-                Back to Dashboard
+           <a href="#" onclick="changePage('dashboard.php')" class="btn btn-light back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Dashboard
             </a>
         </div>
 
     </div>
 
-    <!-- REQUESTS TABLE -->
+    <!-- requests table -->
     <div class="requests-card">
 
         <?php if($result->num_rows > 0): ?>
@@ -248,8 +266,17 @@ $result = $stmt->get_result();
     </div>
 
 </div>
+<script>
+function changePage(url){
+    document.body.classList.add("fade-out");
 
-<!-- FOOTER -->
+    setTimeout(() => {
+        window.location.href = url;
+    }, 500);
+}
+</script>
+
+
 <?php include "../includes/footer.html"; ?>
 
 </body>

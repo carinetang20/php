@@ -7,6 +7,8 @@ include "../includes/sidebar.php";
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings</title>
 
     <!-- Bootstrap -->
@@ -17,11 +19,26 @@ include "../includes/sidebar.php";
 
     <style>
         body{
-            background: linear-gradient(to bottom right, #111827, #000000);
-            min-height: 100vh;
+            background: #0f172a;
             color: white;
-            font-family: Arial, sans-serif;
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            filter: blur(8px);
+            animation: pageIn 0.6s ease forwards;
         }
+        body.fade-out{
+            opacity: 0;
+            transform: translateY(-20px) scale(1.02);
+            filter: blur(8px);
+            transition: 0.5s ease;
+        }
+        @keyframes pageIn{
+        to{
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+    }
 
         .profile-card{
             background: rgba(255,255,255,0.05);
@@ -89,24 +106,22 @@ include "../includes/sidebar.php";
         <!-- Buttons -->
         <div class="d-grid gap-3">
 
-            <button class="btn btn-outline-info option-btn">
+            <button onClick="changePage('edit_profile.php')" class="btn btn-outline-info option-btn">
                 <i class="bi bi-pencil-square me-2"></i>
                 Edit Profile
             </button>
 
-            <button class="btn btn-outline-warning option-btn">
+            <button onClick="changePage('change_password.php')" class="btn btn-outline-warning option-btn">
                 <i class="bi bi-lock-fill me-2"></i>
                 Change Password
             </button>
 
-            <button class="btn btn-outline-success option-btn">
+            <button onClick="changePage('update_profile.php')" class="btn btn-outline-success option-btn">
                 <i class="bi bi-image-fill me-2"></i>
                 Update Profile Picture
             </button>
 
         </div>
-
-        
 
         <!-- Logout -->
         <div class="mt-4">
@@ -119,6 +134,17 @@ include "../includes/sidebar.php";
     </div>
 
 </div>
+<script>
+function changePage(url){
+    document.body.classList.add("fade-out");
 
+    setTimeout(() => {
+        window.location.href = url;
+    }, 500);
+}
+</script>
 </body>
 </html>
+<?php
+include "../includes/footer.html";
+?>

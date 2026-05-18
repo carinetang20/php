@@ -1,7 +1,6 @@
 <?php
 session_start();
-error_reporting(E_ALL);
-ini_set('display_errors',1);
+
 include "../admin/config.php";
 include "../db.php";
 include "../includes/sidebar.php";
@@ -41,12 +40,33 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
+        html{
+            scroll-behavior: smooth;
+        }
 
         body{
             background: #0f172a;
             color: white;
-            font-family: Arial, sans-serif;
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            filter: blur(8px);
+            animation: pageIn 0.6s ease forwards;
         }
+        body.fade-out{
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            transform: translateY(-20px) scale(1.02);
+            filter: blur(8px);
+            transition: 0.5s ease;
+        }
+
+        @keyframes pageIn{
+        to{
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+}
 
         .hero-section{
             background: linear-gradient(135deg,#2563eb,#7c3aed);
@@ -157,7 +177,7 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
 
 <div class="container py-5 flex-grow-1">
 
-    <!-- HERO -->
+
     <div class="hero-section text-center">
 
         <h1>
@@ -172,7 +192,7 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
 
     </div>
 
-    <!-- SEARCH -->
+    
     <form method="GET" class="mb-5">
 
         <div class="input-group search-box shadow">
@@ -197,10 +217,10 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
 
     </form>
 
-    <!-- TITLE -->
+    
     <h4 class="section-title">Available Services</h4>
 
-    <!-- SERVICES -->
+   
     <div class="row g-4">
 
         <?php if($result->num_rows > 0): ?>
@@ -262,7 +282,16 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
 
 </div>
 
-<!-- FOOTER -->
+<script>
+function changePage(url){
+    document.body.classList.add("fade-out");
+
+    setTimeout(() => {
+        window.location.href = url;
+    }, 500);
+}
+</script>
+
 <?php include "../includes/footer.html"; ?>
 
 </body>

@@ -104,8 +104,26 @@ $rejectedPercent = ($totalRejected / $total) * 100;
         body{
             background: #0f172a;
             color: white;
-            font-family: Arial, sans-serif;
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            filter: blur(8px);
+            animation: pageIn 0.6s ease forwards;
         }
+        body.fade-out{
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            transform: translateY(-20px) scale(1.02);
+            filter: blur(8px);
+            transition: 0.5s ease;
+        }
+
+        @keyframes pageIn{
+        to{
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+}
 
         .dashboard-header{
             background: linear-gradient(135deg,#2563eb,#7c3aed);
@@ -268,7 +286,15 @@ $rejectedPercent = ($totalRejected / $total) * 100;
     </div>
 
 </div>
+<script>
+function changePage(url){
+    document.body.classList.add("fade-out");
 
+    setTimeout(() => {
+        window.location.href = url;
+    }, 500);
+}
+</script>
 
 <?php include "../includes/footer.html"; ?>
 

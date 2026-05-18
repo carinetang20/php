@@ -1,6 +1,5 @@
 <?php
-session_start();
-error_reporting(E_ALL);
+
 ini_set('display_errors', 1);
 include "../db.php";
 
@@ -20,8 +19,18 @@ $service_id = $_GET['id'];
         body {
             background: #0f172a;
             color: white;
-            font-family: Arial;
+            opacity: 1;
+            transition: opacity 0.5s ease;
         }
+
+        body.fade-out{
+            opacity:0;
+        }
+        @keyframes fadeIn {
+        to {
+            opacity: 1;
+        }
+}
 
         .card {
             background: #1e293b;
@@ -265,10 +274,18 @@ function decreaseAge(){
 <script>
     function onClick(){
         alert("Request submitted successfully !");
-       
-
     }
 </script>
+<script>
+function changePage(url){
+    document.body.classList.add("fade-out");
+
+    setTimeout(() => {
+        window.location.href = url;
+    }, 500);
+}
+</script>
+
 <?php include("../includes/footer.html");?>
 
 </body>

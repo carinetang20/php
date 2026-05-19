@@ -109,6 +109,40 @@ body{
     transform: scale(0.97);
 }
 
+.btn-danger{
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.35);
+    color: #f87171;
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    transition: 0.25s ease;
+    box-shadow: 0 4px 15px rgba(239,68,68,0.15);
+
+}
+.btn-danger:hover{
+    background:rgba(230, 93, 93, 0.15);
+    color: red;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(239,68,68,0.15);
+
+}
+.btn-warning{
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.35);
+    color: #60a5fa;
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 15px rgba(59,130,246,0.12);
+}
+
+.btn-warning:hover{
+    background: rgba(59,130,246,0.28);
+    border-color: rgba(96,165,250,0.55);
+    color: white;
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 8px 20px rgba(59,130,246,0.28);
+}
 
 .btn-glass-primary{
     background: rgba(59,130,246,0.25);
@@ -220,14 +254,14 @@ body{
                     <td>
                         <a href="#"
                            onclick="changePage('edit_program.php?id=<?= $row['id'] ?>')"
-                           class="btn btn-glass btn-sm">
+                           class="btn btn-glass btn-warning btn-sm">
                             <i class="bi bi-pencil-square"></i>
                         </a>
 
                         <a href="#"
                            onclick="if(confirm('Delete this program?')) changePage('community_services.php?delete=<?= $row['id'] ?>')"
-                           class="btn btn-glass btn-sm">
-                            <i class="bi bi-trash-fill"></i>
+                           class="btn btn-glass btn-danger btn-sm">
+                            <i class="bi bi-trash"></i>
                         </a>
                     </td>
                 </tr>

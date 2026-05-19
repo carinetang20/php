@@ -1,11 +1,72 @@
 <?php
 session_start();
-ini_set('display_errors', 1);
-include "../db.php";
+error_reporting(E_ALL);
 
+include "../db.php";
+include "../includes/sidebar.css";
+
+if (!isset($_SESSION['user_id'])) {
+    header("Location: ../login.php");
+    exit;
+}
 
 $user_id = $_SESSION['user_id'];
-$service_id = $_GET['id'];
+
+
+if (!isset($_GET['id'])) {
+    die("Invalid service ID.");
+}
+
+$service_id = intval($_GET['id']);
+
+
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    $firstName = trim($_POST['firstName']);
+    $lastName = trim($_POST['lastName']);
+    $email = trim($_POST['email']);
+    $phone = trim($_POST['phone']);
+    $pax = max(1, intval($_POST['pax']));
+    $gender = $_POST['gender'] ?? '';
+    $age = intval($_POST['age']);
+    $address = trim($_POST['address']);
+    $emergency = trim($_POST['emergency_contact']);
+    $occupation = trim($_POST['occupation']);
+    $service_id = intval($_POST['service_id']);
+
+   
+    if ($age < 18) {
+        die("Age must be at least 18.");
+    }
+
+    $stmt = $conn->prepare("
+        INSERT INTO service_requests 
+        (user_id, service_id, firstName, lastName, email, phone, pax, gender, age, address, emergency_contact, occupation)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ");
+
+    $stmt->bind_param(
+        "iissssisssss",
+        $user_id,
+        $service_id,
+        $firstName,
+        $lastName,
+        $email,
+        $phone,
+        $pax,
+        $gender,
+        $age,
+        $address,
+        $emergency,
+        $occupation
+    );
+
+    $stmt->execute();
+
+    header("Location: services.php?joined=1");
+    exit;
+}
 ?>
 
 <!DOCTYPE html>
@@ -13,282 +74,98 @@ $service_id = $_GET['id'];
 <head>
     <title>Join Service</title>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
     <style>
-        body {
-            background: #0f172a;
-            color: white;
-            opacity: 1;
-            transition: opacity 0.5s ease;
-        }
-
-        body.fade-out{
-            opacity:0;
-        }
-        @keyframes fadeIn {
-        to {
-            opacity: 1;
-        }
-}
+        body { background:#0f172a; color:white; }
 
         .card {
-            background: #1e293b;
-            border: none;
-            border-radius: 18px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-        }
-
-        h3,label {
-            margin-bottom: 6px;
-            font-weight: 500;
-            color: #cbd5e1;
+            background:#1e293b;
+            border:none;
+            border-radius:18px;
         }
 
         .form-control {
-            background: #0f172a;
-            border: 1px solid #334155;
-            color: white;
+            background:#0f172a;
+            border:1px solid #334155;
+            color:white;
         }
 
         .form-control:focus {
-            background: #0f172a;
-            color: white;
-            box-shadow: 0 0 0 2px #38bdf8;
-            border-color: #38bdf8;
+            box-shadow:0 0 0 2px #38bdf8;
         }
 
         .btn-custom {
-            background: #38bdf8;
-            border: none;
-            font-weight: 600;
-        }
-
-        .btn-custom:hover {
-            background: #0ea5e9;
+            background:#38bdf8;
+            font-weight:600;
         }
 
         .qty-btn {
-            width: 45px;
-            font-size: 18px;
-            font-weight: bold;
-        }
-
-        .input-group .form-control {
-            text-align: center;
-        }
-
-        .title {
-            font-weight: bold;
-        }
-        .radio{
-            color:white;
+            width:45px;
+            font-weight:bold;
         }
     </style>
 </head>
 
 <body>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
 <a href="services.php" class="btn btn-outline-light ms-5 mt-5">
-    <i class="bi bi-arrow-left"> Back</i>
+    ← Back
 </a>
-<form method="POST" onsubmit="return submitForm()">
 
 <div class="container py-5">
+<div class="row justify-content-center">
+<div class="col-md-6">
 
-    <div class="row justify-content-center">
+<div class="card p-4">
 
-        <div class="col-md-6">
+<h3 class="text-center mb-4">Join Service</h3>
 
-            <div class="card p-4">
+<form method="POST">
 
-                <h3 class="text-center mb-4 title">
-                    Join Service
-                </h3>
-               
+<input type="hidden" name="service_id" value="<?= $service_id ?>">
 
-                    <!-- First Name -->
-                    <div class="mb-3">
-                        <label>First Name</label>
-                        <input type="text" name="firstName" class="form-control" required>
-                    </div>
+<!-- Names -->
+<input type="text" name="firstName" class="form-control mb-2" placeholder="First Name" required>
+<input type="text" name="lastName" class="form-control mb-2" placeholder="Last Name" required>
 
-                    <!-- Last Name -->
-                    <div class="mb-3">
-                        <label>Last Name</label>
-                        <input type="text" name="lastName" class="form-control" required>
-                    </div>
+<!-- Email -->
+<input type="email" name="email" class="form-control mb-2" placeholder="Email" required>
 
-                    <!-- Email -->
-                    <div class="mb-3">
-                        <label>Email</label>
-                        <input type="email" name="email" class="form-control" required>
-                    </div>
+<!-- Phone -->
+<input type="text" name="phone" class="form-control mb-2" placeholder="Phone" required>
 
-                    <!-- Phone -->
-                    <div class="mb-3">
-                        <label>Phone Number</label>
-                        <input type="tel" name="phone" class="form-control" required>
-                    </div>
+<!-- Pax -->
+<input type="number" name="pax" class="form-control mb-2" min="1" value="1" required>
 
-                    <!-- Pax -->
-                    <div class="mb-4">
-                        <label>Number of Participants</label>
+<!-- Gender -->
+<div class="mb-2">
+    <label>Gender</label><br>
+    <input type="radio" name="gender" value="Male" required> Male
+    <input type="radio" name="gender" value="Female"> Female
+</div>
 
-                        <div class="input-group">
+<!-- Age -->
+<input type="number" name="age" class="form-control mb-2" min="18" placeholder="Age" required>
 
-                            <button type="button"
-                                    class="btn btn-outline-light qty-btn"
-                                    onclick="decreasePax()">−</button>
+<!-- Address -->
+<input type="text" name="address" class="form-control mb-2" placeholder="Address" required>
 
-                            <input type="text"
-                                   id="pax"
-                                   name="pax"
-                                   class="form-control"
-                                   value="1"
-                                   >
+<!-- Emergency -->
+<input type="text" name="emergency_contact" class="form-control mb-2" placeholder="Emergency Contact" required>
 
-                            <button type="button"
-                                    class="btn btn-outline-light qty-btn"
-                                    onclick="increasePax()">+</button>
+<!-- Occupation -->
+<input type="text" name="occupation" class="form-control mb-3" placeholder="Occupation" required>
 
-                        </div>  
-                    </div>
-                    <div class="mb-3">
+<button type="submit" class="btn btn-custom w-100">
+    Submit Request
+</button>
 
-                <label class="form-label d-block">Gender</label>
-
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input"
-                        type="radio"
-                        name="gender"
-                        value="Male"
-                        required>
-
-                    <label class="form-check-label">Male</label>
-                </div>
-
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input"
-                        type="radio"
-                        name="gender"
-                        value="Female">
-
-                    <label class="form-check-label">Female</label>
-                </div>
-
-                </div>
-                <div class="mb-4">
-                        <label>Age</label>
-
-                        <div class="input-group">
-
-                            <button type="button"
-                                    class="btn btn-outline-light qty-btn"
-                                    onclick="decreaseAge()">−</button>
-
-                            <input type="text"
-                                   id="age"
-                                   name="age"
-                                   class="form-control"
-                                   value="18"
-                                   >
-
-                            <button type="button"
-                                    class="btn btn-outline-light qty-btn"
-                                    onclick="increaseAge()">+</button>
-
-                        </div>  
-                        <small id="ageMsg" style="color:red;"></small>
-                    </div>
-                <div class="mb-3">
-                    <label>Address</label>
-                    <input type="text" name="address" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label>Emergency Contact</label>
-                    <input type="tel" name="emergency_contact" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label>Occupation</label>
-                    <input type="text" name="occupation" class="form-control" required>
-                </div>
-
-                    <input type="hidden" name="service_id" value="<?= $service_id ?>">
-
-
-                    <button type="submit" class="btn btn-custom w-100">
-                        Submit Request
-                    </button>
-
-                </form>
-
-            </div>
-
-        </div>
-
-    </div>
+</form>
 
 </div>
 
-<script>
-function increasePax(){
-    let pax = document.getElementById("pax");
-    pax.value = (parseInt(pax.value) || 1) + 1;
-    
-}
-
-function decreasePax(){
-    let pax = document.getElementById("pax");
-    let current = parseInt(pax.value) || 1;
-    
-    if (current > 1){
-        pax.value = current - 1;
-    }
-}
-function increaseAge(){
-    let age = document.getElementById("age");
-    age.value = (parseInt(age.value) || 18) + 1; 
-}
-function decreaseAge(){
-    let age = document.getElementById("age");
-    let current = parseInt(age.value) || 18;
-
-    if (current > 18){
-        age.value = current - 1;
-    }
-}
-</script>
-<script>
-    document.getElementById("age").addEventListener("input",function (){
-        let value = parseInt(this.value);
-        let ageMsg = document.getElementById("ageMsg");
-
-        if (isNaN(value) || value < 18){
-            ageMsg.textContent = "Age must be at least 18.";
-        }else {
-            ageMsg.textContent = "";
-        }
-    });
-</script>
-<script>
-    function submitForm(){
-        alert("Request submitted successfully !");
-        return true;
-    }
-</script>
-<script>
-function changePage(url){
-    document.body.classList.add("fade-out");
-
-    setTimeout(() => {
-        window.location.href = url;
-    }, 500);
-}
-</script>
-
-<?php include("../includes/footer.html");?>
+</div>
+</div>
+</div>
 
 </body>
 </html>

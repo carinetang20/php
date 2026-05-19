@@ -1,7 +1,9 @@
 <?php
 session_start();
 include "db.php";
-include "../includes/sidebar.php";
+include "../includes/header.php";
+include "../includes/sidebar.css";
+include "sidebar.php";
 ?>
 
 <!DOCTYPE html>
@@ -11,11 +13,6 @@ include "../includes/sidebar.php";
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Settings</title>
 
-<!-- Bootstrap -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-<!-- Bootstrap Icons -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
 <style>
 

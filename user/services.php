@@ -243,8 +243,6 @@ body{
 <body>
 
 <div class="container py-5">
-
-    
     <div class="hero-section text-center">
         <h1>
             <i class="bi bi-stars me-2"></i>
@@ -328,9 +326,7 @@ body{
             </div>
 
         <?php endif; ?>
-
     </div>
-
 </div>
 
 <?php include "../includes/footer.html"; ?>

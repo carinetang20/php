@@ -6,173 +6,204 @@ include "admin_sidebar.php";
 $search = "";
 $likeSearch = "%";
 
-if(isset($_GET['search']) && !empty(trim($_GET['search']))){
+if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     $search = trim($_GET['search']);
     $likeSearch = "%$search%";
 
-    $stmt = $conn->prepare("SELECT * FROM services WHERE title LIKE ? OR description LIKE ?");
-    $stmt->bind_param("ss", $likeSearch,$likeSearch);
+    $stmt = $conn->prepare("
+        SELECT * FROM services 
+        WHERE title LIKE ? OR description LIKE ?
+        ORDER BY event_date ASC
+    ");
+    $stmt->bind_param("ss", $likeSearch, $likeSearch);
     $stmt->execute();
-
     $result = $stmt->get_result();
-
 } else {
     $result = $conn->query("SELECT * FROM services ORDER BY event_date ASC");
 }
 ?>
+
 <!DOCTYPE html>
 <html>
-    <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Community Service</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Services</title>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <style>
-    .search-box{
-
-            border-radius: 16px;
-            overflow: hidden;
-            background: #1e293b;
-        }
-
-        .search-box input{
-            background: transparent;
-            border: none;
-            color: white;
-        }
-
-        .search-box input:focus{
-            background: transparent;
-            color: white;
-            box-shadow: none;
-        }
-
-        .search-box input::placeholder{
-            color: #94a3b8;
-        } 
-        body{
-            background: #0f172a;
-            color: white;
-            opacity: 0;
-            transform: translateY(20px) scale(0.98);
-            filter: blur(8px);
-            animation: pageIn 0.6s ease forwards;
-        }
-        body.fade-out{
-            opacity: 0;
-            transition: opacity 0.5s ease;
-            transform: translateY(-20px) scale(1.02);
-            filter: blur(8px);
-            transition: 0.5s ease;
-        }
-
-        @keyframes pageIn{
-        to{
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            filter: blur(0);
-        }
+<style>
+body{
+    background: radial-gradient(circle at top left, #0f172a, #020617);
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+    opacity:0;
+    transform: translateY(15px);
+    animation: pageIn 0.7s ease forwards;
 }
-        .container-box{
-            background:#1e293b;
-            padding:30px;
-            border-radius:15px;
-            margin-top:30px;
-        }
 
-        .table{
-            color:white;
-        }
+@keyframes pageIn{
+    to{
+        opacity:1;
+        transform: translateY(0);
+    }
+}
 
-        .table th{
-            background:#334155;
-        }
+.glass{
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+}
 
-        .form-control{
-            background:#1e293b;
-            color:white;
-            border:1px solid #475569;
-        }
 
-        .form-control:focus{
-            background:#1e293b;
-            color:white;
-            box-shadow:none;
-            border:1px solid #38bdf8;
-        }
+.search-box{
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 16px;
+    overflow: hidden;
+}
 
-    </style>
+.search-box input{
+    background: transparent;
+    border: none;
+    color: white;
+}
 
+.search-box input:focus{
+    box-shadow: none;
+    background: transparent;
+    color: white;
+}
+
+.search-box input::placeholder{
+    color: #94a3b8;
+}
+
+
+.btn-glass{
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: white;
+    border-radius: 14px;
+    transition: 0.25s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+
+.btn-glass:hover{
+    background: rgba(255,255,255,0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    color: white;
+}
+
+.btn-glass:active{
+    transform: scale(0.97);
+}
+
+
+.btn-glass-primary{
+    background: rgba(59,130,246,0.25);
+    border: 1px solid rgba(59,130,246,0.35);
+}
+
+.btn-glass-primary:hover{
+    background: rgba(59,130,246,0.35);
+}
+
+.table{
+    color: white;
+}
+
+.table thead{
+    background: rgba(255,255,255,0.08);
+}
+
+.table tbody tr{
+    transition: 0.2s;
+}
+
+.table tbody tr:hover{
+    background: rgba(255,255,255,0.05);
+    transform: scale(1.01);
+}
+
+
+.fade-out{
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: 0.4s ease;
+}
+</style>
 </head>
 
-<body> 
+<body>
 
-   <div class="d-flex justify-content-between align-items-center mt-3 px-3">
-    
-    <form method="GET" class="w-100 me-3">
-        <div class="input-group search-box shadow">
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
 
-            <span class="input-group-text bg-transparent border-0 text-white">
-                <i class="bi bi-search"></i>
-            </span>
+       
+        <form method="GET" class="w-75">
+            <div class="input-group search-box shadow-sm">
 
-            <input 
-                type="text"
-                class="form-control"
-                id="searchInput"
-                name="search"
-                placeholder="Search for services..."
-                value="<?= $search ?>"
-            >
-            <button
-                type="button"
-                class="btn btn-outline-secondary"
-                onclick="clearSearch()">
-                <i class="bi bi-x-lg"></i>
-            </button>
+                <span class="input-group-text bg-transparent border-0 text-white">
+                    <i class="bi bi-search"></i>
+                </span>
 
-            <button class="btn btn-primary px-4">
-                Search
-            </button>
+                <input type="text"
+                       class="form-control"
+                       name="search"
+                       id="searchInput"
+                       placeholder="Search services..."
+                       value="<?= htmlspecialchars($search) ?>">
 
-        </div>
-    </form>
+                <button type="button"
+                        class="btn btn-glass btn-sm"
+                        onclick="clearSearch()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
 
-   
-    <a href="add_services.php" 
-       class="btn btn-outline-light flex-shrink-0">
-        <i class="bi bi-plus-circle"></i>
-        Add Service
-    </a>
+                <button class="btn btn-glass btn-glass-primary px-4">
+                    <i class="bi bi-search"></i> Search
+                </button>
 
-</div> 
-    <div class="container-box mt-4">
+            </div>
+        </form>
 
-        <h3>
-            <i class="bi bi-kanban-fill"></i>
-            Program List
-        </h3>
+       
+        <a href="add_services.php"
+           class="btn btn-glass px-4 ms-3">
+            <i class="bi bi-plus-circle"></i> Add Service
+        </a>
 
-        <table class="table table-bordered table-hover mt-3">
+    </div>
+
+    <div class="glass">
+
+        <h4 class="mb-3">
+            <i class="bi bi-kanban"></i> Program List
+        </h4>
+
+        <div class="table-responsive">
+        <table class="table table-borderless align-middle">
 
             <thead>
-
                 <tr>
                     <th>ID</th>
                     <th>Title</th>
                     <th>Description</th>
                     <th>Location</th>
                     <th>Date</th>
-                    <th width="150">Action</th>
+                    <th>Action</th>
                 </tr>
-
             </thead>
 
             <tbody>
@@ -180,31 +211,25 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
             <?php while($row = $result->fetch_assoc()){ ?>
 
                 <tr>
-
                     <td><?= $row['id'] ?></td>
-                    <td><?= $row['title'] ?></td>
-                    <td><?= $row['description'] ?></td>
-                    <td><?= $row['location'] ?></td>
+                    <td><?= htmlspecialchars($row['title']) ?></td>
+                    <td><?= htmlspecialchars($row['description']) ?></td>
+                    <td><?= htmlspecialchars($row['location']) ?></td>
                     <td><?= $row['date'] ?></td>
+
                     <td>
-
-                        <a href= "#"
-                        onClick="changePage('edit_program.php?id=<?= $row['id'] ?>')"
-                        class="btn btn-warning btn-sm">
-
-                           <i class="bi bi-pencil-square"></i>
+                        <a href="#"
+                           onclick="changePage('edit_program.php?id=<?= $row['id'] ?>')"
+                           class="btn btn-glass btn-sm">
+                            <i class="bi bi-pencil-square"></i>
                         </a>
 
                         <a href="#"
-                        onClick="if(confirm('Delete this program?')){changePage('community_services.php?delete<?= $row['id'] ?>');}"
-                           class="btn btn-danger btn-sm"
-                           onclick="return confirm('Delete this program?')">
-
-                           <i class="bi bi-trash-fill"></i>
+                           onclick="if(confirm('Delete this program?')) changePage('community_services.php?delete=<?= $row['id'] ?>')"
+                           class="btn btn-glass btn-sm">
+                            <i class="bi bi-trash-fill"></i>
                         </a>
-
                     </td>
-
                 </tr>
 
             <?php } ?>
@@ -212,27 +237,24 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
             </tbody>
 
         </table>
-
         </div>
+
     </div>
+
 </div>
 
 <script>
 function changePage(url){
     document.body.classList.add("fade-out");
-
-    setTimeout(() => {
-        window.location.href = url;
-    }, 500);
+    setTimeout(() => window.location.href = url, 400);
 }
-</script>
-<script>
+
 function clearSearch(){
     document.getElementById("searchInput").value = "";
 }
 </script>
-<?php include "../includes/footer.html"?>
+
+<?php include "../includes/footer.html"; ?>
+
 </body>
 </html>
-
-

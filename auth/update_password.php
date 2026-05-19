@@ -27,5 +27,5 @@ if ($row = $result->fetch_assoc()){
 }
 ?>
 <?php
-include ("footer.html");
+include ("../includes/footer.html");
 ?>

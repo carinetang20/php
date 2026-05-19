@@ -13,50 +13,292 @@ if (!isset($_POST['email'])) {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
-         label,h3,p{
-            color:white;
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.15), transparent 30%),
+                #020617;
+
+            overflow: hidden;
+            position: relative;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-family: 'Segoe UI', sans-serif;
+
+            animation: pageIn 0.8s ease;
         }
-.card {
-    border-radius: 16px;
-    background: rgba(255,255,255,0.05);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.1);
+
+        @keyframes pageIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+                filter: blur(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: rgba(56, 189, 248, 0.12);
+            border-radius: 50%;
+            filter: blur(100px);
+
+            top: -100px;
+            left: -100px;
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(168, 85, 247, 0.12);
+            border-radius: 50%;
+            filter: blur(100px);
+
+            bottom: -100px;
+            right: -100px;
+        }
+
+        label,
+        h3,
+        p {
+            color: white;
+        }
+
+
+        .card {
+
+    border-radius: 32px;
+
+    background: rgba(255,255,255,0.045);
+
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+
+    border: 1px solid rgba(255,255,255,0.10);
+
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.45),
+        inset 0 1px 1px rgba(255,255,255,0.08),
+        inset 0 -1px 1px rgba(255,255,255,0.03);
+
+    position: relative;
+    overflow: hidden;
+
+    transition:
+        transform 0.45s ease,
+        box-shadow 0.45s ease,
+        border 0.45s ease;
+
+    animation: floatCard 5s ease-in-out infinite;
 }
 
-.form-control {
-    background: rgba(255,255,255,0.08);
-    border: none;
-    color: white;
+
+.card::before{
+    content:"";
+    position:absolute;
+
+    width:220%;
+    height:220%;
+
+    background:linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.08),
+        transparent
+    );
+
+    transform:rotate(25deg);
+
+    top:-140%;
+    left:-140%;
+
+    animation:shine 8s linear infinite;
 }
 
-.form-control:focus {
-    background: rgba(255,255,255,0.1);
-    color: white;
-    box-shadow: 0 0 0 2px #38bdf8;
+.card::after{
+    content:"";
+    position:absolute;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:1px;
+
+    background:linear-gradient(
+        to right,
+        transparent,
+        rgba(255,255,255,0.6),
+        transparent
+    );
+}
+.card:hover{
+
+    transform:
+        perspective(1000px)
+        rotateX(4deg)
+        rotateY(-4deg)
+        translateY(-12px)
+        scale(1.02);
+
+    border:1px solid rgba(56,189,248,0.35);
+
+    box-shadow:
+        0 25px 60px rgba(0,0,0,0.65),
+        0 0 30px rgba(56,189,248,0.18),
+        0 0 80px rgba(56,189,248,0.08);
 }
 
 
-.form-floating i {
-    pointer-events: none;
-    
-}
-.btn-primary {
-    background: #38bdf8;
-    border: none;
-    transition: 0.3s;
+@keyframes floatCard{
+    0%{
+        transform:translateY(0px);
+    }
+
+    50%{
+        transform:translateY(-4px);
+    }
+
+    100%{
+        transform:translateY(0px);
+    }
 }
 
-.btn-primary:hover {
-    background: #0ea5e9;
-    transform: translateY(-2px);
+
+@keyframes shine{
+    100%{
+        top:140%;
+        left:140%;
+    }
 }
 
-a {
-    color: #38bdf8;
-    text-decoration: none;
+        .form-control {
+             height:58px;
+
+    border-radius:18px;
+
+    background:rgba(255,255,255,0.05) !important;
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    color:white !important;
+
+    padding-left:50px;
+
+    transition:0.3s ease;
+
+    backdrop-filter:blur(10px);
+        }
+
+        .form-control:focus {
+            background:rgba(255,255,255,0.07) !important;
+
+    border-color:rgba(56,189,248,0.7);
+
+    box-shadow:
+    0 0 0 4px rgba(56,189,248,0.15),
+    0 0 18px rgba(56,189,248,0.18);
+
+    transform:translateY(-1px);
+        }
+
+
+        .form-floating i {
+            pointer-events: none;
+
+        }
+
+
+        .btn-primary {
+            position: relative;
+            overflow: hidden;
+            height: 55px;
+
+            border: none;
+
+            border-radius: 18px;
+
+            background: linear-gradient(135deg,
+                    rgba(56, 189, 248, 0.95),
+                    rgba(14, 165, 233, 0.95));
+            box-shadow:
+                0 8px 20px rgba(56, 189, 248, 0.25);
+
+            transition: 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 12px 25px rgba(56, 189, 248, 0.35);
+
+            background: linear-gradient(135deg,
+                    rgba(125, 211, 252, 1),
+                    rgba(56, 189, 248, 1));
+        }
+        .btn-primary:active{
+    transform:scale(0.98);
 }
-a:hover {
-    text-decoration: underline;
+
+.btn-primary::before{
+    content:"";
+
+    position:absolute;
+
+    top:0;
+    left:-100%;
+
+    width:100%;
+    height:100%;
+
+    background:linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.35),
+        transparent
+    );
+
+    transition:0.6s;
+}
+
+.btn-primary:hover::before{
+    left:100%;
+}
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .form-control::placeholder {
+            color: #e2e8f0 !important;
+            opacity: 0.5;
+        }
+        .form-control:hover{
+
+            border-color:rgba(125,211,252,0.45);
+
+            box-shadow:
+                0 0 18px rgba(56,189,248,0.12),
+                inset 0 0 8px rgba(255,255,255,0.03);
 }
     </style>
 
@@ -73,7 +315,7 @@ a:hover {
     <form method="POST">
 
         <div class="form-floating mb-3 position-relative">
-            <input type="email" class="form-control ps-5" id="email" name="email" required>
+            <input type="email" class="form-control ps-5" id="email" name="email" placeholder="Email" required>
             <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
         </div>
 
@@ -92,8 +334,6 @@ a:hover {
 <?php
 exit;
 }
-
-
 
 $conn = new mysqli("localhost","root","","communityconnect");
 $email = $_POST['email'];

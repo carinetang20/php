@@ -190,7 +190,7 @@
             </a>
         </li>
         <li class="nav-item">
-            <a href="../auth/login.php"
+            <a href="../auth/logout.php"
             class="nav-link text-danger">
             <i class="bi bi-box-arrow-right me-2"></i>
             Logout

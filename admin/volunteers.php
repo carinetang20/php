@@ -2,160 +2,214 @@
 session_start();
 include "../db.php";
 include "admin_sidebar.php";
-if (isset($_GET['approve'])){
-    $id = $_GET['approve'];
+
+
+if (isset($_GET['approve'])) {
+    $id = (int) $_GET['approve'];
     $conn->query("UPDATE requests SET status='approved' WHERE id=$id");
 }
-if (isset($_GET['reject'])){
-    $id = $_GET['reject'];
+
+if (isset($_GET['reject'])) {
+    $id = (int) $_GET['reject'];
     $conn->query("UPDATE requests SET status='rejected' WHERE id=$id");
 }
 
-$result= $conn->query("
-    SELECT requests.id, users.name, services.title, requests.status
+
+$result = $conn->query("
+    SELECT requests.id, users.name, users.email, users.phone, requests.status
     FROM requests
     JOIN users ON requests.user_id = users.id
-    JOIN services ON requests.service_id = services.id");
-while ($row = $result->fetch_assoc()){
-    echo $row['name']." - ".$row['title']." - ".$row['status'];
-    echo " <a href='?approve=".$row['id']."'>Approve</a>";
-
-}
+");
 ?>
+
 <!DOCTYPE html>
 <html>
-    <head>
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volunteers</title>
 
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <style>
-    body{
-            background: #0f172a;
-            color: white;
-            opacity: 0;
-            transform: translateY(20px) scale(0.98);
-            filter: blur(8px);
-            animation: pageIn 0.6s ease forwards;
-        }
-        body.fade-out{
-            opacity: 0;
-            transition: opacity 0.5s ease;
-            transform: translateY(-20px) scale(1.02);
-            filter: blur(8px);
-            transition: 0.5s ease;
-        }
-
-        @keyframes pageIn{
-        to{
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            filter: blur(0);
-        }
+<style>
+body{
+    background: radial-gradient(circle at top left, #0f172a, #020617);
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+    opacity:0;
+    transform: translateY(15px);
+    animation: pageIn 0.7s ease forwards;
 }
+@keyframes pageIn{
+    to{
+        opacity:1;
+        transform: translateY(0);
+    }
+}
+
+
+.glass{
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+}
+
+
 .page-header{
-    background:linear-gradient(135deg,#06b6d4,#3b82f6);
-    padding:30px;
-    border-radius:20px;
-    margin-bottom:25px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.35);
 }
 
 
-.card-box{
-    background:#1e293b;
-    border-radius:18px;
-    padding:20px;
-    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+.stat-card{
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 18px;
+    padding: 18px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.stat-card:hover{
+    transform: translateY(-4px);
+    background: rgba(255,255,255,0.09);
+}
+
+
+i.bi{
+    color: rgba(255,255,255,0.95);
+    text-shadow: 0 0 10px rgba(255,255,255,0.15);
 }
 
 
 .table{
-    color:white;
-    margin:0;
+    color: white;
+    margin: 0;
 }
 
 .table thead{
-    background:#334155;
+    background: rgba(255,255,255,0.08);
 }
 
 .table tbody tr{
-    transition:0.2s;
+    transition: 0.2s;
 }
 
 .table tbody tr:hover{
-    background:rgba(255,255,255,0.05);
+    background: rgba(255,255,255,0.05);
+    transform: scale(1.01);
 }
 
 
 .badge-active{
-    background:#22c55e;
+    background: rgba(34,197,94,0.2);
+    color: #4ade80;
+    border: 1px solid rgba(34,197,94,0.4);
+    padding: 6px 10px;
+    border-radius: 12px;
 }
 
 .badge-pending{
-    background:#f59e0b;
+    background: rgba(245,158,11,0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(245,158,11,0.4);
+    padding: 6px 10px;
+    border-radius: 12px;
 }
 
 
-.btn-cyan{
-    background:#06b6d4;
-    color:white;
+.btn-glass{
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: white;
+    border-radius: 12px;
+    transition: 0.25s ease;
 }
 
-.btn-cyan:hover{
-    background:#0891b2;
+.btn-glass:hover{
+    background: rgba(255,255,255,0.15);
+    transform: translateY(-2px);
+    color: white;
 }
 
-    </style>
 
-    </head>
-    <body>
-        <div class="container py-4">
+.form-control, .form-select{
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: white;
+}
 
-  
+.form-control:focus{
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(59,130,246,0.5);
+    box-shadow: none;
+    color: white;
+}
+
+
+.fade-out{
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: 0.4s ease;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container py-4">
+
+    
     <div class="page-header d-flex justify-content-between align-items-center flex-wrap">
         <div>
             <h2><i class="bi bi-people-fill"></i> Volunteers</h2>
-            <p class="mb-0">Manage all registered volunteers</p>
+            <p class="mb-0 text-white-50">Manage all registered volunteers</p>
         </div>
 
-        <a href="add_volunteer.php" class="btn btn-light">
-            <i class="bi bi-plus-circle"></i>
-            Add Volunteer
+        <a href="add_volunteer.php" class="btn btn-glass">
+            <i class="bi bi-plus-circle"></i> Add Volunteer
         </a>
     </div>
 
-    
-    <div class="row g-3 mb-4">
+  
+    <div class="row g-3 my-4">
 
         <div class="col-md-4">
-            <div class="card-box text-center">
+            <div class="stat-card">
                 <h6>Total Volunteers</h6>
-                <h2><?= $total ?></h2>
+                <h2><?= $total ?? 0 ?></h2>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card-box text-center">
+            <div class="stat-card">
                 <h6>Active</h6>
-                <h2 class="text-success">--</h2>
+                <h2 style="color:#4ade80;">--</h2>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card-box text-center">
+            <div class="stat-card">
                 <h6>Pending</h6>
-                <h2 class="text-warning">--</h2>
+                <h2 style="color:#fbbf24;">--</h2>
             </div>
         </div>
 
     </div>
 
-    
-    <div class="card-box">
-
-      
+ 
+    <div class="glass"> 
         <div class="d-flex justify-content-between mb-3 flex-wrap gap-2">
 
             <input type="text" id="search" class="form-control w-50"
@@ -169,10 +223,10 @@ while ($row = $result->fetch_assoc()){
 
         </div>
 
-      
         <div class="table-responsive">
 
             <table class="table align-middle">
+
                 <thead>
                     <tr>
                         <th>Name</th>
@@ -185,27 +239,29 @@ while ($row = $result->fetch_assoc()){
 
                 <tbody>
 
-                <?php while($row = mysqli_fetch_assoc($result)) { ?>
+                <?php while($row = $result->fetch_assoc()) { ?>
 
                     <tr>
-                        <td><?= $row['name'] ?></td>
-                        <td><?= $row['email'] ?></td>
-                        <td><?= $row['phone'] ?></td>
+                        <td><?= htmlspecialchars($row['name']) ?></td>
+                        <td><?= htmlspecialchars($row['email']) ?></td>
+                        <td><?= htmlspecialchars($row['phone']) ?></td>
 
                         <td>
-                            <span class="badge badge-active">Active</span>
+                            <span class="badge-active">
+                                <?= ucfirst($row['status']) ?>
+                            </span>
                         </td>
 
                         <td>
-                            <a href="#" class="btn btn-sm btn-primary">
+                            <a href="#" class="btn btn-sm btn-glass">
                                 <i class="bi bi-eye"></i>
                             </a>
 
-                            <a href="#" class="btn btn-sm btn-warning">
+                            <a href="#" class="btn btn-sm btn-glass">
                                 <i class="bi bi-pencil"></i>
                             </a>
 
-                            <a href="#" class="btn btn-sm btn-danger">
+                            <a href="#" class="btn btn-sm btn-glass">
                                 <i class="bi bi-trash"></i>
                             </a>
                         </td>
@@ -214,26 +270,21 @@ while ($row = $result->fetch_assoc()){
                 <?php } ?>
 
                 </tbody>
+
             </table>
 
         </div>
+
     </div>
 
 </div>
 
+<script>
+function changePage(url){
+    document.body.classList.add("fade-out");
+    setTimeout(() => window.location.href = url, 400);
+}
+</script>
 
-        <script>
-        function changePage(url){
-            document.body.classList.add("fade-out");
-
-            setTimeout(() => {
-                window.location.href = url;
-            }, 500);
-        }
-        </script>
-       
-    </body>
+</body>
 </html>
-<?php
-include "../includes/footer.html";
-?>

@@ -182,37 +182,6 @@ if (isset($_POST['login'])) {
         transparent
     );
 }
-.card .glow{
-    position:absolute;
-    width:200px;
-    height:200px;
-
-    background:radial-gradient(
-        circle,
-        rgba(56,189,248,0.25),
-        transparent 70%
-    );
-
-    border-radius:50%;
-
-    pointer-events:none;
-
-    top:50%;
-    left:50%;
-
-    transform:translate(-50%,-50%);
-
-    opacity:0;
-
-    transition:0.4s ease;
-}
-
-.card:hover .glow{
-    opacity:1;
-}
-
-
-
 .card:hover{
 
     transform:
@@ -291,6 +260,8 @@ if (isset($_POST['login'])) {
 
 
         .btn-primary {
+            position: relative;
+            overflow: hidden;
             height: 55px;
 
             border: none;
@@ -344,13 +315,6 @@ if (isset($_POST['login'])) {
 .btn-primary:hover::before{
     left:100%;
 }
-
-.btn-primary{
-    position:relative;
-    overflow:hidden;
-}
-
-
         a {
             color: #38bdf8;
             text-decoration: none;
@@ -366,11 +330,11 @@ if (isset($_POST['login'])) {
         }
         .form-control:hover{
 
-    border-color:rgba(125,211,252,0.45);
+            border-color:rgba(125,211,252,0.45);
 
-    box-shadow:
-        0 0 18px rgba(56,189,248,0.12),
-        inset 0 0 8px rgba(255,255,255,0.03);
+            box-shadow:
+                0 0 18px rgba(56,189,248,0.12),
+                inset 0 0 8px rgba(255,255,255,0.03);
 }
     </style>
 </head>
@@ -381,8 +345,6 @@ if (isset($_POST['login'])) {
             <div class="col-lg-5 col-md-6 col-sm-10">
 
                 <div class="card p-4 shadow">
-               
-
                     <h3 class="text-center mb-3">Login</h3>
 
                     <form method="POST">

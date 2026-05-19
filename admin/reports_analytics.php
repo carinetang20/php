@@ -21,12 +21,11 @@ while($row = mysqli_fetch_assoc($result)){
     <head>
         <style>
         body{
-            background: #0f172a;
-            color: white;
-            opacity: 0;
-            transform: translateY(20px) scale(0.98);
-            filter: blur(8px);
-            animation: pageIn 0.6s ease forwards;
+            background: radial-gradient(circle at top, #1e293b, #0f172a 70%, #020617);
+            color:white;
+            opacity:0;
+            transform: translateY(15px);
+            animation: pageIn 0.7s ease forwards;
         }
         body.fade-out{
             opacity: 0;

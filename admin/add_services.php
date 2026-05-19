@@ -26,12 +26,20 @@ if(isset($_POST['submit'])){
         <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
         <style>
-            body {
-            background: #0f172a;
-            color: white;
-            opacity: 1;
-            transition: opacity 0.5s ease;
-        }
+           body{
+    background: radial-gradient(circle at top left, #0f172a, #020617);
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+    opacity:0;
+    transform: translateY(15px);
+    animation: pageIn 0.7s ease forwards;
+}
+@keyframes pageIn{
+    to{
+        opacity:1;
+        transform: translateY(0);
+    }
+}
 
         body.fade-out{
             opacity:0;

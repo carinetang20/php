@@ -5,7 +5,6 @@ ini_set('display_errors', 1);
 include "../admin/config.php";
 include "../db.php";
 include "../includes/header.php";
-include "../includes/sidebar.css";
 include "sidebar.php";
 
 $user_id = $_SESSION['user_id'];
@@ -30,6 +29,7 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
 <!DOCTYPE html>
 <html>
 <head>
+    <link rel="stylesheet" href="../includes/sidebar.css">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Community Services</title>
@@ -204,7 +204,6 @@ body{
     display:inline-flex;
     align-items:center;
     justify-content:center;
-
     width:100%;
 
     padding:10px 12px;

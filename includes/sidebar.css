@@ -12,8 +12,7 @@ body{
     position: fixed;
     top: 0;
     left: 0;
-
-   
+    
     transform: translateX(-100%);
     transition: transform 0.35s cubic-bezier(.4,2,.3,1);
 
@@ -22,12 +21,16 @@ body{
     -webkit-backdrop-filter: blur(18px);
 
     box-shadow: 10px 0 40px rgba(0,0,0,0.5);
-    z-index: 1000;
+    z-index: 9999;
     padding-top: 20px;
 
     pointer-events: none;
     visibility: hidden;
     opacity:0;
+}
+.container{
+    position:relative;
+    z-index:1;
 }
 
 .sidebar.active {
@@ -50,16 +53,8 @@ body{
             color: white;
             box-shadow: 0 8px 25px rgba(0,0,0,0.3);
         }
-         .sidebar::after{
-            content:"";
-            position:absolute;
-            top:0;
-            right:0;
-            width:1px;
-            height:100%;
-            background: linear-gradient(to bottom, transparent, rgba(56,189,248,0.3), transparent);
-        }
         
+
 
         .sidebar .navbar-brand{
             color:white;

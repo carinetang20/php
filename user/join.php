@@ -3,7 +3,7 @@ session_start();
 error_reporting(E_ALL);
 
 include "../db.php";
-include "../includes/sidebar.css";
+include "../includes/header.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
@@ -72,11 +72,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <!DOCTYPE html>
 <html>
 <head>
+    <link rel="stylesheet" href="../includes/sidebar.css">
     <title>Join Service</title>
 
     <style>
-        body { background:#0f172a; color:white; }
-
+        body { background:#0f172a; color:white;pointer-events: auto; }
+        *{pointer-events:auto;}
         .card {
             background:#1e293b;
             border:none;

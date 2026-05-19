@@ -6,7 +6,7 @@ ini_set('display_errors', 1);
 
 include "../db.php";
 include "../includes/header.php";
-include "../includes/sidebar.css";
+
 include "sidebar.php";
 
 
@@ -33,7 +33,8 @@ $result = $stmt->get_result();
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Requests</title>
 
-
+<head>
+    <link rel="stylesheet" href="../includes/sidebar.css">
 <style>
 
 html{
@@ -41,22 +42,51 @@ html{
 }
 
 body{
-    background: radial-gradient(circle at top, #0f172a, #020617);
-    color: white;
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-    filter: blur(10px);
-    animation: pageIn 0.7s ease forwards;
+    background:#0f172a;
+    color:white;
+    overflow-x:hidden;
+    animation:pageFade 0.7s ease;
+    min-height:100vh;
+}
+.bg-glow{
+    position: fixed;
+    inset: -120px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+
+    background:
+        radial-gradient(circle at 15% 20%, rgba(59,130,246,0.30), transparent 35%),
+        radial-gradient(circle at 80% 30%, rgba(168,85,247,0.25), transparent 35%),
+        radial-gradient(circle at 50% 80%, rgba(34,197,94,0.22), transparent 35%);
+
+    filter: blur(100px);
+    opacity: 0.9;
+
+    animation: floatGlow 10s ease-in-out infinite alternate;
 }
 
-
-@keyframes pageIn{
+@keyframes floatGlow{
+    from{
+        transform: translateY(0px);
+    }
     to{
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
+        transform: translateY(-20px);
     }
 }
+
+@keyframes pageFade{
+    from{
+        opacity:0;
+        transform:translateY(12px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+
 
 body.fade-out{
     opacity: 0;

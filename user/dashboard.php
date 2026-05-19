@@ -59,15 +59,6 @@ $rejectedPercent = ($totalRejected / $total) * 100;
 
 
 <style>
-html,body{
-    overflow-x: hidden;
-}
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
 body{
     background:#0f172a;
     color:white;
@@ -75,9 +66,6 @@ body{
     animation:pageFade 0.7s ease;
     min-height:100vh;
 }
-
-
-
 .bg-glow{
     position: fixed;
     inset: -120px;

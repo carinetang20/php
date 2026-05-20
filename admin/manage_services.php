@@ -7,285 +7,577 @@ $search = "";
 $likeSearch = "%";
 
 if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
+
     $search = trim($_GET['search']);
     $likeSearch = "%$search%";
 
     $stmt = $conn->prepare("
-        SELECT * FROM services 
+        SELECT * FROM services
         WHERE title LIKE ? OR description LIKE ?
         ORDER BY event_date ASC
     ");
+
     $stmt->bind_param("ss", $likeSearch, $likeSearch);
     $stmt->execute();
     $result = $stmt->get_result();
+
 } else {
-    $result = $conn->query("SELECT * FROM services ORDER BY event_date ASC");
+
+    $result = $conn->query("
+        SELECT * FROM services
+        ORDER BY event_date ASC
+    ");
+
+}
+?>
+<?php
+if(isset($_SESSION['success'])){
+    echo "<script>alert('".$_SESSION['success']."');</script>";
+    unset($_SESSION['success']);
 }
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Community Services</title>
+
+<title>Manage Services</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
 body{
-    background: radial-gradient(circle at top left, #0f172a, #020617);
-    color: white;
-    font-family: 'Segoe UI', sans-serif;
+
+    min-height:100vh;
+
+    background:
+    radial-gradient(circle at top left, rgba(59,130,246,0.20), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(168,85,247,0.18), transparent 30%),
+    linear-gradient(135deg,#020617,#0f172a,#111827);
+
+    font-family:'Segoe UI',sans-serif;
+    color:white;
+
+    overflow-x:hidden;
+
     opacity:0;
-    transform: translateY(15px);
-    animation: pageIn 0.7s ease forwards;
+    transform:translateY(15px);
+    animation:pageIn .7s ease forwards;
+
 }
 
 @keyframes pageIn{
     to{
         opacity:1;
-        transform: translateY(0);
+        transform:translateY(0);
     }
 }
 
-.glass{
-    background: rgba(255,255,255,0.06);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255,255,255,0.10);
-    border-radius: 18px;
-    padding: 25px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+.container-fluid{
+    padding:35px;
 }
+
+.top-section{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+
+    margin-bottom:35px;
+
+}
+
 
 
 .search-box{
-    background: rgba(255,255,255,0.06);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255,255,255,0.10);
-    border-radius: 16px;
-    overflow: hidden;
+
+    flex:1;
+    min-width:320px;
+
+    background:rgba(255,255,255,0.07);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    border-radius:22px;
+
+    overflow:hidden;
+
+    box-shadow:
+    0 10px 40px rgba(0,0,0,0.35),
+    inset 0 1px 1px rgba(255,255,255,0.06);
+
 }
 
 .search-box input{
-    background: transparent;
-    border: none;
-    color: white;
-}
 
-.search-box input:focus{
-    box-shadow: none;
-    background: transparent;
-    color: white;
+    background:transparent !important;
+    border:none !important;
+    color:white !important;
+    padding:16px;
+
 }
 
 .search-box input::placeholder{
-    color: #94a3b8;
+    color:#94a3b8;
 }
 
+.search-box input:focus{
+    box-shadow:none !important;
+}
+
+.input-group-text{
+
+    background:transparent !important;
+    border:none !important;
+    color:#94a3b8 !important;
+
+    padding-left:20px;
+
+}
 
 .btn-glass{
-    background: rgba(255,255,255,0.08);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.15);
-    color: white;
-    border-radius: 14px;
-    transition: 0.25s ease;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+
+    border:none;
+
+    background:rgba(255,255,255,0.08);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+
+    color:white;
+
+    border-radius:18px;
+
+    padding:14px 24px;
+
+    transition:.3s ease;
+
+    box-shadow:
+    0 8px 24px rgba(0,0,0,0.25),
+    inset 0 1px 1px rgba(255,255,255,0.08);
+
 }
 
 .btn-glass:hover{
-    background: rgba(255,255,255,0.15);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
-    color: white;
-}
 
-.btn-glass:active{
-    transform: scale(0.97);
-}
+    transform:translateY(-3px);
 
-.btn-danger{
-    background: rgba(239,68,68,0.15);
-    border: 1px solid rgba(239,68,68,0.35);
-    color: #f87171;
-    backdrop-filter: blur(12px);
-    border-radius: 12px;
-    transition: 0.25s ease;
-    box-shadow: 0 4px 15px rgba(239,68,68,0.15);
+    background:rgba(255,255,255,0.15);
+
+    color:white;
 
 }
-.btn-danger:hover{
-    background:rgba(230, 93, 93, 0.15);
-    color: red;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(239,68,68,0.15);
+
+.btn-primary-glass{
+
+    background:linear-gradient(
+    135deg,
+    rgba(59,130,246,0.35),
+    rgba(168,85,247,0.35)
+    );
 
 }
-.btn-warning{
-    background: rgba(59,130,246,0.15);
-    border: 1px solid rgba(59,130,246,0.35);
-    color: #60a5fa;
-    backdrop-filter: blur(12px);
-    border-radius: 12px;
-    transition: all 0.25s ease;
-    box-shadow: 0 4px 15px rgba(59,130,246,0.12);
+
+.cards-grid{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fill,minmax(350px,1fr));
+
+    gap:28px;
+
 }
 
-.btn-warning:hover{
-    background: rgba(59,130,246,0.28);
-    border-color: rgba(96,165,250,0.55);
-    color: white;
-    transform: translateY(-2px) scale(1.03);
-    box-shadow: 0 8px 20px rgba(59,130,246,0.28);
+.service-card{
+
+    position:relative;
+
+    background:rgba(255,255,255,0.06);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    border-radius:28px;
+
+    padding:26px;
+
+    overflow:hidden;
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    transition:.35s ease;
+
+    box-shadow:
+    0 12px 40px rgba(0,0,0,0.35),
+    inset 0 1px 1px rgba(255,255,255,0.08);
+
 }
 
-.btn-glass-primary{
-    background: rgba(59,130,246,0.25);
-    border: 1px solid rgba(59,130,246,0.35);
+.service-card::before{
+
+    content:"";
+
+    position:absolute;
+
+    width:180px;
+    height:180px;
+
+    background:rgba(255,255,255,0.04);
+
+    border-radius:50%;
+
+    top:-70px;
+    right:-70px;
+
 }
 
-.btn-glass-primary:hover{
-    background: rgba(59,130,246,0.35);
+.service-card:hover{
+
+    transform:
+    translateY(-8px)
+    scale(1.02);
+
+    border-color:
+    rgba(96,165,250,0.25);
+
+    box-shadow:
+    0 20px 60px rgba(0,0,0,0.45),
+    0 0 25px rgba(96,165,250,0.15);
+
 }
 
-.table{
-    color: white;
+.service-badge{
+
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+
+    background:
+    rgba(59,130,246,0.16);
+
+    color:#93c5fd;
+
+    padding:8px 16px;
+
+    border-radius:50px;
+
+    font-size:13px;
+    font-weight:600;
+
+    margin-bottom:18px;
+
 }
 
-.table thead{
-    background: rgba(255,255,255,0.08);
+.service-title{
+
+    font-size:26px;
+    font-weight:700;
+
+    margin-bottom:16px;
+
+    line-height:1.3;
+
 }
 
-.table tbody tr{
-    transition: 0.2s;
+.service-description{
+
+    color:#cbd5e1;
+
+    line-height:1.7;
+
+    min-height:90px;
+
+    margin-bottom:22px;
+
 }
 
-.table tbody tr:hover{
-    background: rgba(255,255,255,0.05);
-    transform: scale(1.01);
+.info-box{
+
+    display:flex;
+    align-items:center;
+    gap:14px;
+
+    margin-bottom:16px;
+
 }
 
+.info-icon{
+
+    width:46px;
+    height:46px;
+
+    border-radius:16px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:rgba(255,255,255,0.08);
+
+    color:#60a5fa;
+
+    font-size:18px;
+
+}
+
+.info-text{
+
+    color:#e2e8f0;
+    font-size:15px;
+
+}
+
+.action-buttons{
+
+    display:flex;
+    gap:14px;
+
+    margin-top:28px;
+
+}
+
+.btn-action{
+
+    flex:1;
+
+    text-align:center;
+
+    text-decoration:none;
+
+    padding:13px;
+
+    border-radius:16px;
+
+    font-weight:600;
+
+    transition:.25s ease;
+
+}
+
+.btn-edit{
+
+    background:
+    rgba(59,130,246,0.16);
+
+    color:#93c5fd;
+
+    border:1px solid rgba(59,130,246,0.25);
+
+}
+
+.btn-edit:hover{
+
+    background:
+    rgba(59,130,246,0.28);
+
+    color:white;
+
+}
+
+.btn-delete{
+
+    background:
+    rgba(239,68,68,0.14);
+
+    color:#fca5a5;
+
+    border:1px solid rgba(239,68,68,0.20);
+
+}
+
+.btn-delete:hover{
+
+    background:
+    rgba(239,68,68,0.24);
+
+    color:white;
+
+}
 
 .fade-out{
-    opacity: 0;
-    transform: translateY(-10px);
-    transition: 0.4s ease;
+
+    opacity:0;
+    transform:translateY(-10px);
+
+    transition:.4s ease;
+
 }
+
+@media(max-width:768px){
+
+    .page-title{
+        font-size:26px;
+    }
+
+    .cards-grid{
+        grid-template-columns:1fr;
+    }
+
+}
+
 </style>
+
 </head>
 
 <body>
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<div class="container-fluid">
 
-       
-        <form method="GET" class="w-75">
-            <div class="input-group search-box shadow-sm">
+    <div class="top-section">
 
-                <span class="input-group-text bg-transparent border-0 text-white">
+        
+
+        <form method="GET" class="flex-grow-1">
+
+            <div class="input-group search-box">
+
+                <span class="input-group-text">
                     <i class="bi bi-search"></i>
                 </span>
 
-                <input type="text"
-                       class="form-control"
-                       name="search"
-                       id="searchInput"
-                       placeholder="Search services..."
-                       value="<?= htmlspecialchars($search) ?>">
+                <input
+                    type="text"
+                    class="form-control"
+                    name="search"
+                    id="searchInput"
+                    placeholder="Search services..."
+                    value="<?= htmlspecialchars($search) ?>"
+                >
 
-                <button type="button"
-                        class="btn btn-glass btn-sm"
-                        onclick="clearSearch()">
+                <button
+                    type="button"
+                    class="btn btn-glass"
+                    onclick="clearSearch()"
+                >
                     <i class="bi bi-x-lg"></i>
                 </button>
 
-                <button class="btn btn-glass btn-glass-primary px-4">
-                    <i class="bi bi-search"></i> Search
+                <button class="btn btn-glass btn-primary-glass">
+                    Search
                 </button>
 
             </div>
+
         </form>
 
-       
         <a href="add_services.php"
-           class="btn btn-glass px-4 ms-3">
-            <i class="bi bi-plus-circle"></i> Add Service
+           class="btn btn-glass btn-primary-glass">
+
+            <i class="bi bi-plus-circle"></i>
+            Add Service
+
         </a>
 
     </div>
 
-    <div class="glass">
+    <div class="cards-grid">
 
-        <h4 class="mb-3">
-            <i class="bi bi-kanban"></i> Program List
-        </h4>
+        <?php while($row = $result->fetch_assoc()){ ?>
 
-        <div class="table-responsive">
-        <table class="table table-borderless align-middle">
+        <div class="service-card">
 
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Title</th>
-                    <th>Description</th>
-                    <th>Location</th>
-                    <th>Date</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
+            <div class="service-badge">
+                <i class="bi bi-stars"></i>
+                Service #<?= $row['id'] ?>
+            </div>
 
-            <tbody>
+            <div class="service-title">
+                <?= htmlspecialchars($row['title']) ?>
+            </div>
 
-            <?php while($row = $result->fetch_assoc()){ ?>
+            <div class="service-description">
+                <?= htmlspecialchars($row['description']) ?>
+            </div>
 
-                <tr>
-                    <td><?= $row['id'] ?></td>
-                    <td><?= htmlspecialchars($row['title']) ?></td>
-                    <td><?= htmlspecialchars($row['description']) ?></td>
-                    <td><?= htmlspecialchars($row['location']) ?></td>
-                    <td><?= $row['date'] ?></td>
+            <div class="info-box">
 
-                    <td>
-                        <a href="#"
-                           onclick="changePage('edit_program.php?id=<?= $row['id'] ?>')"
-                           class="btn btn-glass btn-warning btn-sm">
-                            <i class="bi bi-pencil-square"></i>
-                        </a>
+                <div class="info-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
 
-                        <a href="#"
-                           onclick="if(confirm('Delete this program?')) changePage('community_services.php?delete=<?= $row['id'] ?>')"
-                           class="btn btn-glass btn-danger btn-sm">
-                            <i class="bi bi-trash"></i>
-                        </a>
-                    </td>
-                </tr>
+                <div class="info-text">
+                    <?= htmlspecialchars($row['location']) ?>
+                </div>
 
-            <?php } ?>
+            </div>
 
-            </tbody>
+            <div class="info-box">
 
-        </table>
+                <div class="info-icon">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+
+                <div class="info-text">
+                    <?= htmlspecialchars($row['event_date']) ?>
+                </div>
+
+            </div>
+
+            <div class="action-buttons">
+
+                <a href="edit_services.php?id=<?= $row['id'] ?>"
+                   class="btn-action btn-edit">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit
+                </a>
+
+                <a href="#"
+                   onclick="if(confirm('Delete this service?')) changePage('manage_services.php?delete=<?= $row['id'] ?>')"
+                   class="btn-action btn-delete">
+
+                    <i class="bi bi-trash"></i>
+                    Delete
+
+                </a>
+
+            </div>
+
         </div>
+
+        <?php } ?>
 
     </div>
 
 </div>
 
 <script>
+
 function changePage(url){
+
     document.body.classList.add("fade-out");
-    setTimeout(() => window.location.href = url, 400);
+
+    setTimeout(()=>{
+        window.location.href = url;
+    },400);
+
 }
 
 function clearSearch(){
+
     document.getElementById("searchInput").value = "";
+
 }
+
 </script>
 
 <?php include "../includes/footer.html"; ?>

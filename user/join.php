@@ -368,5 +368,3 @@ input[type="radio"]{
 
 <?php include "../includes/footer.html"
 ?>
-</body>
-</html>

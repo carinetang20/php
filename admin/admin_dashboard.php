@@ -157,9 +157,7 @@ i.bi{
             <a href="notifications.php" class="btn btn-glass">
                 <i class="bi bi-bell"></i>
             </a>
-            <a href="admin_settings.php" class="btn btn-glass">
-                <i class="bi bi-gear"></i>
-            </a>
+           
         </div>
     </div>
 
@@ -202,7 +200,7 @@ i.bi{
     <div class="row g-4">
         <div class="col-md-6">
             <div class="glass">
-                <h5><i class="bi bi-lightning-charge"></i> Quick Actions</h5>
+                
 
                 <div class="d-grid gap-2 mt-3">
 

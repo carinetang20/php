@@ -222,7 +222,7 @@ input[type="number"]{
     <div class="section-title">Services</div>
 
     <div class="setting-row">
-        Max Participants
+        Maximum Participants
          <div class="d-flex align-items-center gap-2">
             <button type="button" class="btn btn-sm btn-outline-light"
             onClick="changeValue('security','max_participants',-1)">

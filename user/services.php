@@ -295,6 +295,10 @@ body{
                     <div class="service-description mb-3">
                         <?= $row['description'] ?>
                     </div>
+                    <div class="service-location mb-3">
+                        <i class="bi bi-geo-alt"></i>
+                        <?= $row['location'] ?>
+                    </div>
 
                     <div class="event-date mb-3">
                         <i class="bi bi-clock me-1"></i>

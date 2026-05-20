@@ -84,15 +84,31 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 
 body{
-    background:
-    radial-gradient(circle at top left, rgba(56,189,248,0.15), transparent 30%),
-    radial-gradient(circle at bottom right, rgba(168,85,247,0.18), transparent 30%),
-    #0f172a;
-
-    min-height:100vh;
+    background:#0f172a;
     color:white;
     overflow-x:hidden;
-    position:relative;
+    animation:pageFade 0.7s ease;
+    min-height:100vh;
+}
+
+@keyframes floatGlow{
+    from{
+        transform: translateY(0px);
+    }
+    to{
+        transform: translateY(-20px);
+    }
+}
+
+@keyframes pageFade{
+    from{
+        opacity:0;
+        transform:translateY(12px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
 }
 
 
@@ -251,7 +267,7 @@ input[type="radio"]{
 }
 
 .btn-outline-light:hover{
-    background:rgba(255,255,255,0.12);
+    background:white;
     transform:translateY(-1px);
 }
 
@@ -279,7 +295,7 @@ input[type="radio"]{
 
 }
 </style>
-    </style>
+ 
 </head>
 
 <body>
@@ -318,7 +334,7 @@ input[type="radio"]{
     <label>Gender</label><br>
     <input type="radio" name="gender" value="Male" required>
     <label>Male</label>
-    <input type="radio" name="gender" value="Female" required> 
+    <input type="radio" name="gender" value="Female" > 
     <label>Female</label>
 </div>
 
@@ -345,6 +361,7 @@ input[type="radio"]{
 </div>
 </div>
 </div>
+
 <?php include "../includes/footer.html"
 ?>
 </body>

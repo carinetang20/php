@@ -36,6 +36,17 @@ if (isset($_POST['register'])) {
     }
 }
 }
+$firstName = $_POST['firstName'];
+$lastName = $_POST['lastName'];
+
+$notifTitle = "New User Registered";
+$notifMessage = "$firstName $lastName has created an account.";
+
+$stmtNotif = $conn->prepare("INSERT INTO notifications (user_id, title, message) VALUES (?,?,?)");
+
+$stmtNotif->bind_param("iss",$user_id,$notifTitle,$notifMessage);
+
+$stmtNotif->execute();
 ?>
 
 <!DOCTYPE html>

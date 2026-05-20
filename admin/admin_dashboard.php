@@ -14,6 +14,9 @@ $totalUsers = mysqli_fetch_row(mysqli_query($conn,"SELECT COUNT(*) FROM users"))
 $totalEvents = mysqli_fetch_row(mysqli_query($conn,"SELECT COUNT(*) FROM events"))[0]??0;
 $totalServices = mysqli_fetch_row(mysqli_query($conn,"SELECT COUNT(*) FROM services"))[0]?? 0;
 $totalRequests = mysqli_fetch_row(mysqli_query($conn,"SELECT COUNT(*) FROM requests"))[0] ?? 0;
+
+$result = mysqli_query($conn,"SELECT * FROM notifications ORDER BY created_at DESC");
+mysqli_query($conn,"UPDATE notifications SET is_read = 1"); 
 ?>
 <!DOCTYPE html>
 <html>
@@ -151,7 +154,7 @@ i.bi{
         </div>
 
         <div class="d-flex gap-2">
-            <a href="#" class="btn btn-glass">
+            <a href="notifications.php" class="btn btn-glass">
                 <i class="bi bi-bell"></i>
             </a>
             <a href="#" class="btn btn-glass">

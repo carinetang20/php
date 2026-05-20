@@ -76,33 +76,209 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <title>Join Service</title>
 
     <style>
-        body { background:#0f172a; color:white;pointer-events: auto; }
-        *{pointer-events:auto;}
-        .card {
-            background:#1e293b;
-            border:none;
-            border-radius:18px;
-        }
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
-        .form-control {
-            background:#0f172a;
-            border:1px solid #334155;
-            color:white;
-        }
+*{
+    font-family:'Poppins',sans-serif;
+    box-sizing:border-box;
+}
 
-        .form-control:focus {
-            box-shadow:0 0 0 2px #38bdf8;
-        }
+body{
+    background:
+    radial-gradient(circle at top left, rgba(56,189,248,0.15), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(168,85,247,0.18), transparent 30%),
+    #0f172a;
 
-        .btn-custom {
-            background:#38bdf8;
-            font-weight:600;
-        }
+    min-height:100vh;
+    color:white;
+    overflow-x:hidden;
+    position:relative;
+}
 
-        .qty-btn {
-            width:45px;
-            font-weight:bold;
-        }
+
+body::before,
+body::after{
+    content:"";
+    position:fixed;
+    width:350px;
+    height:350px;
+    border-radius:50%;
+    filter:blur(90px);
+    z-index:0;
+}
+
+body::before{
+    top:-120px;
+    left:-100px;
+    background:rgba(56,189,248,0.18);
+}
+
+body::after{
+    bottom:-120px;
+    right:-100px;
+    background:rgba(168,85,247,0.18);
+}
+
+.container{
+    position:relative;
+    z-index:2;
+}
+
+.card{
+    background:rgba(30,41,59,0.55);
+    border:1px solid rgba(255,255,255,0.08);
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    border-radius:28px;
+    padding:35px;
+
+    box-shadow:
+    0 10px 40px rgba(0,0,0,0.45),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+
+    position:relative;
+    overflow:hidden;
+}
+
+
+.card::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:2px;
+
+    background:linear-gradient(
+        90deg,
+        transparent,
+        #38bdf8,
+        #a855f7,
+        transparent
+    );
+}
+
+h3{
+    margin-bottom:25px;
+    letter-spacing:0.5px;
+    color:white;
+}
+
+.form-control{
+    background:rgba(15,23,42,0.65);
+    border:1px solid rgba(255,255,255,0.08);
+
+    color:white;
+    border-radius:14px;
+
+    padding:14px 16px;
+
+    transition:0.25s ease;
+}
+
+.form-control::placeholder{
+    color:#94a3b8;
+}
+
+.form-control:focus{
+    background:rgba(15,23,42,0.85);
+    color:white;
+
+    border-color:#38bdf8;
+
+    box-shadow:
+    0 0 0 3px rgba(56,189,248,0.18),
+    0 0 20px rgba(56,189,248,0.15);
+
+    transform:translateY(-1px);
+}
+
+label{
+    color:#cbd5e1;
+    font-size:0.95rem;
+    margin-bottom:8px;
+    font-weight:500;
+}
+
+
+input[type="radio"]{
+    accent-color:#38bdf8;
+    transform:scale(1.1);
+    margin-right:6px;
+}
+
+.btn-custom{
+    background:linear-gradient(135deg,#38bdf8,#7c3aed);
+    border:none;
+    border-radius:14px;
+
+    padding:14px;
+    color:white;
+
+    font-weight:600;
+    letter-spacing:0.5px;
+
+    transition:0.3s ease;
+
+    box-shadow:
+    0 10px 25px rgba(56,189,248,0.25);
+}
+
+.btn-custom:hover{
+    transform:translateY(-2px);
+
+    box-shadow:
+    0 15px 35px rgba(56,189,248,0.35);
+
+    background:linear-gradient(135deg,#0ea5e9,#8b5cf6);
+}
+
+.btn-custom:active{
+    transform:scale(0.98);
+}
+
+.btn-outline-light{
+    border-radius:12px;
+
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+
+    backdrop-filter:blur(10px);
+
+    transition:0.25s;
+}
+
+.btn-outline-light:hover{
+    background:rgba(255,255,255,0.12);
+    transform:translateY(-1px);
+}
+
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#334155;
+    border-radius:10px;
+}
+
+
+@media(max-width:768px){
+
+    .card{
+        padding:25px;
+        border-radius:22px;
+    }
+
+    h3{
+        font-size:1.5rem;
+    }
+
+}
+</style>
     </style>
 </head>
 
@@ -140,8 +316,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <!-- Gender -->
 <div class="mb-2">
     <label>Gender</label><br>
-    <input type="radio" name="gender" value="Male" required> Male
-    <input type="radio" name="gender" value="Female"> Female
+    <input type="radio" name="gender" value="Male" required>
+    <label>Male</label>
+    <input type="radio" name="gender" value="Female" required> 
+    <label>Female</label>
 </div>
 
 <!-- Age -->
@@ -167,6 +345,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 </div>
 </div>
 </div>
-
+<?php include "../includes/footer.html"
+?>
 </body>
 </html>

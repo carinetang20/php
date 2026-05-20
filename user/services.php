@@ -7,6 +7,7 @@ include "../db.php";
 include "../includes/header.php";
 include "sidebar.php";
 
+
 $user_id = $_SESSION['user_id'];
 
 $search = "";
@@ -156,6 +157,7 @@ body{
     background: linear-gradient(120deg, transparent, rgba(59,130,246,0.2), transparent);
     opacity:0;
     transition:0.5s;
+    pointer-events: none;
 }
 
 .service-card:hover::after{

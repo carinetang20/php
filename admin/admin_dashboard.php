@@ -10,7 +10,7 @@ if (!isset($_SESSION['user_id'])){
 }
 $user_id = $_SESSION['user_id'];
 
-$totalUsers = mysqli_fetch_row(mysqli_query($conn,"SELECT COUNT(*) FROM users"))[0]??0;
+$totalUsers = mysqli_fetch_row(mysqli_query($conn,"SELECT COUNT(*) FROM users WHERE role='user'"))[0]??0;
 $totalEvents = mysqli_fetch_row(mysqli_query($conn,"SELECT COUNT(*) FROM events"))[0]??0;
 $totalServices = mysqli_fetch_row(mysqli_query($conn,"SELECT COUNT(*) FROM services"))[0]?? 0;
 $totalRequests = mysqli_fetch_row(mysqli_query($conn,"SELECT COUNT(*) FROM requests"))[0] ?? 0;

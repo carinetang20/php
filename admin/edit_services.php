@@ -22,7 +22,8 @@ $result = $conn->query("SELECT title,description,location, event_date FROM servi
 $row = $result->fetch_assoc();
 
 ?>
-
+<!DOCTYPE html>
+<html>
    
     <head>
         <!-- Bootstrap -->
@@ -264,3 +265,5 @@ function changePage(url){
 <?php
 include "../includes/footer.html";
 ?>
+</body>
+</html>

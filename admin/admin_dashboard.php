@@ -157,7 +157,7 @@ i.bi{
             <a href="notifications.php" class="btn btn-glass">
                 <i class="bi bi-bell"></i>
             </a>
-            <a href="#" class="btn btn-glass">
+            <a href="admin_settings.php" class="btn btn-glass">
                 <i class="bi bi-gear"></i>
             </a>
         </div>
@@ -224,11 +224,7 @@ i.bi{
 
         <div class="col-md-6">
             <div class="glass activity">
-                <h5><i class="bi bi-activity"></i> Recent Activity</h5>
-
-                <div class="activity-item">
-                    <i class="bi bi-person-plus"></i> New user registered
-                </div>
+                <h5><i class="bi bi-activity"></i> Recent Activity</h5>   
 
                 <div class="activity-item">
                     <i class="bi bi-calendar-check"></i> Event created

@@ -65,10 +65,8 @@ while($row = mysqli_fetch_assoc($result)){
         </div>
          <h2>Most Joined program</h2>
         <table>
-           
-            <th>Program</th>
-            <tr>
-                <td></td>
+           <tr>
+            <td></td>
 
             </tr><br>
             <h2>Least active program</h2>

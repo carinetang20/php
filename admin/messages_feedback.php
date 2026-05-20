@@ -14,41 +14,59 @@ include "../db.php";
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style> 
-        body{
-            background: #0f172a;
-            color: white;
-            opacity: 0;
-            transform: translateY(20px) scale(0.98);
-            filter: blur(8px);
-            animation: pageIn 0.6s ease forwards;
-        }
-        body.fade-out{
-            opacity: 0;
-            transition: opacity 0.5s ease;
-            transform: translateY(-20px) scale(1.02);
-            filter: blur(8px);
-            transition: 0.5s ease;
-        }
+       body{
+                background:#0f172a;
+                color:white;
+                overflow-x:hidden;
+                animation:pageFade 0.7s ease;
+                min-height:100vh;
+            }
+            .bg-glow{
+                position: fixed;
+                inset: -120px;
+                overflow: hidden;
+                pointer-events: none;
+                z-index: -1;
 
-        @keyframes pageIn{
-        to{
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            filter: blur(0);
-        }
-}
+                background:
+                    radial-gradient(circle at 15% 20%, rgba(59,130,246,0.30), transparent 35%),
+                    radial-gradient(circle at 80% 30%, rgba(168,85,247,0.25), transparent 35%),
+                    radial-gradient(circle at 50% 80%, rgba(34,197,94,0.22), transparent 35%);
+
+                filter: blur(100px);
+                opacity: 0.9;
+
+                animation: floatGlow 10s ease-in-out infinite alternate;
+            }
+
+            @keyframes floatGlow{
+                from{
+                    transform: translateY(0px);
+                }
+                to{
+                    transform: translateY(-20px);
+                }
+            }
+
+            @keyframes pageFade{
+                from{
+                    opacity:0;
+                    transform:translateY(12px);
+                }
+                to{
+                    opacity:1;
+                    transform:translateY(0);
+                }
+            }
 
             
         </style>
     </head>
     <body>
-        <h2>
-            <a href="message
+        <div class="bg-glow">
+            <a href="message">
             <i class="bi bi-envelope"></i>
-
-            
-
-
+        </a>
 
          <script>
             function changePage(url){
@@ -59,10 +77,11 @@ include "../db.php";
                 }, 500);
             }
         </script>
-    
-            <?php
+        </div>
+     <?php
     include "../includes/footer.html";
     ?>
+           
     </body>
 </html>
 

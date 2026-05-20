@@ -133,7 +133,7 @@
         </style>
     </head>
    <body>
-      <button class="btn btn-info toggle-btn"
+      <button class=" toggle-btn"
             onclick="toggleSidebar()">
             <i class="bi bi-list"></i>
         </button>

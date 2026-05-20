@@ -63,8 +63,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     );
 
     $stmt->execute();
-
-    header("Location: services.php?joined=1");
+    echo "<script>
+    alert('Registered successfully !');
+    window.location.href='services.php?joined=1';
+    </script>";
     exit;
 }
 ?>
@@ -327,6 +329,7 @@ input[type="radio"]{
 <input type="text" name="phone" class="form-control mb-2" placeholder="Phone" required>
 
 <!-- Pax -->
+<label>Number of participants</label>
 <input type="number" name="pax" class="form-control mb-2" min="1" value="1" required>
 
 <!-- Gender -->
@@ -353,6 +356,7 @@ input[type="radio"]{
 <button type="submit" class="btn btn-custom w-100">
     Submit Request
 </button>
+
 
 </form>
 

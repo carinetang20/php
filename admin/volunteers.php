@@ -175,11 +175,7 @@ i.bi{
         <div>
             <h2><i class="bi bi-people-fill"></i> Volunteers</h2>
             <p class="mb-0 text-white-50">Manage all registered volunteers</p>
-        </div>
-
-        <a href="add_volunteer.php" class="btn btn-glass">
-            <i class="bi bi-plus-circle"></i> Add Volunteer
-        </a>
+        </div> 
     </div>
 
   

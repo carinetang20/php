@@ -202,19 +202,7 @@ i.bi{
             <div class="glass">
                 
 
-                <div class="d-grid gap-2 mt-3">
-
-                    <a href="add_services.php" class="btn btn-glass">
-                        <i class="bi bi-plus-circle"></i> Add Service
-                    </a>
-
-                    <a href="add_events.php" class="btn btn-glass">
-                        <i class="bi bi-calendar-plus"></i> Add Event
-                    </a>
-
-                    <a href="add_volunteer.php" class="btn btn-glass">
-                        <i class="bi bi-person-plus"></i> Add Volunteer
-                    </a>
+                <div class="d-grid gap-2 mt-3">  
 
                 </div>
             </div>

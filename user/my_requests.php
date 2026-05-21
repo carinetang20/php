@@ -5,8 +5,6 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 include "../db.php";
-include "../includes/header.php";
-
 include "sidebar.php";
 
 
@@ -197,20 +195,6 @@ body.fade-out{
     color: #f87171;
     border: 1px solid rgba(239,68,68,0.25);
 }
-
-
-.back-btn{
-    border-radius: 14px;
-    padding: 10px 18px;
-    font-weight: 600;
-    transition: 0.25s ease;
-}
-
-.back-btn:hover{
-    transform: translateY(-2px);
-}
-
-
 .empty-box{
     text-align: center;
     padding: 70px 20px;
@@ -242,13 +226,7 @@ body.fade-out{
         </p>
     </div>
 
-    <div class="mt-3 mt-md-0">
-        <a href="#" onclick="changePage('dashboard.php')" class="btn btn-light back-btn">
-            <i class="bi bi-arrow-left me-1"></i>
-            Back
-        </a>
-    </div>
-
+    
 </div>
 
 

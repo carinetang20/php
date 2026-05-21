@@ -156,6 +156,9 @@ i.bi{
             <h2><i class="bi bi-calendar-event-fill"></i> Upcoming Events</h2>
             <p class="mb-0 text-white-50">Manage and monitor all community events</p>
         </div>
+        <a href="add_events.php" class="btn btn-glass">
+                        <i class="bi bi-calendar-plus"></i> Add Event
+                    </a> 
     </div>
 
     

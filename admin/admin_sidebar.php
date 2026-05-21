@@ -129,6 +129,25 @@
         .toggle-btn:active{
             transform:scale(0.95);
         }
+        .overlay{
+    position:fixed;
+    inset:0;
+
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(2px);
+
+    opacity:0;
+    visibility:hidden;
+
+    transition:0.3s ease;
+
+    z-index:999;
+}
+
+.overlay.active{
+    opacity:1;
+    visibility:visible;
+}
     
         </style>
     </head>
@@ -137,6 +156,7 @@
             onclick="toggleSidebar()">
             <i class="bi bi-list"></i>
         </button>
+        <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
     <div class="sidebar" id="sidebar">
             <div class="position-relative mb-4 py-2">
 
@@ -208,8 +228,11 @@
 <script>
     function toggleSidebar(){
         let sidebar = document.getElementById("sidebar");
+        let overlay = document.getElementById("overlay");
 
-        sidebar.classList.toggle('active');
+
+        sidebar.classList.toggle("active");
+        overlay.classList.toggle("active");
     }
 </script>
 

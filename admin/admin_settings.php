@@ -124,7 +124,9 @@ input[type="number"]{
 
 <div class="container py-5">
 
-<h2 class="mb-4">⚙ System Settings</h2>
+<h2 class="mb-4">
+    <i class="bi bi-gear"></i>
+    System Settings</h2>
 
 
 <div class="glass">

@@ -173,14 +173,6 @@ h2{
 
         </div>
 
-        <!-- Logout -->
-        <div class="mt-4">
-            <a href="../auth/logout.php" class="btn btn-danger w-100 option-btn">
-                <i class="bi bi-box-arrow-right me-2"></i>
-                Logout
-            </a>
-        </div>
-
     </div>
 
 </div>

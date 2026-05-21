@@ -3,23 +3,19 @@ session_start();
 error_reporting(E_ALL);
 
 include "../db.php";
-include "../includes/header.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
-    exit;
+    exit();
 }
 
 $user_id = $_SESSION['user_id'];
-
 
 if (!isset($_GET['id'])) {
     die("Invalid service ID.");
 }
 
 $service_id = intval($_GET['id']);
-
-
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
@@ -33,18 +29,33 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $address = trim($_POST['address']);
     $emergency = trim($_POST['emergency_contact']);
     $occupation = trim($_POST['occupation']);
-    $service_id = intval($_POST['service_id']);
 
-   
     if ($age < 18) {
         die("Age must be at least 18.");
     }
 
     $stmt = $conn->prepare("
-        INSERT INTO service_requests 
-        (user_id, service_id, firstName, lastName, email, phone, pax, gender, age, address, emergency_contact, occupation)
+        INSERT INTO requests
+        (
+            user_id,
+            service_id,
+            firstName,
+            lastName,
+            email,
+            phone,
+            pax,
+            gender,
+            age,
+            address,
+            emergency_contact,
+            occupation
+        )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ");
+
+    if (!$stmt) {
+        die("SQL Error: " . $conn->error);
+    }
 
     $stmt->bind_param(
         "iissssisssss",
@@ -62,309 +73,488 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $occupation
     );
 
-    $stmt->execute();
-    echo "<script>
-    alert('Registered successfully !');
-    window.location.href='services.php?joined=1';
-    </script>";
-    exit;
+    if ($stmt->execute()) {
+
+        echo "
+        <script>
+            alert('Registered successfully!');
+            window.location.href='services.php?joined=1';
+        </script>
+        ";
+        exit();
+
+    } else {
+        die('Execute Error: ' . $stmt->error);
+    }
 }
 ?>
 
 <!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../includes/sidebar.css">
-    <title>Join Service</title>
+<html lang="en">
 
-    <style>
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Join Service</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
 
 *{
-    font-family:'Poppins',sans-serif;
+    margin:0;
+    padding:0;
     box-sizing:border-box;
 }
 
 body{
-    background:#0f172a;
+    min-height:100vh;
+
+    background:
+    radial-gradient(circle at top left, rgba(59,130,246,0.18), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(168,85,247,0.18), transparent 30%),
+    linear-gradient(135deg, #020617, #0f172a, #111827);
+
     color:white;
     overflow-x:hidden;
-    animation:pageFade 0.7s ease;
-    min-height:100vh;
+
+    opacity:0;
+    transform:translateY(15px);
+
+    animation:pageIn 0.7s ease forwards;
+
+    font-family:"Segoe UI", sans-serif;
 }
 
-@keyframes floatGlow{
-    from{
-        transform: translateY(0px);
-    }
-    to{
-        transform: translateY(-20px);
-    }
-}
-
-@keyframes pageFade{
-    from{
-        opacity:0;
-        transform:translateY(12px);
-    }
+@keyframes pageIn{
     to{
         opacity:1;
         transform:translateY(0);
     }
 }
 
+.page-wrapper{
+    min-height:100vh;
 
-body::before,
-body::after{
-    content:"";
-    position:fixed;
-    width:350px;
-    height:350px;
-    border-radius:50%;
-    filter:blur(90px);
-    z-index:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:40px 20px;
 }
 
-body::before{
-    top:-120px;
-    left:-100px;
-    background:rgba(56,189,248,0.18);
-}
+.join-card{
+    width:100%;
+    max-width:750px;
 
-body::after{
-    bottom:-120px;
-    right:-100px;
-    background:rgba(168,85,247,0.18);
-}
+    background:rgba(255,255,255,0.06);
 
-.container{
-    position:relative;
-    z-index:2;
-}
-
-.card{
-    background:rgba(30,41,59,0.55);
-    border:1px solid rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.1);
 
     backdrop-filter:blur(18px);
     -webkit-backdrop-filter:blur(18px);
 
     border-radius:28px;
-    padding:35px;
+
+    padding:40px;
 
     box-shadow:
-    0 10px 40px rgba(0,0,0,0.45),
-    inset 0 1px 0 rgba(255,255,255,0.05);
+    0 10px 40px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.06);
 
     position:relative;
     overflow:hidden;
 }
 
-
-.card::before{
+.join-card::before{
     content:"";
-    position:absolute;
-    top:0;
-    left:0;
-    width:100%;
-    height:2px;
 
-    background:linear-gradient(
-        90deg,
-        transparent,
-        #38bdf8,
-        #a855f7,
-        transparent
-    );
+    position:absolute;
+
+    width:220px;
+    height:220px;
+
+    background:rgba(59,130,246,0.18);
+
+    border-radius:50%;
+
+    top:-80px;
+    right:-80px;
+
+    filter:blur(60px);
 }
 
-h3{
-    margin-bottom:25px;
-    letter-spacing:0.5px;
-    color:white;
+.join-card::after{
+    content:"";
+
+    position:absolute;
+
+    width:180px;
+    height:180px;
+
+    background:rgba(168,85,247,0.15);
+
+    border-radius:50%;
+
+    bottom:-70px;
+    left:-70px;
+
+    filter:blur(60px);
+}
+
+.content{
+    position:relative;
+    z-index:2;
+}
+
+.back-btn{
+    position:fixed;
+    top:10px;
+    left:20px;
+
+    border-radius:14px;
+    padding:10px 18px;
+
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.12);
+
+    transition:0.25s;
+    z-index:999;
+}
+
+.back-btn:hover{
+    transform:translateY(-2px);
+}
+
+.title{
+    font-size:2rem;
+    font-weight:700;
+}
+
+.subtitle{
+    color:#94a3b8;
+
+    margin-top:8px;
+    margin-bottom:35px;
+}
+
+.form-label{
+    margin-bottom:10px;
+
+    font-weight:600;
+
+    color:#e2e8f0;
 }
 
 .form-control{
-    background:rgba(15,23,42,0.65);
-    border:1px solid rgba(255,255,255,0.08);
+    background:rgba(255,255,255,0.06) !important;
 
-    color:white;
-    border-radius:14px;
+    border:1px solid rgba(255,255,255,0.1) !important;
 
-    padding:14px 16px;
+    color:white !important;
 
-    transition:0.25s ease;
-}
+    border-radius:16px;
 
-.form-control::placeholder{
-    color:#94a3b8;
+    padding:14px;
 }
 
 .form-control:focus{
-    background:rgba(15,23,42,0.85);
-    color:white;
+    box-shadow:none;
 
-    border-color:#38bdf8;
-
-    box-shadow:
-    0 0 0 3px rgba(56,189,248,0.18),
-    0 0 20px rgba(56,189,248,0.15);
-
-    transform:translateY(-1px);
+    border-color:#3b82f6 !important;
 }
 
-label{
-    color:#cbd5e1;
-    font-size:0.95rem;
-    margin-bottom:8px;
-    font-weight:500;
+.form-control::placeholder{
+    color:gray;
 }
 
-
-input[type="radio"]{
-    accent-color:#38bdf8;
-    transform:scale(1.1);
-    margin-right:6px;
+.gender-wrapper{
+    display:flex;
+    gap:15px;
+    margin-top:10px;
 }
 
-.btn-custom{
-    background:linear-gradient(135deg,#38bdf8,#7c3aed);
-    border:none;
-    border-radius:14px;
-
-    padding:14px;
-    color:white;
-
-    font-weight:600;
-    letter-spacing:0.5px;
-
-    transition:0.3s ease;
-
-    box-shadow:
-    0 10px 25px rgba(56,189,248,0.25);
-}
-
-.btn-custom:hover{
-    transform:translateY(-2px);
-
-    box-shadow:
-    0 15px 35px rgba(56,189,248,0.35);
-
-    background:linear-gradient(135deg,#0ea5e9,#8b5cf6);
-}
-
-.btn-custom:active{
-    transform:scale(0.98);
-}
-
-.btn-outline-light{
-    border-radius:12px;
+.gender-box{
+    flex:1;
 
     background:rgba(255,255,255,0.05);
-    border:1px solid rgba(255,255,255,0.1);
 
-    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.08);
 
-    transition:0.25s;
+    border-radius:16px;
+
+    padding:14px;
+
+    display:flex;
+    align-items:center;
+    gap:10px;
 }
 
-.btn-outline-light:hover{
-    background:white;
-    transform:translateY(-1px);
+input[type="radio"]{
+    accent-color:#3b82f6;
+    transform:scale(1.1);
 }
 
+.submit-btn{
+    margin-top:25px;
 
-::-webkit-scrollbar{
-    width:8px;
+    width:100%;
+
+    border:none;
+
+    padding:14px;
+
+    border-radius:16px;
+
+    font-weight:600;
+
+    background:linear-gradient(135deg, #3b82f6, #8b5cf6);
+
+    color:white;
+
+    transition:0.3s;
 }
 
-::-webkit-scrollbar-thumb{
-    background:#334155;
-    border-radius:10px;
-}
+.submit-btn:hover{
+    transform:translateY(-2px);
 
+    box-shadow:0 10px 25px rgba(59,130,246,0.35);
+}
 
 @media(max-width:768px){
 
-    .card{
-        padding:25px;
-        border-radius:22px;
+    .join-card{
+        padding:28px;
     }
 
-    h3{
-        font-size:1.5rem;
+    .gender-wrapper{
+        flex-direction:column;
     }
 
 }
+
 </style>
- 
+
 </head>
 
 <body>
 
-<a href="services.php" class="btn btn-outline-light ms-5 mt-5">
-    ← Back
+<a href="services.php"
+class="btn btn-outline-light back-btn mt-5 ms-5">
+
+<i class="bi bi-arrow-left"></i> Back
+
 </a>
 
-<div class="container py-5">
-<div class="row justify-content-center">
-<div class="col-md-6">
+<div class="page-wrapper">
 
-<div class="card p-4">
+<div class="join-card">
 
-<h3 class="text-center mb-4">Join Service</h3>
+<div class="content">
+
+<h1 class="title">
+    Join Service
+</h1>
+
+<p class="subtitle">
+    Fill in your information to participate in this community service.
+</p>
 
 <form method="POST">
 
-<input type="hidden" name="service_id" value="<?= $service_id ?>">
+<input type="hidden"
+name="service_id"
+value="<?= $service_id ?>">
 
-<!-- Names -->
-<input type="text" name="firstName" class="form-control mb-2" placeholder="First Name" required>
-<input type="text" name="lastName" class="form-control mb-2" placeholder="Last Name" required>
+<div class="row">
 
-<!-- Email -->
-<input type="email" name="email" class="form-control mb-2" placeholder="Email" required>
+<div class="col-md-6 mb-4">
 
-<!-- Phone -->
-<input type="text" name="phone" class="form-control mb-2" placeholder="Phone" required>
+<label class="form-label">
+    First Name
+</label>
 
-<!-- Pax -->
-<label>Number of participants</label>
-<input type="number" name="pax" class="form-control mb-2" min="1" value="1" required>
+<input type="text"
+name="firstName"
+class="form-control"
+placeholder="Enter first name"
+required>
 
-<!-- Gender -->
-<div class="mb-2">
-    <label>Gender</label><br>
-    <input type="radio" name="gender" value="Male" required>
-    <label>Male</label>
-    <input type="radio" name="gender" value="Female" > 
-    <label>Female</label>
 </div>
 
-<!-- Age -->
-<input type="number" name="age" class="form-control mb-2" min="18" placeholder="Age" required>
+<div class="col-md-6 mb-4">
 
-<!-- Address -->
-<input type="text" name="address" class="form-control mb-2" placeholder="Address" required>
+<label class="form-label">
+    Last Name
+</label>
 
-<!-- Emergency -->
-<input type="text" name="emergency_contact" class="form-control mb-2" placeholder="Emergency Contact" required>
+<input type="text"
+name="lastName"
+class="form-control"
+placeholder="Enter last name"
+required>
 
-<!-- Occupation -->
-<input type="text" name="occupation" class="form-control mb-3" placeholder="Occupation" required>
+</div>
 
-<button type="submit" class="btn btn-custom w-100">
-    Submit Request
+</div>
+
+<div class="mb-4">
+
+<label class="form-label">
+    Email Address
+</label>
+
+<input type="email"
+name="email"
+class="form-control"
+placeholder="Enter your email"
+required>
+
+</div>
+
+<div class="row">
+
+<div class="col-md-6 mb-4">
+
+<label class="form-label">
+    Phone Number
+</label>
+
+<input type="text"
+name="phone"
+class="form-control"
+placeholder="Enter phone number"
+required>
+
+</div>
+
+<div class="col-md-6 mb-4">
+
+<label class="form-label">
+    Number of Participants
+</label>
+
+<input type="number"
+name="pax"
+class="form-control"
+min="1"
+value="1"
+required>
+
+</div>
+
+</div>
+
+<div class="mb-4">
+
+<label class="form-label">
+    Gender
+</label>
+
+<div class="gender-wrapper">
+
+<label class="gender-box">
+    <input type="radio"
+    name="gender"
+    value="Male"
+    required>
+
+    Male
+</label>
+
+<label class="gender-box">
+    <input type="radio"
+    name="gender"
+    value="Female">
+
+    Female
+</label>
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="col-md-6 mb-4">
+
+<label class="form-label">
+    Age
+</label>
+
+<input type="number"
+name="age"
+class="form-control"
+min="18"
+placeholder="Enter age"
+required>
+
+</div>
+
+<div class="col-md-6 mb-4">
+
+<label class="form-label">
+    Occupation
+</label>
+
+<input type="text"
+name="occupation"
+class="form-control"
+placeholder="Enter occupation"
+required>
+
+</div>
+
+</div>
+
+<div class="mb-4">
+
+<label class="form-label">
+    Address
+</label>
+
+<input type="text"
+name="address"
+class="form-control"
+placeholder="Enter address"
+required>
+
+</div>
+
+<div class="mb-4">
+
+<label class="form-label">
+    Emergency Contact
+</label>
+
+<input type="text"
+name="emergency_contact"
+class="form-control"
+placeholder="Enter emergency contact"
+required>
+
+</div>
+
+<button type="submit" class="submit-btn">
+
+<i class="bi bi-send-fill me-2"></i>
+
+Submit Request
+
 </button>
-
 
 </form>
 
 </div>
-
-</div>
 </div>
 </div>
 
-<?php include "../includes/footer.html"
-?>
+<?php include "../includes/footer.html"; ?>
+
+</body>
+</html>

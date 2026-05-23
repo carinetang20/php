@@ -249,7 +249,7 @@ background: linear-gradient(135deg, #f8fafc, #86efac, #5eead4);
 
 <body>
 
-<a href="settings.php" class="btn btn-outline-light back-btn mt-5 ms-5">
+<a href="profile.php" class="btn btn-outline-light back-btn mt-5 ms-5">
     <i class="bi bi-arrow-left"></i> Back
 </a>
 

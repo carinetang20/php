@@ -242,7 +242,7 @@ input[type="radio"]{
 
 <body>
 
-<a href="settings.php" class="btn btn-outline-light back-btn mt-5 ms-5">
+<a href="profile.php" class="btn btn-outline-light back-btn mt-5 ms-5">
     <i class="bi bi-arrow-left"></i> Back
 </a>
 

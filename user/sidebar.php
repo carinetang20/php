@@ -208,10 +208,10 @@ body{
 
 
         <li class="nav-item">
-            <a href="settings.php"
-            class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'settings.php') echo 'active'; ?>">
-                <i class="bi bi-gear"></i>
-                Settings
+            <a href="profile.php"
+            class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'profile.php') echo 'active'; ?>">
+                <i class="bi bi-person"></i>
+                Profile
             </a>
         </li>
         <li class="nav-item">
@@ -221,6 +221,7 @@ body{
             Logout
             </a>
         </li>
+        
 
     </ul>
 

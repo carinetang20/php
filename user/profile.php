@@ -187,13 +187,17 @@ h2{
             </button>
 
             <button onclick="changePage('change_password.php')" class="btn btn-outline-warning option-btn">
-                <i class="bi bi-lock-fill me-2"></i>
+                <i class="bi bi-lock me-2"></i>
                 Change Password
             </button>
 
             <button onclick="changePage('update_profile.php')" class="btn btn-outline-success option-btn">
-                <i class="bi bi-image-fill me-2"></i>
+                <i class="bi bi-image me-2"></i>
                 Update Profile Picture
+            </button>
+            <button onclick="changePage('settings.php')" class="btn btn-outline-light option-btn">
+                <i class="bi bi-gear me-2"></i>
+                Settings
             </button>
 
         </div>

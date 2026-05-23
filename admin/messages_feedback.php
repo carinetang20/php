@@ -20,11 +20,20 @@ $feedbacks = $conn->query("
 
 <style>
 body{
-    background:#0f172a;
-    color:white;
-    min-height:100vh;
+    background: radial-gradient(circle at top left, #0f172a, #020617);
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+    opacity:0;
+    transform: translateY(15px);
+    animation: pageIn 0.7s ease forwards;
 }
 
+@keyframes pageIn{
+    to{
+        opacity:1;
+        transform: translateY(0);
+    }
+}
 .bg-glow{
     position:fixed;
     inset:-120px;

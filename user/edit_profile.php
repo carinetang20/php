@@ -305,28 +305,21 @@ input[type="radio"]{
 
 .submit-btn{
     margin-top:25px;
-
     width:100%;
-
     border:none;
-
     padding:15px;
-
     border-radius:16px;
-
     font-weight:600;
-
-    background:linear-gradient(135deg,#3b82f6,#8b5cf6);
-
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
     color:white;
-
     transition:0.3s;
 }
 
 .submit-btn:hover{
     transform:translateY(-2px);
+    box-shadow:0 10px 25px rgba(34,197,94,0.35);
 
-    box-shadow:0 10px 25px rgba(59,130,246,0.35);
+    background:linear-gradient(135deg,#16a34a,#0f766e);
 }
 
 @media(max-width:768px){
@@ -366,12 +359,11 @@ class="btn btn-outline-light back-btn mt-5 ms-5">
 
 <div class="profile-header">
 
-<div class="profile-avatar">
-<?= strtoupper(substr($user['firstName'],0,1)) ?>
-</div>
+
 
 <div>
-<h1 class="title">Edit Profile</h1>
+<h1 class="title">Edit Profile</h1> 
+<a href="profile_picture.php" class="btn btn-light"><i class="bi bi-pencil-square"></i></a>
 
 <p class="subtitle">
 Manage and update your personal information

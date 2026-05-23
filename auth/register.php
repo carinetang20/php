@@ -65,9 +65,9 @@ $stmtNotif->execute();
       body {
             min-height: 100vh;
             background:
-                radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 30%),
-                radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.15), transparent 30%),
-                #020617;
+                radial-gradient(circle at top left, rgba(34,197,94,0.15), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(20,184,166,0.15), transparent 30%),
+                #02140d;
 
             overflow: hidden;
             position: relative;
@@ -100,7 +100,7 @@ $stmtNotif->execute();
             position: absolute;
             width: 350px;
             height: 350px;
-            background: rgba(56, 189, 248, 0.12);
+            background: rgba(34,197,94,0.12);
             border-radius: 50%;
             filter: blur(100px);
 
@@ -113,7 +113,7 @@ $stmtNotif->execute();
             position: absolute;
             width: 300px;
             height: 300px;
-            background: rgba(168, 85, 247, 0.12);
+            background: rgba(20,184,166,0.12);
             border-radius: 50%;
             filter: blur(100px);
 
@@ -195,6 +195,7 @@ $stmtNotif->execute();
         transparent
     );
 }
+
 .card:hover{
 
     transform:
@@ -204,12 +205,12 @@ $stmtNotif->execute();
         translateY(-12px)
         scale(1.02);
 
-    border:1px solid rgba(56,189,248,0.35);
+    border:1px solid rgba(34,197,94,0.35);
 
     box-shadow:
         0 25px 60px rgba(0,0,0,0.65),
-        0 0 30px rgba(56,189,248,0.18),
-        0 0 80px rgba(56,189,248,0.08);
+        0 0 30px rgba(34,197,94,0.18),
+        0 0 80px rgba(20,184,166,0.08);
 }
 
 
@@ -256,11 +257,11 @@ $stmtNotif->execute();
         .form-control:focus {
             background:rgba(255,255,255,0.07) !important;
 
-    border-color:rgba(56,189,248,0.7);
+    border-color:rgba(34,197,94,0.7);
 
-    box-shadow:
-    0 0 0 4px rgba(56,189,248,0.15),
-    0 0 18px rgba(56,189,248,0.18);
+    box-shadow: 0 0 18px rgba(34,197,94,0.35),
+                0 0 18px rgba(20,184,166,0.25),
+                0 6px 18px rgba(0,0,0,0.25);
 
     transform:translateY(-1px);
         }
@@ -280,10 +281,11 @@ $stmtNotif->execute();
             border-radius: 18px;
 
             background: linear-gradient(135deg,
-                    rgba(56, 189, 248, 0.95),
-                    rgba(14, 165, 233, 0.95));
+                    #22c55e,
+                    #14b8a6);
+
             box-shadow:
-                0 8px 20px rgba(56, 189, 248, 0.25);
+                0 8px 20px rgba(34,197,94,0.25);
 
             transition: 0.3s ease;
         }
@@ -292,12 +294,13 @@ $stmtNotif->execute();
             transform: translateY(-2px);
 
             box-shadow:
-                0 12px 25px rgba(56, 189, 248, 0.35);
+                0 12px 25px rgba(34,197,94,0.35);
 
             background: linear-gradient(135deg,
-                    rgba(125, 211, 252, 1),
-                    rgba(56, 189, 248, 1));
+                    #4ade80,
+                    #2dd4bf);
         }
+
         .btn-primary:active{
     transform:scale(0.98);
 }
@@ -334,7 +337,7 @@ $stmtNotif->execute();
 
 
         a {
-            color: #38bdf8;
+            color: #34d399;
             text-decoration: none;
         }
 
@@ -346,19 +349,17 @@ $stmtNotif->execute();
             color: #e2e8f0 !important;
             opacity: 0.5;
         }
+
         .form-control:hover{
 
-            border-color:rgba(125,211,252,0.45);
+            border-color:rgba(34,197,94,0.45);
 
             box-shadow:
-                0 0 18px rgba(56,189,248,0.12),
+                0 0 18px rgba(34,197,94,0.12),
                 inset 0 0 8px rgba(255,255,255,0.03);
 }
     
-       
-
-        
-    </style>
+</style>
 </head>
 
 <body>

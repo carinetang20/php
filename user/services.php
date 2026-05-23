@@ -35,18 +35,28 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
 <title>Community Services</title>
 
 <style>
+
 body{
-    background: radial-gradient(circle at top, #1e293b, #0f172a 70%, #020617);
+
+    background:
+        radial-gradient(circle at top left, rgba(34,197,94,0.14), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(20,184,166,0.14), transparent 30%),
+        #020617;
+
     color:white;
 
     opacity:0;
     transform: translateY(15px);
+
     animation: pageIn 0.7s ease forwards;
 }
+
 .form-control::placeholder {
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255,255,255,0.45);
 }
+
 @keyframes pageIn{
+
     to{
         opacity:1;
         transform: translateY(0);
@@ -54,58 +64,119 @@ body{
 }
 
 
+
 .hero-section{
-    border-radius: 28px;
-    padding: 50px;
+
+    border-radius: 30px;
+
+    padding: 55px;
+
     margin-bottom: 40px;
 
-    background: rgba(255,255,255,0.06);
-    backdrop-filter: blur(18px);
+    background: rgba(255,255,255,0.045);
 
-    border: 1px solid rgba(255,255,255,0.12);
-    box-shadow: 0 25px 60px rgba(0,0,0,0.45);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    border: 1px solid rgba(255,255,255,0.08);
+
+    box-shadow:
+        0 25px 60px rgba(0,0,0,0.45),
+        inset 0 1px 1px rgba(255,255,255,0.05);
 
     position: relative;
     overflow:hidden;
 }
 
+
 .hero-section::before{
+
     content:"";
+
     position:absolute;
+
     top:-80px;
     right:-80px;
-    width:200px;
-    height:200px;
-    background:#3b82f6;
-    filter: blur(90px);
-    opacity:0.35;
+
+    width:220px;
+    height:220px;
+
+    background: rgba(34,197,94,0.28);
+
+    filter: blur(95px);
+
+    opacity:0.8;
+}
+
+.hero-section::after{
+
+    content:"";
+
+    position:absolute;
+
+    bottom:-100px;
+    left:-100px;
+
+    width:240px;
+    height:240px;
+
+    background: rgba(20,184,166,0.20);
+
+    filter: blur(100px);
 }
 
 .hero-section h1{
+
     font-weight:800;
+
+    position:relative;
+    z-index:2;
+}
+
+.hero-section p{
+
+    position:relative;
+    z-index:2;
+
+    color:#cbd5e1;
 }
 
 
 .search-box{
-    border-radius:18px;
+
+    border-radius:20px;
+
     overflow:hidden;
 
-    background: rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.05);
+
     backdrop-filter: blur(14px);
 
-    border:1px solid rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.08);
 
-    transition:0.3s;
+    transition:0.35s ease;
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,0.28);
 }
 
 .search-box:hover{
+
     transform: translateY(-2px);
-    box-shadow:0 15px 35px rgba(0,0,0,0.35);
+
+    border-color: rgba(34,197,94,0.25);
+
+    box-shadow:
+        0 18px 40px rgba(0,0,0,0.35),
+        0 0 20px rgba(34,197,94,0.10);
 }
 
 .search-box input{
+
     background:transparent;
+
     border:none;
+
     color:white;
 }
 
@@ -113,30 +184,47 @@ body{
     box-shadow:none;
 }
 
+.input-group-text{
+
+    background:transparent !important;
+
+    color:#4ade80 !important;
+}
+
 
 .service-card{
+
     position: relative;
+
     height:100%;
 
-    padding:25px;
-    border-radius:24px;
+    padding:28px;
 
-    background: rgba(255,255,255,0.06);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    border-radius:28px;
 
-    border:1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.045);
 
-    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
 
-    transition:0.4s ease;
+    border:1px solid rgba(255,255,255,0.08);
+
+    box-shadow:
+        0 18px 40px rgba(0,0,0,0.35);
+
+    transition:0.45s ease;
 
     opacity:0;
+
     transform: translateY(25px);
+
     animation: fadeUp 0.7s ease forwards;
+
+    overflow:hidden;
 }
 
 @keyframes fadeUp{
+
     to{
         opacity:1;
         transform: translateY(0);
@@ -144,95 +232,231 @@ body{
 }
 
 .service-card:hover{
-    transform: translateY(-10px) scale(1.02);
-    box-shadow:0 30px 70px rgba(0,0,0,0.55);
-    border:1px solid rgba(59,130,246,0.5);
+
+    transform:
+        translateY(-10px)
+        scale(1.02);
+
+    border:1px solid rgba(34,197,94,0.35);
+
+    box-shadow:
+        0 30px 70px rgba(0,0,0,0.55),
+        0 0 25px rgba(34,197,94,0.10);
 }
+
+
 .service-card::after{
+
     content:"";
+
     position:absolute;
+
     inset:0;
-    border-radius:24px;
-    background: linear-gradient(120deg, transparent, rgba(59,130,246,0.2), transparent);
+
+    border-radius:28px;
+
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(34,197,94,0.16),
+        rgba(20,184,166,0.14),
+        transparent
+    );
+
     opacity:0;
+
     transition:0.5s;
-    pointer-events: none;
+
+    pointer-events:none;
 }
 
 .service-card:hover::after{
     opacity:1;
 }
 
+
 .service-icon{
-    width:58px;
-    height:58px;
-    border-radius:16px;
+
+    width:60px;
+    height:60px;
+
+    border-radius:18px;
 
     display:flex;
     align-items:center;
     justify-content:center;
 
-    background: rgba(59,130,246,0.15);
-    border:1px solid rgba(59,130,246,0.3);
+    background: rgba(34,197,94,0.12);
 
-    margin-bottom:15px;
+    border:1px solid rgba(34,197,94,0.25);
+
+    margin-bottom:18px;
+
+    box-shadow:
+        0 0 20px rgba(34,197,94,0.08);
 }
 
 .service-icon i{
+
     font-size:1.5rem;
-    color:#60a5fa;
+
+    color:#4ade80;
 }
 
 
 .service-title{
+
     font-size:1.2rem;
+
     font-weight:700;
 }
 
 .service-description{
+
     color:#cbd5e1;
+
     font-size:0.95rem;
+
     min-height:70px;
 }
 
+.service-location{
+
+    color:#d1fae5;
+
+    font-size:0.92rem;
+}
+
 .event-date{
+
     color:#94a3b8;
+
     font-size:0.9rem;
 }
 
 
 .btn-clickable{
+
     display:inline-flex;
+
     align-items:center;
     justify-content:center;
+
     width:100%;
 
-    padding:10px 12px;
-    border-radius:14px;
+    padding:11px 14px;
+
+    border-radius:16px;
 
     font-weight:600;
 
-    transition:0.25s ease;
     text-decoration:none;
+
+    color:white;
+
+    border:none;
+
+    background:linear-gradient(
+        135deg,
+        #4ade80,
+        #2dd4bf
+    );
+
+    transition:0.3s ease;
+
+    position:relative;
+
+    overflow:hidden;
 }
 
 .btn-clickable:hover{
+
     transform: translateY(-2px);
-    filter: brightness(1.1);
+
+    background:linear-gradient(
+        135deg,
+        #22c55e,
+        #14b8a6
+    );
+
+    box-shadow:
+        0 12px 25px rgba(20,184,166,0.30);
+}
+
+.btn-clickable::before{
+
+    content:"";
+
+    position:absolute;
+
+    top:0;
+    left:-100%;
+
+    width:100%;
+    height:100%;
+
+    background:linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.30),
+        transparent
+    );
+
+    transition:0.6s;
+}
+
+.btn-clickable:hover::before{
+    left:100%;
 }
 
 
 .empty-box{
-    padding:60px;
-    border-radius:24px;
 
-    background: rgba(255,255,255,0.05);
+    padding:60px;
+
+    border-radius:28px;
+
+    background: rgba(255,255,255,0.045);
+
     backdrop-filter: blur(14px);
 
-    border:1px dashed rgba(255,255,255,0.2);
+    border:1px dashed rgba(255,255,255,0.15);
 
     text-align:center;
+
     color:#94a3b8;
+}
+
+
+.searchbtn{
+
+     background:linear-gradient(
+        135deg,
+        #4ade80,
+        #2dd4bf
+     );
+
+     border:none;
+
+     color:white;
+
+     border-radius:14px;
+
+     transition:0.3s ease;
+}
+
+.searchbtn:hover{
+
+    transform: translateY(-2px);
+
+    background:linear-gradient(
+        135deg,
+        #22c55e,
+        #14b8a6
+    );
+
+    box-shadow:
+        0 10px 20px rgba(20,184,166,0.30);
 }
 
 </style>
@@ -265,7 +489,7 @@ body{
                    placeholder="Search services..."
                    value="<?= $search ?>">
 
-            <button class="btn btn-primary px-4">
+            <button class="searchbtn px-4">
                 Search
             </button>
         </div>
@@ -306,7 +530,7 @@ body{
 
                    
                     <a href="join.php?id=<?= $row['id'] ?>"
-                       class="btn btn-success btn-clickable">
+                       class="btn-clickable">
                         <i class="bi bi-check-circle me-1"></i>
                         Join Service
                     </a>

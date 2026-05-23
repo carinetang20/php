@@ -237,7 +237,7 @@ h3{
 
 .eye:hover{
     opacity:1;
-    color:#38bdf8;
+   color: #22c55e;
 }
 
 
@@ -246,12 +246,10 @@ h3{
     border-radius:18px;
     border:none;
 
-    background:linear-gradient(135deg,
-        rgba(56,189,248,0.95),
-        rgba(168,85,246,0.95)
-    );
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
 
-    box-shadow:0 10px 25px rgba(56,189,248,0.25);
+
+    box-shadow: 0 8px 25px rgba(34,197,94,0.25);
 
     transition:0.3s ease;
 }

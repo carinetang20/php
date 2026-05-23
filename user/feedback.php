@@ -234,7 +234,8 @@ include "../db.php";
 
             font-weight:600;
 
-            background:linear-gradient(135deg, #3b82f6, #8b5cf6);
+                background:linear-gradient(135deg,#22c55e,#14b8a6);
+
 
             color:white;
 

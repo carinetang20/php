@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
 body{
-    background:#0f172a;
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
     overflow-x:hidden;
     position:relative;
     z-index:0;
@@ -60,9 +60,10 @@ body{
             background: linear-gradient(to bottom, transparent, rgba(56,189,248,0.3), transparent);
         }
         .sidebar .nav-link.active{
-            background: linear-gradient(135deg, rgba(56,189,248,0.25), rgba(124,58,237,0.2));
+                background:linear-gradient(135deg,#22c55e,#14b8a6);
+
             color: white;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+             box-shadow: 0 8px 25px rgba(34,197,94,0.25);
         }
         
 
@@ -75,9 +76,13 @@ body{
         }
 
         .sidebar .navbar-brand span{
-            color:#38bdf8;
-        }
+             color: transparent;
+       background:linear-gradient(135deg,#22c55e,#14b8a6);
 
+    -webkit-background-clip: text;
+    background-clip: text;
+        }
+        
         .sidebar .nav-link{
             color:#cbd5e1;
             margin:8px 15px;

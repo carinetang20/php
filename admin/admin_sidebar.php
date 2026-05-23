@@ -187,13 +187,7 @@
             Volunteers
             </a>
         </li>
-        <li class="nav-item">
-            <a href="events.php"
-            class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'events.php') echo 'active';?>">
-            <i class="bi bi-calendar-event"></i>
-            Events
-            </a>
-        </li>
+       
         <li class="nav-item">
             <a href="reports_analytics.php"
             class="nav-link <?php if(basename($_SERVER['PHP_SELF']) == 'reports_analytics.php') echo 'active';?>">

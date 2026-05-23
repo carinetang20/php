@@ -59,9 +59,19 @@ if (isset($_POST['ajax_save'])) {
 
 <style>
 body{
-    background: radial-gradient(circle at top,#0f172a,#020617);
-    color:white;
+    background: radial-gradient(circle at top left, #0f172a, #020617);
+    color: white;
     font-family: 'Segoe UI', sans-serif;
+    opacity:0;
+    transform: translateY(15px);
+    animation: pageIn 0.7s ease forwards;
+}
+
+@keyframes pageIn{
+    to{
+        opacity:1;
+        transform: translateY(0);
+    }
 }
 
 .glass {
@@ -100,7 +110,7 @@ input[type="number"]{
     width:180px;
 }
 
-/* toggle button */
+
 .form-switch .form-check-input {
     width: 3.2rem;
     height: 1.6rem;
@@ -278,6 +288,9 @@ function saveSetting(group, key, value){
         saveSetting(group,key,value);
     }
 </script>
+<?php
+include "../includes/footer.html";
+?>
 
 </body>
 </html>

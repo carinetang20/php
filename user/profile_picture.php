@@ -4,9 +4,8 @@ include "../db.php";
 
 $user_id = $_SESSION['user_id'];
 
-// get current user data
-$sqlUser = "SELECT * FROM users WHERE id='$user_id'";
-$resultUser = $conn->query($sqlUser);
+// get user
+$resultUser = $conn->query("SELECT * FROM users WHERE id='$user_id'");
 $user = $resultUser->fetch_assoc();
 
 if (isset($_POST['save'])) {
@@ -17,32 +16,23 @@ if (isset($_POST['save'])) {
         $tmpName = $_FILES['profile_picture']['tmp_name'];
         $fileSize = $_FILES['profile_picture']['size'];
 
-        // get file extension
         $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-
-        // allowed types
         $allowed = ['jpg', 'jpeg', 'png', 'gif'];
 
         if (in_array($fileExt, $allowed)) {
 
-            // limit size
             if ($fileSize < 2000000) {
 
-                // unique filename
                 $newFileName = time() . "_" . $fileName;
-
-                // upload path
                 $uploadPath = "../uploads/" . $newFileName;
 
-                // move uploaded file
                 if (move_uploaded_file($tmpName, $uploadPath)) {
 
-                    // update database
-                    $sql = "UPDATE users 
-                            SET profile_pic='$newFileName' 
-                            WHERE id='$user_id'";
-
-                    $conn->query($sql);
+                    $conn->query("
+                        UPDATE users 
+                        SET profile_pic='$newFileName' 
+                        WHERE id='$user_id'
+                    ");
 
                     header("Location: profile.php");
                     exit();
@@ -60,125 +50,198 @@ if (isset($_POST['save'])) {
         $error = "Please choose an image.";
     }
 }
-
 ?>
-<?php if (!empty($user['profile_picture'])){?>
-<img src="../uploads/<?php echo $user['profile_picture'];?>" class="profile_picture">
-<?php }else{?>
-    <img src="../uploads/default.png" class="profile_picture">
-<?php }?>
-
 
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Upload Profile Picture</title>
+<title>Upload Profile Picture</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <style>
+<style>
 
-       body{
-    background: linear-gradient(135deg, #dbeafe, #fbcfe8, #f9a8d4);    display:flex;
+/* BACKGROUND (same system) */
+body{
+    min-height:100vh;
+
+    background:
+    radial-gradient(circle at top left, rgba(34,197,94,0.18), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(59,130,246,0.18), transparent 30%),
+    linear-gradient(135deg, #020617, #0f172a, #111827);
+
+    display:flex;
     justify-content:center;
     align-items:center;
+
+    color:white;
+
+    animation: pageIn 0.7s ease;
+    font-family: "Segoe UI", sans-serif;
 }
-        .upload-card{
-            background: rgba(255,255,255,0.15);
-            backdrop-filter: blur(15px);
-            padding:40px;
-            border-radius:25px;
-            width:380px;
-            text-align:center;
-            box-shadow:0 8px 25px rgba(0,0,0,0.2);
-            border:1px solid rgba(255,255,255,0.2);
-        }
 
-        .profile-pic{
-            width:140px;
-            height:140px;
-            border-radius:50%;
-            object-fit:cover;
-            border:4px solid white;
-            margin-bottom:20px;
-            box-shadow:0 4px 15px rgba(0,0,0,0.2);
-        }
+@keyframes pageIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
 
-        h2{
-            color:white;
-            margin-bottom:20px;
-            font-weight:bold;
-        }
+/* BACK BUTTON */
+.back-btn{
+    position:fixed;
+    top:20px;
+    left:20px;
 
-        .form-control{
-            border-radius:12px;
-            padding:10px;
-        }
+    border-radius:14px;
+    padding:10px 18px;
 
-        .btn-upload{
-            background:white;
-            color:#764ba2;
-            border:none;
-            padding:12px;
-            width:100%;
-            border-radius:12px;
-            font-weight:bold;
-            transition:0.3s;
-        }
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.12);
+}
 
-        .btn-upload:hover{
-            background:#f1f1f1;
-            transform:scale(1.03);
-        }
+/* CARD */
+.upload-card{
+    width:420px;
 
-        .error{
-            color:#ffdddd;
-            background:rgba(255,0,0,0.2);
-            padding:10px;
-            border-radius:10px;
-            margin-bottom:15px;
-        }
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(18px);
 
-    </style>
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:28px;
+
+    padding:40px;
+    text-align:center;
+
+    box-shadow:0 15px 40px rgba(0,0,0,0.35);
+
+    position:relative;
+    overflow:hidden;
+}
+
+/* glow */
+.upload-card::before{
+    content:"";
+    position:absolute;
+    width:220px;
+    height:220px;
+    background:rgba(34,197,94,0.18);
+    border-radius:50%;
+    top:-90px;
+    right:-90px;
+    filter:blur(60px);
+}
+
+.upload-card::after{
+    content:"";
+    position:absolute;
+    width:180px;
+    height:180px;
+    background:rgba(59,130,246,0.18);
+    border-radius:50%;
+    bottom:-80px;
+    left:-80px;
+    filter:blur(60px);
+}
+
+.content{
+    position:relative;
+    z-index:2;
+}
+
+/* IMAGE */
+.profile-pic{
+    width:140px;
+    height:140px;
+    border-radius:50%;
+    object-fit:cover;
+    border:3px solid rgba(34,197,94,0.5);
+    margin-bottom:20px;
+}
+
+/* TITLE */
+h2{
+    font-weight:700;
+}
+
+/* INPUT */
+.form-control{
+    background:rgba(255,255,255,0.06) !important;
+    border:1px solid rgba(255,255,255,0.1) !important;
+    color:white !important;
+    border-radius:14px;
+}
+
+/* BUTTON */
+.btn-upload{
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
+    color:white;
+    border:none;
+    padding:12px;
+    width:100%;
+    border-radius:14px;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.btn-upload:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 25px rgba(34,197,94,0.35);
+}
+
+/* ERROR */
+.error{
+    background:rgba(239,68,68,0.15);
+    border:1px solid rgba(239,68,68,0.25);
+    color:#f87171;
+    padding:10px;
+    border-radius:12px;
+    margin-bottom:15px;
+}
+
+</style>
 </head>
 
 <body>
 
-    <div class="upload-card">
+<a href="settings.php" class="btn btn-outline-light back-btn">
+    <i class="bi bi-arrow-left"></i> Back
+</a>
 
-        <h2>Edit Profile Picture</h2>
+<div class="upload-card">
 
-        <?php
-        if(isset($error)){
-            echo "<div class='error'>$error</div>";
-        }
-        ?>
+<div class="content">
 
-        <img 
-            src="../uploads/<?php echo $user['profile_pic']; ?>" 
-            class="profile-pic"
-        >
+<h2>Edit Profile Picture</h2>
 
-        <form method="POST" enctype="multipart/form-data">
+<?php if(isset($error)) echo "<div class='error'>$error</div>"; ?>
 
-            <input 
-                type="file" 
-                name="profile_picture" 
-                class="form-control mb-3"
-                accept="image/*"
-            >
+<img 
+    src="../uploads/<?php echo $user['profile_pic'] ?: 'default.png'; ?>" 
+    class="profile-pic"
+/>
 
-            <button type="submit" name="save" class="btn-upload">
-                Upload Profile Picture
-            </button>
+<form method="POST" enctype="multipart/form-data">
 
-        </form>
+    <input 
+        type="file" 
+        name="profile_picture" 
+        class="form-control mb-3"
+        accept="image/*"
+        required
+    >
 
-    </div>
+    <button type="submit" name="save" class="btn-upload">
+        <i class="bi bi-upload me-2"></i>
+        Upload Picture
+    </button>
+
+</form>
+
+</div>
+
+</div>
 
 </body>
 </html>
 
-<?php
-include "../includes/footer.html";
-?>
+<?php include "../includes/footer.html"; ?>

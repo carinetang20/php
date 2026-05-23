@@ -61,168 +61,150 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
 
 <style>
 
-
 body{
     min-height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
 
     background:
-        radial-gradient(circle at top left, rgba(56,189,248,0.15), transparent 35%),
-        radial-gradient(circle at bottom right, rgba(168,85,246,0.15), transparent 35%),
-        #020617;
+    radial-gradient(circle at top left, rgba(34,197,94,0.18), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(59,130,246,0.18), transparent 30%),
+    linear-gradient(135deg, #020617, #0f172a, #111827);
 
-    overflow:hidden;
+    color:white;
+    overflow-x:hidden;
 
-    animation: pageIn 0.8s ease;
+    opacity:0;
+    transform:translateY(15px);
+    animation:pageIn 0.7s ease forwards;
+
+    font-family:"Segoe UI", sans-serif;
 }
 
 @keyframes pageIn{
-    from{opacity:0; transform:translateY(20px); filter:blur(12px);}
-    to{opacity:1; transform:translateY(0); filter:blur(0);}
-}
-
-body::before{
-    content:"";
-    position:absolute;
-    width:400px;
-    height:400px;
-    background:rgba(56,189,248,0.14);
-    border-radius:50%;
-    filter:blur(120px);
-    top:-120px;
-    left:-120px;
-}
-
-body::after{
-    content:"";
-    position:absolute;
-    width:380px;
-    height:380px;
-    background:rgba(168,85,246,0.14);
-    border-radius:50%;
-    filter:blur(120px);
-    bottom:-120px;
-    right:-120px;
-}
-
-
-.card{
-    width:420px;
-    border-radius:32px;
-
-    background: rgba(255,255,255,0.045);
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
-
-    border:1px solid rgba(255,255,255,0.10);
-
-    box-shadow:
-        0 18px 60px rgba(0,0,0,0.55),
-        inset 0 1px 1px rgba(255,255,255,0.08),
-        inset 0 -1px 1px rgba(255,255,255,0.03);
-
-    padding:32px;
-    position:relative;
-    overflow:hidden;
-
-    animation: floatCard 5s ease-in-out infinite;
-}
-
-
-@keyframes floatCard{
-    0%,100%{transform:translateY(0);}
-    50%{transform:translateY(-6px);}
-}
-
-
-.card::before{
-    content:"";
-    position:absolute;
-    width:220%;
-    height:220%;
-    background:linear-gradient(
-        120deg,
-        transparent,
-        rgba(255,255,255,0.08),
-        transparent
-    );
-    transform:rotate(25deg);
-    top:-140%;
-    left:-140%;
-    animation:shine 8s linear infinite;
-}
-
-@keyframes shine{
-    100%{
-        top:140%;
-        left:140%;
+    to{
+        opacity:1;
+        transform:translateY(0);
     }
 }
 
-h3{
-    color:white;
-    text-align:center;
-    font-weight:600;
-    margin-bottom:22px;
-    letter-spacing:0.5px;
-}
-
-
-.form-control{
-    height:58px;
-    border-radius:18px;
-
-    background:rgba(255,255,255,0.05) !important;
-    border:1px solid rgba(255,255,255,0.08);
-
-    color:white !important;
-
-    padding-left:48px;
-    padding-right:45px;
-
-    backdrop-filter: blur(10px);
-
-    transition:0.3s ease;
-}
-
-.form-control:focus{
-    background:rgba(255,255,255,0.07) !important;
-
-    border-color:rgba(56,189,248,0.7);
-
-    box-shadow:
-        0 0 0 4px rgba(56,189,248,0.15),
-        0 0 18px rgba(56,189,248,0.18);
-
-    transform:translateY(-1px);
-}
-
 .back-btn{
+    position:fixed;
+    top:20px;
+    left:20px;
+
     border-radius:14px;
     padding:10px 18px;
 
     backdrop-filter:blur(10px);
-
     border:1px solid rgba(255,255,255,0.12);
 
     transition:0.25s;
+    z-index:999;
 }
 
 .back-btn:hover{
     transform:translateY(-2px);
 }
 
+.page-wrapper{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px 20px;
+}
+
+.profile-card{
+    width:100%;
+    max-width:500px;
+
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.1);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    border-radius:28px;
+    padding:40px;
+
+    box-shadow:
+    0 10px 40px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.06);
+
+    position:relative;
+    overflow:hidden;
+}
+
+.profile-card::before{
+    content:"";
+    position:absolute;
+    width:240px;
+    height:240px;
+    background:rgba(34,197,94,0.18);
+    border-radius:50%;
+    top:-100px;
+    right:-100px;
+    filter:blur(60px);
+}
+
+.profile-card::after{
+    content:"";
+    position:absolute;
+    width:200px;
+    height:200px;
+    background:rgba(59,130,246,0.18);
+    border-radius:50%;
+    bottom:-90px;
+    left:-90px;
+    filter:blur(60px);
+}
+
+.content{
+    position:relative;
+    z-index:2;
+}
+
+.title{
+    font-size:2rem;
+    font-weight:700;
+}
+
+.subtitle{
+    color:#94a3b8;
+    margin-top:6px;
+    margin-bottom:25px;
+}
+.back-btn{
+    border-radius:14px;
+    padding:10px 18px;
+    border:1px solid rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+}
+.back-btn:hover{
+background: linear-gradient(135deg, #f8fafc, #86efac, #5eead4);
+    transform:translateY(-2px);
+    border-color:rgba(34,197,94,0.5);
+}
+.form-control{
+    background:rgba(255,255,255,0.06) !important;
+    border:1px solid rgba(255,255,255,0.1) !important;
+    color:white !important;
+    border-radius:16px;
+    padding:14px 45px 14px 45px;
+}
+
+.form-control:focus{
+    border-color:#22c55e !important;
+    box-shadow:0 0 0 3px rgba(34,197,94,0.15);
+}
+.form-control::placeholder{
+    color:gray;
+}
 .icon{
     position:absolute;
     left:16px;
     top:50%;
     transform:translateY(-50%);
-    color:white;
-    opacity:0.9;
+    opacity:0.85;
 }
-
 
 .eye{
     position:absolute;
@@ -230,114 +212,83 @@ h3{
     top:50%;
     transform:translateY(-50%);
     cursor:pointer;
-    color:white;
-    opacity:0.85;
-    transition:0.2s;
 }
 
 .eye:hover{
-    opacity:1;
-   color: #22c55e;
+    color:#22c55e;
 }
 
+.submit-btn{
+    width:100%;
+    margin-top:20px;
 
-.btn-primary{
-    height:55px;
-    border-radius:18px;
     border:none;
+    padding:14px;
+    border-radius:16px;
+
+    font-weight:600;
+    color:white;
 
     background:linear-gradient(135deg,#22c55e,#14b8a6);
 
-
-    box-shadow: 0 8px 25px rgba(34,197,94,0.25);
-
-    transition:0.3s ease;
+    transition:0.3s;
 }
 
-.btn-primary:hover{
+.submit-btn:hover{
     transform:translateY(-2px);
-    box-shadow:0 15px 30px rgba(56,189,248,0.35);
-}
-
-.btn-primary:active{
-    transform:scale(0.98);
-}
-
-
-.btn-primary::before{
-    content:"";
-    position:absolute;
-    top:0;
-    left:-100%;
-    width:100%;
-    height:100%;
-
-    background:linear-gradient(
-        120deg,
-        transparent,
-        rgba(255,255,255,0.35),
-        transparent
-    );
-
-    transition:0.6s;
-}
-
-.btn-primary:hover::before{
-    left:100%;
+    box-shadow:0 10px 25px rgba(34,197,94,0.35);
 }
 
 .form-group{
     margin-bottom:16px;
+    position:relative;
 }
-.back-btn{ border-radius:14px; padding:10px 18px; backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.12); transition:0.25s; } .back-btn:hover{ transform:translateY(-2px); }
-.form-control::placeholder{
-    color:gray;
 
-}
 </style>
 </head>
 
 <body>
 
-<div class="card">
-    
+<a href="settings.php" class="btn btn-outline-light back-btn mt-5 ms-5">
+    <i class="bi bi-arrow-left"></i> Back
+</a>
 
-<h3>Change Password</h3>
+<div class="page-wrapper">
 
+<div class="profile-card">
+
+<div class="content">
+
+<h1 class="title">Change Password</h1>
+<p class="subtitle">Update your account security</p>
 
 <form method="POST">
 
-<div class="form-group position-relative">
+<div class="form-group">
     <i class="bi bi-lock icon"></i>
-    <input type="password" name="current_password" id="current_password" autocomplete="off" 
-        class="form-control" placeholder="Current Password" required>
-
-    <i class="bi bi-eye eye" onclick="toggle('current_password', this)"></i>
+    <input type="password" name="current_password" class="form-control" placeholder="Current Password" required>
 </div>
 
-
-<div class="form-group position-relative">
+<div class="form-group">
     <i class="bi bi-key icon"></i>
-    <input type="password" name="new_password" id="new_password"
-        class="form-control" placeholder="New Password" required>
-
-    <i class="bi bi-eye eye" onclick="toggle('new_password', this)"></i>
+    <input type="password" name="new_password" class="form-control" placeholder="New Password" required>
 </div>
 
-
-<div class="form-group position-relative">
+<div class="form-group">
     <i class="bi bi-shield-lock icon"></i>
-    <input type="password" name="confirm_password" id="confirm_password"
-        class="form-control" placeholder="Confirm Password" required>
-
-    <i class="bi bi-eye eye" onclick="toggle('confirm_password', this)"></i>
+    <input type="password" name="confirm_password" class="form-control" placeholder="Confirm Password" required>
 </div>
 
-<button class="btn btn-primary w-100 mt-2">
+<button type="submit" class="submit-btn">
+    <i class="bi bi-check-circle-fill me-2"></i>
     Update Password
 </button>
 
 </form>
+
+</div>
+
+</div>
 
 </div>
 
@@ -347,12 +298,10 @@ function toggle(id, icon){
 
     if(input.type === "password"){
         input.type = "text";
-        icon.classList.remove("bi-eye");
-        icon.classList.add("bi-eye-slash");
+        icon.classList.replace("bi-eye", "bi-eye-slash");
     } else {
         input.type = "password";
-        icon.classList.add("bi-eye");
-        icon.classList.remove("bi-eye-slash");
+        icon.classList.replace("bi-eye-slash", "bi-eye");
     }
 }
 </script>

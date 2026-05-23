@@ -120,48 +120,38 @@ body{
     color:#cbd5e1;
 }
 
-.requests-card{
+.request-card{
     background: rgba(255,255,255,0.06);
-
-    backdrop-filter: blur(14px);
-
-    border-radius: 24px;
-
-    padding: 25px;
+    backdrop-filter: blur(18px);
 
     border: 1px solid rgba(34,197,94,0.25);
+    border-radius: 22px;
 
-    box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+    padding: 20px;
+
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+
+    transition: 0.3s ease;
+    position: relative;
+    overflow: hidden;
 }
 
-.table{
-    color:white;
-    margin-bottom:0;
+.request-card:hover{
+    transform: translateY(-5px);
+    background: rgba(255,255,255,0.09);
+    box-shadow: 0 18px 45px rgba(0,0,0,0.45);
 }
 
-.table thead{
-    background: rgba(34,197,94,0.12);
+.request-card::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:3px;
+    background: linear-gradient(90deg,#22c55e,#14b8a6,#3b82f6);
+    opacity:0.8;
 }
-
-.table thead th{
-    border:none;
-    padding:16px;
-}
-
-.table tbody tr{
-    transition:0.25s ease;
-}
-
-.table tbody tr:hover{
-    background: rgba(34,197,94,0.08);
-    transform: scale(1.01);
-}
-
-.table td{
-    border-color: rgba(255,255,255,0.06);
-    padding:16px;
-}
-
 .status-badge{
     padding:8px 14px;
     border-radius:999px;
@@ -228,76 +218,76 @@ body{
 
     <div class="requests-card">
 
-    <?php if($result->num_rows > 0): ?>
+<?php if($result->num_rows > 0): ?>
 
-        <div class="table-responsive">
+<div class="row g-3">
 
-            <table class="table align-middle">
+<?php while($row = $result->fetch_assoc()): ?>
 
-                <thead>
-                    <tr>
-                        <th>Service Name</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
+<?php
+$status = $row['status'];
 
-                <tbody>
+if($status == "pending"){
+    $badge = "badge-pending";
+    $icon = "bi-hourglass-split";
+    $text = "Pending";
+}
 
-                <?php while($row = $result->fetch_assoc()): ?>
+if($status == "approved"){
+    $badge = "badge-approved";
+    $icon = "bi-check-circle";
+    $text = "Approved";
+}
 
-                    <tr>
+if($status == "rejected"){
+    $badge = "badge-rejected";
+    $icon = "bi-x-circle";
+    $text = "Rejected";
+}
+?>
 
-                        <td class="fw-semibold">
-                            <?= $row['title'] ?>
-                        </td>
+<div class="col-md-6 col-lg-4">
 
-                        <td>
+    <div class="request-card h-100">
 
-                        <?php
-                        $status = $row['status'];
+        <div class="d-flex justify-content-between align-items-start">
 
-                        if($status == "pending"){
-                            echo "<span class='status-badge badge-pending'>
-                                <i class='bi bi-hourglass-split'></i> Pending
-                            </span>";
-                        }
+            <div>
+                <h5 class="mb-2 fw-bold">
+                    <?= $row['title'] ?>
+                </h5>
 
-                        if($status == "approved"){
-                            echo "<span class='status-badge badge-approved'>
-                                <i class='bi bi-check-circle'></i> Approved
-                            </span>";
-                        }
+                <p class="text-secondary mb-0" style="font-size:0.9rem;">
+                    Service Request
+                </p>
+            </div>
 
-                        if($status == "rejected"){
-                            echo "<span class='status-badge badge-rejected'>
-                                <i class='bi bi-x-circle'></i> Rejected
-                            </span>";
-                        }
-                        ?>
-
-                        </td>
-
-                    </tr>
-
-                <?php endwhile; ?>
-
-                </tbody>
-
-            </table>
+            <span class="status-badge <?= $badge ?>">
+                <i class="bi <?= $icon ?>"></i>
+                <?= $text ?>
+            </span>
 
         </div>
-
-    <?php else: ?>
-
-        <div class="empty-box">
-            <i class="bi bi-inbox"></i>
-            <h3 class="mt-3">No Requests Yet</h3>
-            <p>Start by joining a community service program.</p>
-        </div>
-
-    <?php endif; ?>
 
     </div>
+
+</div>
+
+<?php endwhile; ?>
+
+</div>
+
+<?php else: ?>
+
+<div class="empty-box">
+    <i class="bi bi-inbox"></i>
+    <h3 class="mt-3">No Requests Yet</h3>
+    <p>Start by joining a community service program.</p>
+</div>
+
+<?php endif; ?>
+
+</div>
 
 </div>
 

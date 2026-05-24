@@ -546,7 +546,7 @@ body{
                 <div class="empty-box">
                     <i class="bi bi-inbox fs-1"></i>
                     <h4 class="mt-3">No Services Found</h4>
-                    <p>Try different keywords or come back later.</p>
+                    <p>Try different keywords.</p>
                 </div>
             </div>
 

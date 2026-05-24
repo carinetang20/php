@@ -254,8 +254,8 @@ body{
 
 <body>
 
-<a href="admin_dashboard.php" class="back-btn">
-    <i class="bi bi-arrow-left"></i> Dashboard
+<a href="admin_profile.php" class="back-btn">
+    <i class="bi bi-arrow-left"></i> Back
 </a>
 
 <div class="page-wrapper">

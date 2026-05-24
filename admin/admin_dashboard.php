@@ -302,57 +302,28 @@ body{
             </div>
         </div>
 
-    </div>
-
-    <div class="glass-box">
-        <h5 class="mb-3">⚡ Quick Actions</h5>
-
-        <div class="row g-3">
-
-            <div class="col-md-4">
-                <a href="volunteers.php" class="quick-btn">
-                    <i class="bi bi-people"></i> Manage Users
-                </a>
-            </div>
-
-            <div class="col-md-4">
-                <a href="manage_services.php" class="quick-btn">
-                    <i class="bi bi-grid"></i> Manage Services
-                </a>
-            </div>
-
-            <div class="col-md-4">
-                <a href="messages_feedback.php" class="quick-btn">
-                    <i class="bi bi-chat-left-dots"></i> Feedback
-                </a>
-            </div>
-
-        </div>
-    </div>
+    </div> 
 
 
     <div class="glass-box">
         <h5 class="mb-3">Recent Activity</h5>
 
-        <div class="activity-item">
+        <div class="activity-item" onclick="window.location.href='approved_requests.php'">
             <i class="bi bi-check-circle-fill text-success me-2"></i>
             Request approved successfully
         </div>
 
-        <div class="activity-item">
+        <div class="activity-item" onclick="window.location.href='recently_deleted.php'" >
             <i class="bi bi-trash-fill text-danger me-2"></i>
             Recently deleted services
         </div>
 
-        <div class="activity-item">
+        <div class="activity-item" onclick="window.location.href='new_user.php'">
             <i class="bi bi-person-plus-fill text-info me-2"></i>
             New user registered
         </div>
 
-        <div class="activity-item">
-            <i class="bi bi-pencil-square text-warning me-2"></i>
-            Service updated
-        </div>
+    
 
     </div>
 

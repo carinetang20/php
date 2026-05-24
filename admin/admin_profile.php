@@ -134,49 +134,16 @@ h2{
     transition:0.25s ease;
 
     backdrop-filter: blur(10px);
+    
 }
-
-.btn-outline-info:hover,
-.btn-outline-warning:hover,
-.btn-outline-success:hover,
-.btn-outline-light:hover{
+.btn-outline:hover{
+    box-shadow:0 0 18px rgba(20,184,166,0.35);
     transform:translateY(-3px);
 }
 
-.btn-outline-info:hover{
-    box-shadow:0 0 18px rgba(20,184,166,0.35);
-}
-
-.btn-outline-warning:hover{
-    box-shadow:0 0 18px rgba(34,197,94,0.25);
-}
-
-.btn-outline-success:hover{
-    box-shadow:0 0 18px rgba(34,197,94,0.35);
-}
-
-.btn-outline-light:hover{
-    box-shadow:0 0 18px rgba(255,255,255,0.18);
-}
-
-.btn-outline-info{
-    border-color: rgba(20,184,166,0.5);
-    color:#2dd4bf;
-}
-
-.btn-outline-warning{
+.btn-outline{
     border-color: rgba(34,197,94,0.5);
     color:#4ade80;
-}
-
-.btn-outline-success{
-    border-color: rgba(34,197,94,0.6);
-    color:#22c55e;
-}
-
-.btn-outline-light{
-    border-color: rgba(255,255,255,0.18);
-    color:white;
 }
 
 .container{
@@ -226,22 +193,22 @@ h2{
 
         <div class="d-grid gap-3">
 
-            <button onclick="changePage('edit_admin_profile.php')" class="btn btn-outline-info option-btn">
+            <button onclick="changePage('admin_edit_profile.php')" class="btn btn-outline option-btn">
                 <i class="bi bi-pencil-square me-2"></i>
                 Edit Profile
             </button>
 
-            <button onclick="changePage('admin_change_password.php')" class="btn btn-outline-warning option-btn">
+            <button onclick="changePage('admin_change_password.php')" class="btn btn-outline option-btn">
                 <i class="bi bi-lock me-2"></i>
                 Change Password
             </button>
 
-            <button onclick="changePage('update_admin_profile.php')" class="btn btn-outline-success option-btn">
+            <button onclick="changePage('admin_update_profile.php')" class="btn btn-outline option-btn">
                 <i class="bi bi-image me-2"></i>
                 Update Profile Picture
             </button>
 
-            <button onclick="changePage('admin_settings.php')" class="btn btn-outline-light option-btn">
+            <button onclick="changePage('admin_settings.php')" class="btn btn-outline option-btn">
                 <i class="bi bi-gear me-2"></i>
                 System Settings
             </button>

@@ -7,6 +7,7 @@ ini_set('display_errors', 1);
 include "../db.php";
 include "sidebar.php";
 
+
 if (!isset($_SESSION['user_id'])){
     header("Location: ../auth/login.php");
     exit();
@@ -95,47 +96,51 @@ body{
         transform: translateY(0);
     }
 }
+.search-wrapper{
+    margin-bottom:25px;
+}
+
 .search-box{
+    display:flex;
+    align-items:center;
+    gap:10px;
 
-    border-radius:20px;
-
-    overflow:hidden;
+    padding:12px 16px;
+    border-radius:18px;
 
     background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(16px);
 
-    backdrop-filter: blur(14px);
+    border:1px solid rgba(34,197,94,0.18);
 
-    border:1px solid rgba(255,255,255,0.08);
-
-    transition:0.35s ease;
-
-    box-shadow:
-        0 10px 30px rgba(0,0,0,0.28);
+    transition:0.3s ease;
 }
 
 .search-box:hover{
-
+    border-color: rgba(34,197,94,0.4);
     transform: translateY(-2px);
-
-    border-color: rgba(34,197,94,0.25);
-
-    box-shadow:
-        0 18px 40px rgba(0,0,0,0.35),
-        0 0 20px rgba(34,197,94,0.10);
 }
 
 .search-box input{
-
+    flex:1;
     background:transparent;
-
     border:none;
-
+    outline:none;
     color:white;
 }
 
-.search-box input:focus{
-    box-shadow:none;
+.search-box button{
+    background: linear-gradient(135deg, #22c55e, #86efac);
+    border:none;
+    padding:8px 14px;
+    border-radius:12px;
+    font-weight:600;
 }
+
+.search-box i{
+    color:#86efac;
+}
+
 .dashboard-top{
     display:flex;
     justify-content:flex-end;
@@ -580,7 +585,9 @@ body{
         height:120px;
     }
 }
-
+.form-control::placeholder{
+    color:gray;
+}
 </style>
 </head>
 
@@ -622,10 +629,7 @@ body{
 
             <div class="hero-buttons mt-4">
 
-                <a href="my_requests.php" class="btn btn-glass">
-                    <i class="bi bi-folder2-open me-2"></i>
-                    My Requests
-                </a>
+                
 
                 <a href="feedback.php" class="btn btn-glass px-4">
                     <i class="bi bi-chat-dots-fill me-2"></i>
@@ -637,7 +641,7 @@ body{
         </div>
 
 
-        <!-- RIGHT SIDE IMAGE -->
+      
         <div class="col-lg-5 text-center mt-4 mt-lg-0">
 
             <div class="image-glow-wrapper">
@@ -655,6 +659,24 @@ body{
     </div>
 
 </div>
+<form method="GET" class="mb-5">
+        <div class="input-group search-box shadow-lg">
+
+            <span class="input-group-text bg-transparent border-0 text-white">
+                <i class="bi bi-search"></i>
+            </span>
+
+            <input type="text"
+                   class="form-control"
+                   name="search"
+                   placeholder="Search services..."
+                   value="<?= $search ?>">
+
+            <button class="searchbtn px-4">
+                Search
+            </button>
+        </div>
+    </form>
 
     <h4 class="mb-4">
         <i class="bi bi-speedometer2 me-2"></i>

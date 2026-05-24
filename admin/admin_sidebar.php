@@ -240,10 +240,10 @@ body{
 
 
         <li class="nav-item">
-            <a href="admin_settings.php"
-               class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'admin_settings.php') echo 'active';?>">
-                <i class="bi bi-gear"></i>
-                Settings
+            <a href="admin_profile.php"
+               class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'admin_profile.php') echo 'active';?>">
+                <i class="bi bi-people"></i>
+                Profile
             </a>
         </li>
 

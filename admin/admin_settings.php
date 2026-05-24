@@ -52,12 +52,14 @@ if (isset($_POST['ajax_save'])) {
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Settings</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
 <style>
+
 body{
     background: radial-gradient(circle at top left, #0f172a, #020617);
     color: white;
@@ -74,59 +76,162 @@ body{
     }
 }
 
-.glass {
-    background: rgba(255,255,255,0.06);
+.glass{
+    background: rgba(34,197,94,0.08);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 20px;
-    padding: 20px;
-    margin-bottom: 18px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    border: 1px solid rgba(34,197,94,0.22);
+    border-radius: 22px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+    transition: 0.3s ease;
+}
+
+.glass:hover{
+    border-color: rgba(20,184,166,0.4);
+    transform: translateY(-2px);
 }
 
 .section-title{
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     font-weight: 700;
-    color:#38bdf8;
-    margin-bottom: 15px;
+    margin-bottom: 18px;
+    color: #4ade80;
+    display:flex;
+    align-items:center;
+    gap:10px;
 }
 
 .setting-row{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    padding:12px 0;
+    padding:16px 0;
     border-bottom:1px solid rgba(255,255,255,0.06);
+    gap:15px;
+}
+
+.setting-row:last-child{
+    border-bottom:none;
+}
+
+.setting-row span{
+    font-weight:500;
+    color: rgba(255,255,255,0.92);
 }
 
 input[type="text"],
 input[type="number"]{
-    background:#0f172a;
-    color:white;
-    border:1px solid #334155;
-    border-radius:10px;
-    padding:6px 10px;
-    width:180px;
+    background: rgba(255,255,255,0.06);
+    color: white;
+    border: 1px solid rgba(34,197,94,0.22);
+    border-radius: 12px;
+    padding: 8px 12px;
+    width: 180px;
+    transition: 0.25s ease;
 }
 
+input[type="text"]:focus,
+input[type="number"]:focus{
+    outline:none;
+    border-color:#22c55e;
+    box-shadow: 0 0 0 0.18rem rgba(34,197,94,0.15);
+}
 
-.form-switch .form-check-input {
+.form-switch .form-check-input{
     width: 3.2rem;
     height: 1.6rem;
     cursor: pointer;
-    background-color: #334155;
+    background-color: rgba(255,255,255,0.12);
     border: none;
+    box-shadow:none;
 }
 
-.form-switch .form-check-input:checked {
-    background-color: #38bdf8;
+.form-switch .form-check-input:checked{
+    background: linear-gradient(135deg,#22c55e,#14b8a6);
+}
+
+.form-switch .form-check-input:focus{
+    box-shadow:none;
 }
 
 .icon{
-    color:#38bdf8;
+    color:#4ade80;
+    margin-right:10px;
+    font-size:1.05rem;
+}
+
+.btn-outline-light{
+    border: 1px solid rgba(34,197,94,0.28);
+    background: rgba(255,255,255,0.05);
+    color:white;
+    border-radius:12px;
+    transition:0.25s ease;
+}
+
+.btn-outline-light:hover{
+    background: linear-gradient(135deg,#22c55e,#14b8a6);
+    border-color: transparent;
+    color:white;
+    transform: translateY(-2px);
+}
+
+h2{
+    font-weight:700;
+    margin-bottom: 28px;
+}
+
+h2 i{
+    color:#4ade80;
     margin-right:10px;
 }
+
+.container{
+    max-width: 1100px;
+}
+
+.text-center{
+    font-weight:600;
+}
+
+
+
+.header-box{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:28px;
+    gap:15px;
+}
+
+::-webkit-scrollbar{
+    width:10px;
+}
+
+::-webkit-scrollbar-thumb{
+    background: linear-gradient(135deg,#22c55e,#14b8a6);
+    border-radius:10px;
+}
+
+::-webkit-scrollbar-track{
+    background:#020617;
+}
+
+@media(max-width:768px){
+
+    .setting-row{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    input[type="text"],
+    input[type="number"]{
+        width:100%;
+    }
+
+}
+
 </style>
 </head>
 
@@ -134,125 +239,206 @@ input[type="number"]{
 
 <div class="container py-5">
 
-<h2 class="mb-4">
-    <i class="bi bi-gear"></i>
-    System Settings</h2>
+    <div class="header-box">
 
+        <h2>
+            <i class="bi bi-gear-fill"></i>
+            System Settings
+        </h2>
 
-<div class="glass">
-    <div class="section-title">General</div>
+        
 
-    <div class="setting-row">
-        Name
-        <input type="text" value="<?= $adminName ?>" disabled>
     </div>
 
-    <div class="setting-row">
-        Email
-        <input type="text" value="<?= $adminEmail ?>" disabled> 
-    </div>
-</div>
+    <div class="glass">
 
-
-<div class="glass">
-    <div class="section-title">Security</div>
-
-    <div class="setting-row">
-        Session Timeout (mins)
-        <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-sm btn-outline-light"
-            onClick="changeValue('security','session_timeout',-1)">
-            <i class="bi bi-dash"></i>
-            </button>
-        <input type="text" id="session_timeout"
-            value="<?= max(1, setting($conn,'security','session_timeout')) ?>"
-            class="text-center" style="width:80px" readonly>
-            <button type="button" class="btn btn-sm btn-outline-light" onclick="changeValue('security','session_timeout',1)">
-        <i class="bi bi-plus"></i>
-    </button>
-    </div>
-</div>
-
-    <div class="setting-row">
-        Max Login Attempts
-
-         <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-sm btn-outline-light"
-            onClick="changeValue('security','max_login',-1)">
-            <i class="bi bi-dash"></i>
-            </button>
-        <input type="text" id="max_login"
-            value="<?= max(1, setting($conn,'security','max_login')) ?>"
-            class="text-center" style="width:80px" readonly>
-            <button type="button" class="btn btn-sm btn-outline-light" onclick="changeValue('security','max_login',1)">
-        <i class="bi bi-plus"></i>
-    </button>
-    </div>
-    </div>
-</div>
-
-
-<div class="glass">
-    <div class="section-title">Notifications</div>
-
-    <div class="setting-row">
-        <span><i class="bi bi-person-plus icon"></i> New User</span>
-
-        <div class="form-check form-switch">
-            <input class="form-check-input"
-                type="checkbox"
-                <?= setting($conn,'notifications','notify_new_user') ? 'checked' : '' ?>
-                onchange="saveSetting('notifications','notify_new_user',this.checked ? 1 : 0)">
+        <div class="section-title">
+            <i class="bi bi-person-circle"></i>
+            General
         </div>
-    </div>
 
-    <div class="setting-row">
-        <span><i class="bi bi-calendar-event icon"></i> New Service</span>
-
-        <div class="form-check form-switch">
-            <input class="form-check-input"
-                type="checkbox"
-                <?= setting($conn,'notifications','notify_new_service') ? 'checked' : '' ?>
-                onchange="saveSetting('notifications','notify_new_service',this.checked ? 1 : 0)">
+        <div class="setting-row">
+            <span>Name</span>
+            <input type="text" value="<?= $adminName ?>" disabled>
         </div>
-    </div>
 
-    <div class="setting-row">
-        <span><i class="bi bi-people icon"></i> Join Requests</span>
-
-        <div class="form-check form-switch">
-            <input class="form-check-input"
-                type="checkbox"
-                <?= setting($conn,'notifications','notify_service_join') ? 'checked' : '' ?>
-                onchange="saveSetting('notifications','notify_service_join',this.checked ? 1 : 0)">
+        <div class="setting-row">
+            <span>Email</span>
+            <input type="text" value="<?= $adminEmail ?>" disabled> 
         </div>
+
     </div>
-</div>
 
 
-<div class="glass">
-    <div class="section-title">Services</div>
+    <div class="glass">
 
-    <div class="setting-row">
-        Maximum Participants
-         <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-sm btn-outline-light"
-            onClick="changeValue('security','max_participants',-1)">
-            <i class="bi bi-dash"></i>
-            </button>
-        <input type="text" id="max_participants"
-            value="<?= max(1, setting($conn,'security','max_participants')) ?>"
-            class="text-center" style="width:80px" readonly>
-            <button type="button" class="btn btn-sm btn-outline-light" onclick="changeValue('security','max_participants',1)">
-        <i class="bi bi-plus"></i>
-    </button>
+        <div class="section-title">
+            <i class="bi bi-shield-lock"></i>
+            Security
+        </div>
+
+        <div class="setting-row">
+
+            <span>Session Timeout (mins)</span>
+
+            <div class="d-flex align-items-center gap-2">
+
+                <button type="button"
+                    class="btn btn-sm btn-outline-light"
+                    onclick="changeValue('security','session_timeout',-1)">
+                    <i class="bi bi-dash"></i>
+                </button>
+
+                <input type="text"
+                    id="session_timeout"
+                    value="<?= max(1, setting($conn,'security','session_timeout')) ?>"
+                    class="text-center"
+                    style="width:80px"
+                    readonly>
+
+                <button type="button"
+                    class="btn btn-sm btn-outline-light"
+                    onclick="changeValue('security','session_timeout',1)">
+                    <i class="bi bi-plus"></i>
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="setting-row">
+
+            <span>Max Login Attempts</span>
+
+            <div class="d-flex align-items-center gap-2">
+
+                <button type="button"
+                    class="btn btn-sm btn-outline-light"
+                    onclick="changeValue('security','max_login',-1)">
+                    <i class="bi bi-dash"></i>
+                </button>
+
+                <input type="text"
+                    id="max_login"
+                    value="<?= max(1, setting($conn,'security','max_login')) ?>"
+                    class="text-center"
+                    style="width:80px"
+                    readonly>
+
+                <button type="button"
+                    class="btn btn-sm btn-outline-light"
+                    onclick="changeValue('security','max_login',1)">
+                    <i class="bi bi-plus"></i>
+                </button>
+
+            </div>
+
+        </div>
+
     </div>
+
+
+    <div class="glass">
+
+        <div class="section-title">
+            <i class="bi bi-bell"></i>
+            Notifications
+        </div>
+
+        <div class="setting-row">
+
+            <span>
+                <i class="bi bi-person-plus icon"></i>
+                New User
+            </span>
+
+            <div class="form-check form-switch">
+                <input class="form-check-input"
+                    type="checkbox"
+                    <?= setting($conn,'notifications','notify_new_user') ? 'checked' : '' ?>
+                    onchange="saveSetting('notifications','notify_new_user',this.checked ? 1 : 0)">
+            </div>
+
+        </div>
+
+        <div class="setting-row">
+
+            <span>
+                <i class="bi bi-calendar-event icon"></i>
+                New Service
+            </span>
+
+            <div class="form-check form-switch">
+                <input class="form-check-input"
+                    type="checkbox"
+                    <?= setting($conn,'notifications','notify_new_service') ? 'checked' : '' ?>
+                    onchange="saveSetting('notifications','notify_new_service',this.checked ? 1 : 0)">
+            </div>
+
+        </div>
+
+        <div class="setting-row">
+
+            <span>
+                <i class="bi bi-people icon"></i>
+                Join Requests
+            </span>
+
+            <div class="form-check form-switch">
+                <input class="form-check-input"
+                    type="checkbox"
+                    <?= setting($conn,'notifications','notify_service_join') ? 'checked' : '' ?>
+                    onchange="saveSetting('notifications','notify_service_join',this.checked ? 1 : 0)">
+            </div>
+
+        </div>
+
     </div>
-</div>
+
+
+    <div class="glass">
+
+        <div class="section-title">
+            <i class="bi bi-people-fill"></i>
+            Services
+        </div>
+
+        <div class="setting-row">
+
+            <span>Maximum Participants</span>
+
+            <div class="d-flex align-items-center gap-2">
+
+                <button type="button"
+                    class="btn btn-sm btn-outline-light"
+                    onclick="changeValue('security','max_participants',-1)">
+                    <i class="bi bi-dash"></i>
+                </button>
+
+                <input type="text"
+                    id="max_participants"
+                    value="<?= max(1, setting($conn,'security','max_participants')) ?>"
+                    class="text-center"
+                    style="width:80px"
+                    readonly>
+
+                <button type="button"
+                    class="btn btn-sm btn-outline-light"
+                    onclick="changeValue('security','max_participants',1)">
+                    <i class="bi bi-plus"></i>
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 
 <script>
+
 let timer;
 
 function saveSetting(group, key, value){
@@ -275,22 +461,24 @@ function saveSetting(group, key, value){
 
     }, 300);
 }
-</script>
-<script>
-    function changeValue(group,key,delta){
-        let input = document.getElementById(key);
-        let value = parseInt(input.value || 0);
 
-        value += delta;
+function changeValue(group,key,delta){
 
-        if (value < 1) value = 1;
-        input.value = value;
-        saveSetting(group,key,value);
-    }
+    let input = document.getElementById(key);
+    let value = parseInt(input.value || 0);
+
+    value += delta;
+
+    if (value < 1) value = 1;
+
+    input.value = value;
+
+    saveSetting(group,key,value);
+}
+
 </script>
-<?php
-include "../includes/footer.html";
-?>
+
+<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

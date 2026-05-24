@@ -285,7 +285,6 @@ input[type="radio"]{
 
 <input type="hidden" name="service_id" value="<?= $service_id ?>">
 
-<!-- FORM FIELDS (UNCHANGED) -->
 
 <div class="row">
 <div class="col-md-6 mb-4">

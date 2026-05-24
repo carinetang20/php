@@ -72,28 +72,11 @@ body::before{
 
 .title i{
     color:#4ade80;
-    margin-right:10px;
+    text-align: center;
+    
 }
 
-.back-btn{
-    width:45px;
-    height:45px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
 
-    border-radius:14px;
-    background:rgba(255,255,255,0.06);
-    border:1px solid rgba(34,197,94,0.25);
-    color:white;
-    text-decoration:none;
-    transition:0.25s;
-}
-
-.back-btn:hover{
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    transform:translateY(-3px);
-}
 
 .card-glass{
     background:rgba(255,255,255,0.06);
@@ -141,6 +124,25 @@ body::before{
     font-size:60px;
     color:#4ade80;
     margin-bottom:15px;
+}
+.back-btn{
+    position:fixed;
+    top:10px;
+    left:20px;
+    border-radius:14px;
+    padding:10px 18px;
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(34,197,94,0.25);
+    transition:0.25s;
+    z-index:999;
+    color:white;
+}
+
+.back-btn:hover{
+background: linear-gradient(135deg, #f8fafc, #86efac, #5eead4);
+    transform:translateY(-2px);
+    border-color:rgba(34,197,94,0.5);
+    color:black;
 }
 
 </style>

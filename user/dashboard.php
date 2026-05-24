@@ -15,6 +15,22 @@ if (!isset($_SESSION['user_id'])){
 $user_id = $_SESSION['user_id'];
 $user_name = $_SESSION['name'] ?? 'User';
 
+$search = "";
+$likeSearch = "%";
+
+if(isset($_GET['search']) && !empty(trim($_GET['search']))){
+    $search = trim($_GET['search']);
+    $likeSearch = "%$search%";
+
+    $stmt = $conn->prepare("SELECT * FROM services WHERE title LIKE ? OR description LIKE ?");
+    $stmt->bind_param("ss", $likeSearch,$likeSearch);
+    $stmt->execute();
+
+    $result = $stmt->get_result();
+} else {
+    $result = $conn->query("SELECT * FROM services ORDER BY event_date ASC");
+}
+
 // Requests
 $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id=?");
 $stmt->bind_param("i", $user_id);
@@ -79,11 +95,148 @@ body{
         transform: translateY(0);
     }
 }
+.search-box{
 
+    border-radius:20px;
+
+    overflow:hidden;
+
+    background: rgba(255,255,255,0.05);
+
+    backdrop-filter: blur(14px);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    transition:0.35s ease;
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,0.28);
+}
+
+.search-box:hover{
+
+    transform: translateY(-2px);
+
+    border-color: rgba(34,197,94,0.25);
+
+    box-shadow:
+        0 18px 40px rgba(0,0,0,0.35),
+        0 0 20px rgba(34,197,94,0.10);
+}
+
+.search-box input{
+
+    background:transparent;
+
+    border:none;
+
+    color:white;
+}
+
+.search-box input:focus{
+    box-shadow:none;
+}
 .dashboard-top{
     display:flex;
     justify-content:flex-end;
     margin-bottom:20px;
+}
+.dashboard-img{
+    width:100%;
+    max-width:350px;
+
+    animation: floatImage 4s ease-in-out infinite;
+
+    filter: drop-shadow(0 20px 40px rgba(34,197,94,0.25));
+}
+
+@keyframes floatImage{
+
+    0%{
+        transform: translateY(0px);
+    }
+
+    50%{
+        transform: translateY(-12px);
+    }
+
+    100%{
+        transform: translateY(0px);
+    }
+
+}
+.image-glow-wrapper{
+    position:relative;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.glow-circle{
+    position:absolute;
+
+    width:320px;
+    height:320px;
+
+    border-radius:50%;
+
+    background:
+    radial-gradient(circle,
+    rgba(34,197,94,0.45) 0%,
+    rgba(16,185,129,0.18) 40%,
+    transparent 75%);
+
+    filter: blur(40px);
+
+    animation: pulseGlow 4s ease-in-out infinite;
+}
+
+.dashboard-img{
+    position:relative;
+    z-index:2;
+
+    width:100%;
+    max-width:360px;
+
+    animation: floatImage 4s ease-in-out infinite;
+
+    filter:
+    drop-shadow(0 25px 45px rgba(34,197,94,0.35));
+}
+
+@keyframes floatImage{
+
+    0%{
+        transform:translateY(0px);
+    }
+
+    50%{
+        transform:translateY(-14px);
+    }
+
+    100%{
+        transform:translateY(0px);
+    }
+
+}
+
+@keyframes pulseGlow{
+
+    0%{
+        transform:scale(1);
+        opacity:0.7;
+    }
+
+    50%{
+        transform:scale(1.08);
+        opacity:1;
+    }
+
+    100%{
+        transform:scale(1);
+        opacity:0.7;
+    }
+
 }
 
 .notification-btn{
@@ -255,23 +408,153 @@ body{
 }
 
 .btn-glass{
-    background: rgba(255,255,255,0.06);
-    border:1px solid rgba(34,197,94,0.25);
-    color:white;
-
     border-radius:14px;
     padding:10px 18px;
-
-    transition:0.3s ease;
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(34,197,94,0.25);
+    transition:0.25s;
+    z-index:999;
+    color:white;
+   
 }
 
 .btn-glass:hover{
-    background: rgba(34,197,94,0.25);
-    transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(34,197,94,0.15);
-    color:white;
+    background: linear-gradient(135deg, #f8fafc, #86efac, #5eead4);
+    transform:translateY(-2px);
+    border-color:rgba(34,197,94,0.5);
+    color:black;
+}
+.hero-badge{
+    display:inline-flex;
+    align-items:center;
+
+    padding:10px 18px;
+
+    border-radius:50px;
+
+    background:rgba(34,197,94,0.12);
+
+    border:1px solid rgba(34,197,94,0.25);
+
+    color:#86efac;
+
+    font-size:0.9rem;
+    font-weight:600;
 }
 
+.hero-title{
+    font-size:3rem;
+    font-weight:900;
+
+    line-height:1.2;
+
+    background:linear-gradient(to right,#ffffff,#86efac);
+
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.hero-text{
+    color:#d1fae5;
+
+    line-height:1.9;
+
+    max-width:620px;
+
+    font-size:1.05rem;
+}
+
+.hero-buttons{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.image-glow-wrapper{
+    position:relative;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.glow-circle{
+    position:absolute;
+
+    width:320px;
+    height:320px;
+
+    border-radius:50%;
+
+    background:
+    radial-gradient(circle,
+    rgba(34,197,94,0.45) 0%,
+    rgba(16,185,129,0.18) 40%,
+    transparent 75%);
+
+    filter:blur(45px);
+
+    animation:pulseGlow 4s ease-in-out infinite;
+}
+
+.dashboard-img{
+    position:relative;
+    z-index:2;
+
+    width:100%;
+    max-width:370px;
+
+    animation:floatImage 4s ease-in-out infinite;
+
+    filter:
+    drop-shadow(0 25px 45px rgba(34,197,94,0.35));
+}
+
+@keyframes floatImage{
+
+    0%{
+        transform:translateY(0px);
+    }
+
+    50%{
+        transform:translateY(-14px);
+    }
+
+    100%{
+        transform:translateY(0px);
+    }
+
+}
+
+@keyframes pulseGlow{
+
+    0%{
+        transform:scale(1);
+        opacity:0.7;
+    }
+
+    50%{
+        transform:scale(1.08);
+        opacity:1;
+    }
+
+    100%{
+        transform:scale(1);
+        opacity:0.7;
+    }
+
+}
+
+@media(max-width:768px){
+
+    .hero-title{
+        font-size:2.2rem;
+    }
+
+    .hero-buttons{
+        justify-content:center;
+    }
+
+}
 .badge{
     padding:10px 14px;
     border-radius:12px;
@@ -315,24 +598,63 @@ body{
 
     </div>
 
-    <div class="dashboard-header">
+   <div class="dashboard-header">
 
-        <h1>
-            <i class="bi bi-person-check-fill me-2"></i>
-            Welcome back, <?= htmlspecialchars($user_name) ?>!
-        </h1>
+    <div class="row align-items-center">
 
-        <p class="mt-3">
-            <i class="bi bi-people-fill me-1"></i>
-            Track your community service progress and contributions
-        </p>
+        <div class="col-lg-7 text-lg-start text-center">
 
-        <a href="feedback.php" class="btn btn-glass mt-3">
-            <i class="bi bi-chat-dots-fill me-2"></i>
-            Give Feedback
-        </a>
+            <span class="hero-badge">
+                <i class="bi bi-stars me-2"></i>
+                Community Service 
+            </span>
+
+            <h1 class="hero-title mt-3">
+                Welcome back,
+                <?= htmlspecialchars($user_name) ?>!
+            </h1>
+
+            <p class="hero-text mt-4">
+
+                Community Connect is a digital platform designed to help users from all around the world to join community services and stay connected with local programs in a faster and more convenient way.
+
+            </p>
+
+            <div class="hero-buttons mt-4">
+
+                <a href="my_requests.php" class="btn btn-glass">
+                    <i class="bi bi-folder2-open me-2"></i>
+                    My Requests
+                </a>
+
+                <a href="feedback.php" class="btn btn-glass px-4">
+                    <i class="bi bi-chat-dots-fill me-2"></i>
+                    Give Feedback
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT SIDE IMAGE -->
+        <div class="col-lg-5 text-center mt-4 mt-lg-0">
+
+            <div class="image-glow-wrapper">
+
+                <div class="glow-circle"></div>
+
+                <img src="../images/dashboard.png"
+                     class="dashboard-img"
+                     alt="Dashboard Image">
+
+            </div>
+
+        </div>
 
     </div>
+
+</div>
 
     <h4 class="mb-4">
         <i class="bi bi-speedometer2 me-2"></i>

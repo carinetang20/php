@@ -2,6 +2,7 @@
 session_start();
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
+
 include "admin_sidebar.php";
 include "../db.php";
 $feedbacks = $conn->query("
@@ -172,6 +173,8 @@ body{
 <?php endif; ?>
 
 </div>
-
+<?php
+include "../includes/footer.html";
+?>
 </body>
 </html>

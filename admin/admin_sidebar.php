@@ -231,8 +231,8 @@ body{
 
 
         <li class="nav-item">
-            <a href="messages_feedback.php"
-               class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'messages_feedback.php') echo 'active';?>">
+            <a href="view_feedback.php"
+               class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'view_feedback.php') echo 'active';?>">
                 <i class="bi bi-chat-left-text"></i>
                 Messages / Feedback
             </a>

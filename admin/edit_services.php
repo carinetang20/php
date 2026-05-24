@@ -251,16 +251,7 @@ textarea.form-control{
 </div>
 </form>
 
-<script>
-function changePage(url){
-    document.body.classList.add("fade-out");
 
-    setTimeout(() => {
-        window.location.href = url;
-    }, 500);
-}
-
-</script>
 
 <?php
 include "../includes/footer.html";

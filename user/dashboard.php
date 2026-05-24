@@ -53,6 +53,9 @@ $rejectedPercent = ($totalRejected / $total) * 100;
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>User Dashboard</title>
 
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
 <style>
 
 body{
@@ -77,6 +80,66 @@ body{
     }
 }
 
+.dashboard-top{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:20px;
+}
+
+.notification-btn{
+    width:55px;
+    height:55px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:18px;
+
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(18px);
+
+    border:1px solid rgba(34,197,94,0.18);
+
+    color:#d1fae5;
+    text-decoration:none;
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,0.35),
+        inset 0 1px 1px rgba(255,255,255,0.04);
+
+    transition:0.35s ease;
+
+    position:relative;
+}
+
+.notification-btn:hover{
+    transform: translateY(-4px) scale(1.03);
+    background: rgba(34,197,94,0.18);
+    border-color: rgba(34,197,94,0.4);
+    color:white;
+
+    box-shadow:
+        0 18px 40px rgba(34,197,94,0.15);
+}
+
+.notification-btn i{
+    font-size:1.35rem;
+}
+
+.notification-dot{
+    position:absolute;
+    top:12px;
+    right:12px;
+
+    width:10px;
+    height:10px;
+
+    background:#22c55e;
+    border-radius:50%;
+
+    box-shadow:0 0 10px #22c55e;
+}
 
 .dashboard-header{
     border-radius: 30px;
@@ -111,10 +174,14 @@ body{
 .dashboard-header h1{
     font-weight:800;
     font-size:2.4rem;
+    position:relative;
+    z-index:2;
 }
 
 .dashboard-header p{
     color:#d1fae5;
+    position:relative;
+    z-index:2;
 }
 
 .stat-card{
@@ -128,10 +195,11 @@ body{
 
     box-shadow: 0 18px 40px rgba(0,0,0,0.35);
 
-    transition:0.4s ease;
-
     opacity:0;
     transform: translateY(25px);
+
+    cursor:pointer;
+    transition:0.35s ease;
 }
 
 .stat-card.show{
@@ -192,6 +260,7 @@ body{
     color:white;
 
     border-radius:14px;
+    padding:10px 18px;
 
     transition:0.3s ease;
 }
@@ -200,6 +269,7 @@ body{
     background: rgba(34,197,94,0.25);
     transform: translateY(-2px);
     box-shadow: 0 10px 25px rgba(34,197,94,0.15);
+    color:white;
 }
 
 .badge{
@@ -208,8 +278,23 @@ body{
 }
 
 @media(max-width:768px){
+
+    .dashboard-header{
+        padding:40px 25px;
+    }
+
     .dashboard-header h1{
         font-size:2rem;
+    }
+
+    .circle-chart{
+        width:180px;
+        height:180px;
+    }
+
+    .circle-inner{
+        width:120px;
+        height:120px;
     }
 }
 
@@ -219,6 +304,16 @@ body{
 <body>
 
 <div class="container py-5">
+
+    <div class="dashboard-top">
+
+        <a href="notifications.php" class="notification-btn">
+            <i class="bi bi-bell-fill"></i>
+
+            <span class="notification-dot"></span>
+        </a>
+
+    </div>
 
     <div class="dashboard-header">
 
@@ -252,13 +347,20 @@ body{
         </h5>
 
         <div class="circle-chart mx-auto mb-3">
+
             <div class="circle-inner">
                 <div class="card-title counter" data-target="<?= $totalRequests ?>">0</div>
-                <small><i class="bi bi-clipboard-data me-1"></i>Total</small>
+
+                <small>
+                    <i class="bi bi-clipboard-data me-1"></i>
+                    Total
+                </small>
             </div>
+
         </div>
 
         <div class="d-flex justify-content-center gap-2 flex-wrap">
+
             <span class="badge bg-success">
                 <i class="bi bi-check-circle me-1"></i>
                 Approved <?= round($approvedPercent) ?>%
@@ -273,6 +375,7 @@ body{
                 <i class="bi bi-x-circle me-1"></i>
                 Rejected <?= round($rejectedPercent) ?>%
             </span>
+
         </div>
 
     </div>
@@ -280,31 +383,67 @@ body{
     <div class="row g-4">
 
         <div class="col-md-6">
-            <div class="stat-card">
-                <h6><i class="bi bi-list-task me-2"></i> My Requests</h6>
+
+            <div class="stat-card"
+                onclick="window.location.href='my_requests.php'">
+
+                <h6>
+                    <i class="bi bi-list-task me-2"></i>
+                    My Requests
+                </h6>
+
                 <div class="card-title counter" data-target="<?= $totalRequests ?>">0</div>
+
             </div>
+
         </div>
 
         <div class="col-md-6">
-            <div class="stat-card">
-                <h6><i class="bi bi-check-circle-fill me-2"></i> Approved</h6>
+
+            <div class="stat-card"
+                onclick="window.location.href='approved.php'">
+
+                <h6>
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    Approved
+                </h6>
+
                 <div class="card-title counter" data-target="<?= $totalApproved ?>">0</div>
+
             </div>
+
         </div>
 
         <div class="col-md-6">
-            <div class="stat-card">
-                <h6><i class="bi bi-hourglass-split me-2"></i> Pending</h6>
+
+            <div class="stat-card"
+                 onclick="window.location.href='pending.php'">
+
+                <h6>
+                    <i class="bi bi-hourglass-split me-2"></i>
+                    Pending
+                </h6>
+
                 <div class="card-title counter" data-target="<?= $totalPending ?>">0</div>
+
             </div>
+
         </div>
 
         <div class="col-md-6">
-            <div class="stat-card">
-                <h6><i class="bi bi-x-circle-fill me-2"></i> Rejected</h6>
+
+            <div class="stat-card"
+                onclick="window.location.href='rejected.php'">
+
+                <h6>
+                    <i class="bi bi-x-circle-fill me-2"></i>
+                    Rejected
+                </h6>
+
                 <div class="card-title counter" data-target="<?= $totalRejected ?>">0</div>
+
             </div>
+
         </div>
 
     </div>
@@ -312,35 +451,56 @@ body{
 </div>
 
 <script>
+
 function animateCounters(){
+
     document.querySelectorAll(".counter").forEach(counter => {
+
         let target = +counter.dataset.target;
         let current = 0;
         let step = target / 60;
 
         let timer = setInterval(() => {
+
             current += step;
 
             if(current >= target){
+
                 counter.innerText = target;
                 clearInterval(timer);
+
             } else {
+
                 counter.innerText = Math.floor(current);
             }
+
         }, 16);
+
     });
+
 }
 
 function revealCards(){
+
     document.querySelectorAll(".stat-card").forEach((card, i) => {
-        setTimeout(() => card.classList.add("show"), i * 120);
+
+        setTimeout(() => {
+
+            card.classList.add("show");
+
+        }, i * 120);
+
     });
+
 }
 
 window.addEventListener("load", () => {
+
     animateCounters();
     revealCards();
+
 });
+
 </script>
 
 <?php include "../includes/footer.html"; ?>

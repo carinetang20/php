@@ -213,10 +213,10 @@ body{
 
 
         <li class="nav-item">
-            <a href="volunteers.php"
-               class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'volunteers.php') echo 'active';?>">
+            <a href="manage_requests.php"
+               class="nav-link <?php if (basename($_SERVER['PHP_SELF']) == 'manage_requests.php') echo 'active';?>">
                 <i class="bi bi-people"></i>
-                Volunteers
+                Manage Requests
             </a>
         </li>
 

@@ -231,7 +231,7 @@ h2{
                 Edit Profile
             </button>
 
-            <button onclick="changePage('change_admin_password.php')" class="btn btn-outline-warning option-btn">
+            <button onclick="changePage('admin_change_password.php')" class="btn btn-outline-warning option-btn">
                 <i class="bi bi-lock me-2"></i>
                 Change Password
             </button>

@@ -1,7 +1,5 @@
 <?php
 session_start();
-error_reporting(E_ALL);
-
 include "../db.php";
 
 if (!isset($_SESSION['user_id'])) {
@@ -20,15 +18,15 @@ $service_id = intval($_GET['id']);
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     $firstName = trim($_POST['firstName']);
-    $lastName = trim($_POST['lastName']);
-    $email = trim($_POST['email']);
-    $phone = trim($_POST['phone']);
-    $pax = max(1, intval($_POST['pax']));
-    $gender = $_POST['gender'] ?? '';
-    $age = intval($_POST['age']);
-    $address = trim($_POST['address']);
+    $lastName  = trim($_POST['lastName']);
+    $email     = trim($_POST['email']);
+    $phone     = trim($_POST['phone']);
+    $pax       = max(1, intval($_POST['pax']));
+    $gender    = $_POST['gender'] ?? '';
+    $age       = intval($_POST['age']);
+    $address   = trim($_POST['address']);
     $emergency = trim($_POST['emergency_contact']);
-    $occupation = trim($_POST['occupation']);
+    $occupation= trim($_POST['occupation']);
 
     if ($age < 18) {
         die("Age must be at least 18.");
@@ -36,8 +34,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     $stmt = $conn->prepare("
         INSERT INTO requests
-        (user_id, service_id, firstName, lastName, email, phone, pax, gender, age, address, emergency_contact, occupation)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (user_id, service_id, firstName, lastName, email, phone, pax, gender, age, address, emergency_contact, occupation, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
     ");
 
     $stmt->bind_param(
@@ -58,12 +56,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($stmt->execute()) {
         echo "<script>
-            alert('Registered successfully!');
-            window.location.href='services.php?joined=1';
+            alert('Request submitted successfully!');
+            window.location.href='services.php';
         </script>";
         exit();
     } else {
-        die("Execute Error: " . $stmt->error);
+        die("Error: " . $stmt->error);
     }
 }
 ?>

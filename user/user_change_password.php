@@ -231,12 +231,12 @@ body.light-theme .form-control::placeholder{
 
 <div class="form-group">
     <i class="bi bi-lock icon"></i>
-    <input type="password" name="current_password" class="form-control" placeholder="Current Password" required>
+    <input type="password" name="current_password" class="form-control" placeholder="Current Password" autocomplete="new-password" required>
 </div>
 
 <div class="form-group">
     <i class="bi bi-key icon"></i>
-    <input type="password" name="new_password" class="form-control" placeholder="New Password" required>
+    <input type="password" name="new_password" class="form-control" placeholder="New Password">
 </div>
 
 <div class="form-group">
@@ -255,6 +255,7 @@ body.light-theme .form-control::placeholder{
 </div>
 
 </div>
+<script src="../includes/theme-toggle.js"></script>
 
 </body>
 </html>

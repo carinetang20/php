@@ -5,7 +5,7 @@ if (!function_exists('getTheme')) {
     function getTheme($conn, $user_id)
     {
         if (!$conn || !$user_id) {
-            return 'dark';
+            return 'light';
         }
 
         $stmt = $conn->prepare("
@@ -18,7 +18,7 @@ if (!function_exists('getTheme')) {
         ");
 
         if (!$stmt) {
-            return 'dark';
+            return 'light';
         }
 
         $stmt->bind_param("i", $user_id);
@@ -26,7 +26,7 @@ if (!function_exists('getTheme')) {
 
         $row = $stmt->get_result()->fetch_assoc();
 
-        return $row['setting_value'] ?? 'dark';
+        return $row['setting_value'] ?? 'light';
     }
 }
 

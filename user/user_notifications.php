@@ -42,8 +42,6 @@ $result = $query->get_result();
 <link rel="stylesheet" href="../includes/theme.css">
 
 <style>
-
-
 .header{
     display:flex;
     justify-content:space-between;
@@ -62,19 +60,6 @@ $result = $query->get_result();
 }
 
 
-.notify-card{
-    border-radius:22px;
-    padding:20px;
-    transition:0.3s ease;
-    height:100%;
-}
-
-.notify-card:hover{
-    transform:translateY(-6px);
-}
-
-
-
 .service-title{
     font-size:1.1rem;
     font-weight:700;
@@ -87,8 +72,6 @@ $result = $query->get_result();
     margin-bottom:14px;
 }
 
-
-
 .badge-status{
     display:inline-flex;
     align-items:center;
@@ -100,9 +83,6 @@ $result = $query->get_result();
     font-size:0.82rem;
     font-weight:700;
 }
-
-
-
 .dark-theme .approved{
     background:rgba(34,197,94,0.15);
     color:#4ade80;
@@ -143,8 +123,6 @@ $result = $query->get_result();
     border:1px solid rgba(245,158,11,0.20);
 }
 
-
-
 .empty{
     text-align:center;
     padding:90px 20px;
@@ -156,19 +134,6 @@ $result = $query->get_result();
     margin-bottom:15px;
     display:block;
 }
-
-.dark-theme .notify-card{
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(34,197,94,0.15);
-    backdrop-filter:blur(18px);
-}
-
-.light-theme .notify-card{
-    background:rgba(255,255,255,0.75);
-    border:1px solid rgba(15,23,42,0.08);
-    backdrop-filter:blur(18px);
-}
-
 .dark-theme .date{
     color:#94a3b8;
 }
@@ -196,14 +161,14 @@ $result = $query->get_result();
     }
 }
 
-body{
-    animation:pageIn 0.7s ease;
-}
+
+ 
 
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(trim($theme)) ?>-theme">
+<body class="<?= $theme ?>-theme">
+
 
 <a href="user_dashboard.php" class="back-btn ms-5 mt-5">
     <i class="bi bi-arrow-left"></i>
@@ -273,7 +238,7 @@ body{
     </div>
 
 </div>
-
+<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html"; ?>
 
 </body>

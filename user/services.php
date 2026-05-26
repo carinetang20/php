@@ -65,6 +65,10 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
 }
 
 
+.bi-search{
+    color:#4ade80;
+
+}
 .search-box{
     border-radius:20px;
     overflow:hidden;

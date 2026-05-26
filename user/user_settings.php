@@ -115,12 +115,16 @@ if (isset($_POST['ajax_save'])) {
 input[type="text"]{
     background:rgba(255,255,255,0.05);
     border:1px solid rgba(34,197,94,0.2);
-    color:white;
     padding:8px 12px;
     border-radius:12px;
     width:200px;
 }
-
+.light-theme.input[type="text"]{
+    color:black;
+}
+.dark-theme.input[type="text"]{
+    color:white;
+}
 .form-switch .form-check-input{
     width:3rem;
     height:1.5rem;
@@ -233,6 +237,6 @@ function saveSetting(group,key,value){
     .then(() => console.log("saved"));
 }
 </script>
-
+<script src="../includes/theme-toggle.js"></script>
 </body>
 </html>

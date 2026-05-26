@@ -276,6 +276,7 @@ We value your experience. Help us improve our services.
     ratingRange.addEventListener("input",updateRating);
     updateRating();
 </script>
+<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html"; ?>
 
 </body>

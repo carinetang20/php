@@ -247,6 +247,7 @@ h3, label{
         </div>
     </div>
 </div>
+<script src="../includes/theme-toggle.js"></script>
 <?php
 include "../includes/footer.html";
 ?>

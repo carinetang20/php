@@ -76,7 +76,6 @@ $rejectedPercent = ($totalRejected / $total) * 100;
 href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <link rel="stylesheet" href="../includes/theme.css">
-
 <link rel="stylesheet" href="../includes/dashboard.css">
 
 </head>
@@ -88,13 +87,16 @@ $theme = getTheme($conn, $user_id);
 <body class="<?= htmlspecialchars(trim(bodyTheme($theme))) ?>"><div class="container py-5">
 
     <div class="dashboard-top">
-
         <a href="user_notifications.php" class="notification-btn">
-            <i class="bi bi-bell-fill"></i>
+            <i class="bi bi-bell"></i>
 
             <span class="notification-dot"></span>
         </a>
-
+    </div>
+    <div class="dashboard-top">
+        <a href="about.php" class="about-btn">
+            <i class="bi bi-info-circle"></i>
+        </a>
     </div>
 
    <div class="dashboard-header">
@@ -216,23 +218,7 @@ $theme = getTheme($conn, $user_id);
 
     </div>
 
-    <div class="row g-4">
-
-        <div class="col-md-6">
-
-            <div class="stat-card"
-                onclick="window.location.href='user_requests.php'">
-
-                <h6>
-                    <i class="bi bi-list-task text-success me-2"></i>
-                    My Requests
-                </h6>
-
-                <div class="card-title counter" data-target="<?= $totalRequests ?>">0</div>
-
-            </div>
-
-        </div>
+    <div class="row g-2">
 
         <div class="col-md-6">
 

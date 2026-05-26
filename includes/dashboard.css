@@ -268,6 +268,29 @@
 
     border-radius:50%;
 }
+.about-btn{
+    width:55px;
+    height:55px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:18px;
+
+    text-decoration:none;
+
+    position:relative;
+
+    transition:0.35s ease;
+
+}
+.about-btn:hover{
+    transform:translateY(-4px) scale(1.03);
+}
+.about-btn i {
+    font-size:1.3rem;
+}
 
 
 .empty-box{

@@ -6,6 +6,15 @@ ini_set('display_errors', 1);
 include "../db.php";
 include "admin_sidebar.php";
 include "../includes/theme.php";
+
+if (!isset($_SESSION['user_id'])) {
+    header("Location: ../auth/login.php");
+    exit();
+}
+
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
+
 $search = "";
 $likeSearch = "%";
 
@@ -31,14 +40,11 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
         ORDER BY event_date ASC
     ");
 }
-$user_id = $_SESSION['user_id'];
-$theme = getTheme($conn, $user_id);
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Manage Services</title>
@@ -46,36 +52,8 @@ $theme = getTheme($conn, $user_id);
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="../includes/theme.css">
+
 <style>
-
-
-body{
-    min-height:100vh;
-    overflow-x:hidden;
-    overflow-y:auto;
-
-    background:
-        linear-gradient(rgba(16,185,129,0.20), rgba(2,6,23,0.45)),
-        url(../images/welcome.png);
-
-    background-size:cover;
-    background-repeat:no-repeat;
-    background-position:center;
-
-    color:white;
-
-    position:relative;
-
-    animation:pageIn 0.8s ease;
-
-    
-}
-@keyframes pageIn{
-    to{
-        opacity:1;
-        transform: translateY(0);
-    }
-}
 
 
 .top-section{
@@ -89,91 +67,86 @@ body{
 
 
 .search-box{
-
     flex:1;
-    min-width:320px;
+    min-width:300px;
 
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(34,197,94,0.12);
-
-    backdrop-filter:blur(18px);
     border-radius:22px;
-
     overflow:hidden;
 
-    box-shadow:0 10px 30px rgba(0,0,0,0.35);
+    backdrop-filter:blur(18px);
+}
+
+.dark-theme .search-box{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(34,197,94,0.12);
+}
+
+.light-theme .search-box{
+    background:rgba(255,255,255,0.85);
+    border:1px solid rgba(15,23,42,0.08);
 }
 
 .search-box input{
     background:transparent !important;
     border:none !important;
-    color:white !important;
+    color:inherit !important;
 }
 
 .search-box input::placeholder{
-    color:#94a3b8;
+    opacity:0.6;
 }
 
 .input-group-text{
     background:transparent !important;
-    color:#4ade80 !important;
     border:none !important;
 }
 
+
 .btn-glass{
+    border-radius:18px;
+    padding:14px 22px;
+    font-weight:600;
+    text-decoration:none;
+    transition:0.3s ease;
 
     border:none;
-    background:rgba(255,255,255,0.06);
-
-    border:1px solid rgba(34,197,94,0.15);
-
-    backdrop-filter:blur(14px);
-
     color:white;
-
-    border-radius:18px;
-
-    padding:14px 24px;
-
-    transition:0.3s ease;
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
 }
 
 .btn-glass:hover{
     transform:translateY(-3px);
-    background:rgba(34,197,94,0.12);
-}
-
-
-.btn-primary-glass{
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    border:none;
 }
 
 
 .cards-grid{
     display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(350px,1fr));
-    gap:28px;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:24px;
 }
 
 
 .service-card{
-
     position:relative;
-
-    background:rgba(255,255,255,0.045);
-    border:1px solid rgba(34,197,94,0.10);
-
     border-radius:28px;
-    padding:26px;
-
-    overflow:hidden;
+    padding:24px;
 
     backdrop-filter:blur(18px);
 
     transition:0.35s ease;
+    overflow:hidden;
+}
 
-    box-shadow:0 12px 40px rgba(0,0,0,0.35);
+.dark-theme .service-card{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(34,197,94,0.12);
+    color:white;
+}
+
+.light-theme .service-card{
+    background:rgba(255,255,255,0.9);
+    border:1px solid rgba(15,23,42,0.08);
+    color:#0f172a;
 }
 
 .service-card::before{
@@ -181,110 +154,115 @@ body{
     position:absolute;
     width:180px;
     height:180px;
-    background:rgba(34,197,94,0.10);
+    background:rgba(34,197,94,0.12);
     border-radius:50%;
-    top:-70px;
-    right:-70px;
+    top:-60px;
+    right:-60px;
 }
 
 .service-card:hover{
-    transform:translateY(-8px) scale(1.02);
-    border-color:rgba(34,197,94,0.35);
-    box-shadow:0 20px 60px rgba(0,0,0,0.45), 0 0 25px rgba(34,197,94,0.10);
+    transform:translateY(-8px);
+    border-color:rgba(34,197,94,0.4);
 }
 
+
 .service-badge{
-
     display:inline-flex;
-    align-items:center;
-    gap:8px;
+    gap:6px;
+    padding:6px 12px;
+    border-radius:999px;
+    font-size:13px;
+    margin-bottom:12px;
+}
 
+.dark-theme .service-badge{
     background:rgba(34,197,94,0.15);
     color:#86efac;
+}
 
-    padding:8px 16px;
-    border-radius:50px;
-
-    font-size:13px;
-    font-weight:600;
-
-    margin-bottom:18px;
+.light-theme .service-badge{
+    background:rgba(34,197,94,0.12);
+    color:#166534;
 }
 
 .service-title{
-    font-size:26px;
+    font-size:22px;
     font-weight:700;
-    margin-bottom:16px;
+    margin-bottom:12px;
 }
 
 .service-description{
-    color:white;
-    min-height:90px;
-    margin-bottom:22px;
+    opacity:0.8;
+    margin-bottom:18px;
+    min-height:70px;
 }
 
 
-.info-icon{
-    width:46px;
-    height:46px;
+.info-box{
+    display:flex;
+    align-items:center;
+    margin-bottom:10px;
+}
 
-    border-radius:16px;
+.info-icon{
+    width:42px;
+    height:42px;
+    border-radius:14px;
 
     display:flex;
     align-items:center;
     justify-content:center;
 
-    background:rgba(34,197,94,0.10);
-
-    color:white;
+    margin-right:10px;
 }
 
-
-.btn-edit{
+.dark-theme .info-icon{
     background:rgba(34,197,94,0.12);
-    border:1px solid rgba(34,197,94,0.25);
-    color:white;
+    color:#fff;
 }
 
-.btn-edit:hover{
-    background:rgba(34,197,94,0.25);
-    color:white;
+.light-theme .info-icon{
+    background:rgba(34,197,94,0.15);
+    color:#0f172a;
 }
 
-.btn-delete{
-    background:rgba(239,68,68,0.12);
-    border:1px solid rgba(239,68,68,0.25);
-    color:white;
-}
-
-.btn-delete:hover{
-    background:rgba(239,68,68,0.25);
-    color:white;
-}
 
 .btn-action{
     flex:1;
     text-align:center;
-    padding:13px;
-    border-radius:16px;
+    padding:12px;
+    border-radius:14px;
     text-decoration:none;
     font-weight:600;
     transition:0.25s ease;
 }
 
-.fade-out{
-    opacity:0;
-    transform:translateY(-10px);
-    transition:0.4s ease;
+.btn-edit{
+    background:rgba(34,197,94,0.15);
+    border:1px solid rgba(34,197,94,0.3);
+    color:inherit;
+}
+
+.btn-edit:hover{
+    background:rgba(34,197,94,0.3);
+}
+
+.btn-delete{
+    background:rgba(239,68,68,0.15);
+    border:1px solid rgba(239,68,68,0.3);
+    color:inherit;
+}
+
+.btn-delete:hover{
+    background:rgba(239,68,68,0.3);
 }
 
 </style>
-
 </head>
 
-<body>
+<body class="<?= htmlspecialchars($theme) ?>-theme">
 
-<div class="container-fluid">
+<div class="container-fluid py-4">
 
     <div class="top-section">
 
@@ -302,7 +280,7 @@ body{
                        placeholder="Search services..."
                        value="<?= htmlspecialchars($search) ?>">
 
-                <button class="btn btn-glass btn-primary-glass">
+                <button class="btn btn-glass">
                     Search
                 </button>
 
@@ -310,8 +288,8 @@ body{
 
         </form>
 
-        <a href="add_services.php" class="btn btn-glass btn-primary-glass">
-            <i class="bi bi-plus-circle"></i> Add Service
+        <a href="add_services.php" class="btn btn-glass">
+            <i class="bi bi-plus-circle me-1"></i> Add Service
         </a>
 
     </div>
@@ -335,21 +313,21 @@ body{
                 <?= htmlspecialchars($row['description']) ?>
             </div>
 
-            <div class="info-box d-flex mb-3">
-                <div class="info-icon me-3">
+            <div class="info-box">
+                <div class="info-icon">
                     <i class="bi bi-geo-alt"></i>
                 </div>
                 <?= htmlspecialchars($row['location']) ?>
             </div>
 
-            <div class="info-box d-flex mb-3">
-                <div class="info-icon me-3">
+            <div class="info-box">
+                <div class="info-icon">
                     <i class="bi bi-calendar-event"></i>
                 </div>
                 <?= htmlspecialchars($row['event_date']) ?>
             </div>
 
-            <div class="action-buttons d-flex gap-2">
+            <div class="d-flex gap-2 mt-3">
 
                 <a href="edit_services.php?id=<?= $row['id'] ?>"
                    class="btn-action btn-edit">
@@ -371,6 +349,8 @@ body{
     </div>
 
 </div>
+<script src="../includes/theme-toggle.js"></script>
+<?php include "../includes/footer.html";?>
 
 </body>
 </html>

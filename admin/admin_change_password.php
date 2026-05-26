@@ -10,6 +10,7 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
+
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
     $currentPassword = trim($_POST['current_password']);
@@ -35,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
             if ($update->execute()) {
                 echo "<script>
-                    alert('Admin password updated successfully');
+                    alert('Password updated successfully');
                     window.location.href='admin_dashboard.php';
                 </script>";
                 exit();
@@ -52,72 +53,16 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Change Password</title>
+<title>Change Password</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link rel="stylesheet" href="../includes/theme.css">
+
 <style>
-
-body{
-    min-height:100vh;
-    overflow-x:hidden;
-    overflow-y:auto;
-
-    background:
-        linear-gradient(rgba(16,185,129,0.20), rgba(2,6,23,0.45)),
-        url(../images/welcome.png);
-
-    background-size:cover;
-    background-repeat:no-repeat;
-    background-position:center;
-
-    color:white;
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-
-    position:relative;
-
-    animation:pageIn 0.8s ease;
-
-    transition:
-        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.75s ease;
-
-    will-change:transform, opacity;
-}
-
-@keyframes pageIn{
-    to{opacity:1; transform:translateY(0);}
-}
-
-.back-btn{
-    position:fixed;
-    top:20px;
-    left:20px;
-
-    border-radius:14px;
-    padding:10px 18px;
-
-    border:1px solid rgba(255,255,255,0.12);
-    backdrop-filter:blur(10px);
-
-    transition:0.3s;
-    text-decoration:none;
-    color:white;
-    z-index:999;
-}
-
-.back-btn:hover{
-    transform:translateY(-2px);
-    background:rgba(34,197,94,0.15);
-}
 
 .page-wrapper{
     min-height:100vh;
@@ -131,15 +76,13 @@ body{
     width:100%;
     max-width:520px;
 
-    background:rgba(255,255,255,0.06);
-    border:1px solid rgba(255,255,255,0.1);
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(34,197,94,0.15);
 
     backdrop-filter:blur(18px);
-
     border-radius:28px;
-    padding:40px;
 
-    box-shadow:0 10px 40px rgba(0,0,0,0.35);
+    padding:40px;
 
     position:relative;
     overflow:hidden;
@@ -148,138 +91,104 @@ body{
 .profile-card::before{
     content:"";
     position:absolute;
-
-    width:240px;
-    height:240px;
-
-    background:rgba(34,197,94,0.18);
+    width:240px;height:240px;
+    background:rgba(34,197,94,0.15);
     border-radius:50%;
-
-    top:-100px;
-    right:-100px;
-
-    filter:blur(60px);
+    top:-120px;right:-120px;
+    filter:blur(70px);
 }
 
 .profile-card::after{
     content:"";
     position:absolute;
-
-    width:200px;
-    height:200px;
-
-    background:rgba(59,130,246,0.18);
+    width:200px;height:200px;
+    background:rgba(20,184,166,0.12);
     border-radius:50%;
-
-    bottom:-90px;
-    left:-90px;
-
-    filter:blur(60px);
+    bottom:-100px;left:-100px;
+    filter:blur(70px);
 }
 
-.content{
+.container{
     position:relative;
     z-index:2;
 }
 
 .title{
     font-size:2rem;
-    font-weight:700;
+    font-weight:800;
 }
 
 .subtitle{
-    color:#94a3b8;
-    margin-top:6px;
+    opacity:0.7;
     margin-bottom:25px;
 }
 
 .form-group{
     position:relative;
-    margin-bottom:16px;
+    margin-bottom:18px;
 }
 
 .form-control{
-    background:rgba(255,255,255,0.06)!important;
-    border:1px solid rgba(255,255,255,0.1)!important;
-
-    color:white!important;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.1);
 
     border-radius:16px;
     padding:14px 45px;
 
-    transition:0.3s;
+    color:inherit;
 }
 
 .form-control:focus{
-    border-color:#22c55e!important;
+    border-color:#22c55e;
     box-shadow:0 0 0 3px rgba(34,197,94,0.15);
 }
 
 .icon{
     position:absolute;
-    left:16px;
+    left:15px;
     top:50%;
     transform:translateY(-50%);
-    opacity:0.8;
-}
-
-.eye{
-    position:absolute;
-    right:16px;
-    top:50%;
-    transform:translateY(-50%);
-
-    cursor:pointer;
-    opacity:0.8;
-}
-
-.eye:hover{
-    color:#22c55e;
+    opacity:0.7;
 }
 
 .submit-btn{
     width:100%;
-
     margin-top:20px;
 
     border:none;
     padding:14px;
 
     border-radius:16px;
-
     font-weight:600;
 
     background:linear-gradient(135deg,#22c55e,#14b8a6);
     color:white;
 
-    transition:0.3s;
+    transition:0.3s ease;
 }
 
 .submit-btn:hover{
     transform:translateY(-2px);
-    box-shadow:0 10px 25px rgba(34,197,94,0.35);
+    box-shadow:0 10px 25px rgba(34,197,94,0.3);
 }
-.form-control::placeholder{
-    color:gray;
-}
+
 
 </style>
 </head>
 
-<body>
+<body class="<?= $theme ?>">
 
-<a href="admin_profile.php" class="back-btn">
-    <i class="bi bi-arrow-left"></i> Back
+<a href="admin_profile.php" class="back-btn ms-5 mt-5">
+    <i class="bi bi-arrow-left"></i>
 </a>
 
 <div class="page-wrapper">
 
     <div class="profile-card">
 
-        <div class="content">
 
-            <h1 class="title">Admin Security</h1>
-            <p class="subtitle">Change your admin password securely</p>
+            <h1 class="title">Change Password</h1>
+            <p class="subtitle">Update your admin account security</p>
 
             <form method="POST">
 
@@ -288,7 +197,8 @@ body{
                     <input type="password" name="current_password"
                         class="form-control"
                         placeholder="Current Password"
-                        required>
+                        required
+                        autocomplete="new-password">
                 </div>
 
                 <div class="form-group">
@@ -303,12 +213,12 @@ body{
                     <i class="bi bi-shield-lock icon"></i>
                     <input type="password" name="confirm_password"
                         class="form-control"
-                        placeholder="Confirm New Password"
+                        placeholder="Confirm Password"
                         required>
                 </div>
 
                 <button type="submit" class="submit-btn">
-                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <i class="bi bi-check-circle me-2"></i>
                     Update Password
                 </button>
 
@@ -319,6 +229,10 @@ body{
     </div>
 
 </div>
+
+
+<script src="../includes/theme-toggle.js"></script>
+<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

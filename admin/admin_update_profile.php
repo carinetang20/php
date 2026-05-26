@@ -64,28 +64,6 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
 <link rel="stylesheet" href="../includes/theme.css">
 <style>
 
-body{
-    min-height:100vh;
-    overflow-x:hidden;
-    overflow-y:auto;
-    background:
-        linear-gradient(rgba(16,185,129,0.20), rgba(2,6,23,0.45)),
-        url(../images/edit.png);
-
-    background-size:cover;
-    background-repeat:no-repeat;
-    background-position:center;
-
-    color:white; 
-    position:relative;
-    animation:pageIn 0.8s ease;
-
-    transition:
-        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.75s ease;
-
-   
-}
 
 @keyframes pageIn{
     from{
@@ -103,34 +81,7 @@ body{
     padding:30px 40px 0;
 }
 
-.back-btn{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
 
-    padding:10px 18px;
-
-    border-radius:14px;
-
-    background:rgba(255,255,255,0.06);
-    border:1px solid rgba(255,255,255,0.12);
-
-    color:white;
-    text-decoration:none;
-
-    backdrop-filter:blur(12px);
-
-    transition:0.3s ease;
-}
-
-.back-btn:hover{
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    color:white;
-
-    transform:translateY(-2px);
-
-    box-shadow:0 10px 25px rgba(34,197,94,0.35);
-}
 
 
 .main-container{
@@ -286,7 +237,7 @@ h2{
 <div class="back-wrapper">
     <a href="admin_profile.php" class="back-btn">
         <i class="bi bi-arrow-left"></i>
-        Back
+    
     </a>
 </div>
 
@@ -331,7 +282,7 @@ h2{
     </div>
 
 </div>
-
+<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html"; ?>
 
 </body>

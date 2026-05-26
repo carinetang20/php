@@ -3,10 +3,14 @@ session_start();
 include "../db.php";
 include "admin_sidebar.php";
 include "../includes/theme.php";
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
     exit();
 }
+
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
 
 if (isset($_GET['action']) && isset($_GET['id'])) {
 
@@ -61,386 +65,221 @@ if (!empty($_GET['search'])) {
         ORDER BY r.id DESC
     ");
 }
-$user_id = $_SESSION['user_id'];
-$theme = getTheme($conn, $user_id);
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Request Management</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="../includes/theme.css">
+
 <style>
 
 
-@keyframes pageIn{
-
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
-
-.form-control::placeholder{
-    color:rgba(255,255,255,0.45);
-}
-
 .hero-section{
-
     border-radius:30px;
-
     padding:55px;
-
     margin-bottom:40px;
-
-    background:rgba(255,255,255,0.045);
-
-    backdrop-filter:blur(20px);
-
-    border:1px solid rgba(255,255,255,0.08);
-
-    box-shadow:
-        0 25px 60px rgba(0,0,0,0.45),
-        inset 0 1px 1px rgba(255,255,255,0.05);
-
     position:relative;
     overflow:hidden;
+}
+
+.dark-theme .hero-section{
+    background:rgba(255,255,255,0.045);
+    border:1px solid rgba(255,255,255,0.08);
+    color:white;
+}
+
+.light-theme .hero-section{
+    background:rgba(255,255,255,0.9);
+    border:1px solid rgba(15,23,42,0.08);
+    color:#0f172a;
 }
 
 .hero-section::before{
-
     content:"";
-
     position:absolute;
-
     top:-80px;
     right:-80px;
-
     width:220px;
     height:220px;
-
-    background:rgba(34,197,94,0.28);
-
-    filter:blur(95px);
-
-    opacity:0.8;
+    background:rgba(34,197,94,0.25);
+    filter:blur(90px);
 }
 
 .hero-section::after{
-
     content:"";
-
     position:absolute;
-
     bottom:-100px;
     left:-100px;
-
     width:240px;
     height:240px;
-
-    background:rgba(20,184,166,0.20);
-
-    filter:blur(100px);
+    background:rgba(20,184,166,0.18);
+    filter:blur(90px);
 }
 
-.hero-section h1{
-
-    font-weight:800;
-
-    position:relative;
-    z-index:2;
-}
-
-.hero-section p{
-
-    position:relative;
-    z-index:2;
-
-    color:#cbd5e1;
-}
 
 .search-box{
-
     border-radius:20px;
-
     overflow:hidden;
-
-    background:rgba(255,255,255,0.05);
-
     backdrop-filter:blur(14px);
-
-    border:1px solid rgba(255,255,255,0.08);
-
-    transition:0.35s ease;
-
-    box-shadow:
-        0 10px 30px rgba(0,0,0,0.28);
 }
 
-.search-box:hover{
+.dark-theme .search-box{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+}
 
-    transform:translateY(-2px);
-
-    border-color:rgba(34,197,94,0.25);
-
-    box-shadow:
-        0 18px 40px rgba(0,0,0,0.35),
-        0 0 20px rgba(34,197,94,0.10);
+.light-theme .search-box{
+    background:rgba(255,255,255,0.85);
+    border:1px solid rgba(15,23,42,0.08);
 }
 
 .search-box input{
-
-    background:transparent;
-
-    border:none;
-
-    color:white;
-}
-
-.search-box input:focus{
-    box-shadow:none;
-    background:transparent;
-    color:white;
-}
-
-.input-group-text{
-
     background:transparent !important;
-
-    color:#4ade80 !important;
-
-    border:none;
+    border:none !important;
+    color:inherit !important;
 }
 
-.searchbtn{
-
-    background:linear-gradient(
-        135deg,
-        #4ade80,
-        #2dd4bf
-    );
-
-    border:none;
-
-    color:white;
-
-    border-radius:14px;
-
-    transition:0.3s ease;
-}
-
-.searchbtn:hover{
-
-    transform:translateY(-2px);
-
-    background:linear-gradient(
-        135deg,
-        #22c55e,
-        #14b8a6
-    );
-
-    box-shadow:
-        0 10px 20px rgba(20,184,166,0.30);
-}
 
 .request-card{
-
-    background:rgba(255,255,255,0.045);
-
-    border:1px solid rgba(255,255,255,0.08);
-
-    backdrop-filter:blur(18px);
-
     border-radius:28px;
-
     padding:24px;
-
-    transition:0.4s ease;
-
+    transition:0.35s ease;
     position:relative;
-
     overflow:hidden;
 }
 
+.dark-theme .request-card{
+    background:rgba(255,255,255,0.045);
+    border:1px solid rgba(255,255,255,0.08);
+    color:white;
+}
+
+.light-theme .request-card{
+    background:rgba(255,255,255,0.92);
+    border:1px solid rgba(15,23,42,0.08);
+    color:#0f172a;
+}
+
 .request-card:hover{
-
-    transform:
-        translateY(-8px)
-        scale(1.02);
-
-    border-color:rgba(34,197,94,0.35);
-
-    box-shadow:
-        0 30px 70px rgba(0,0,0,0.45),
-        0 0 25px rgba(34,197,94,0.10);
+    transform:translateY(-8px) scale(1.02);
+    border-color:rgba(34,197,94,0.4);
 }
 
 .request-card::after{
-
     content:"";
-
     position:absolute;
-
     inset:0;
-
-    border-radius:28px;
-
-    background:linear-gradient(
-        120deg,
-        transparent,
-        rgba(34,197,94,0.14),
-        rgba(20,184,166,0.12),
-        transparent
-    );
-
+    background:linear-gradient(120deg, transparent, rgba(34,197,94,0.12), transparent);
     opacity:0;
-
-    transition:0.5s;
+    transition:0.4s;
 }
 
 .request-card:hover::after{
     opacity:1;
 }
 
+
 .user-name{
-
     font-size:1.2rem;
-
     font-weight:700;
-
-    margin-bottom:6px;
 }
 
 .user-email{
-
-    color:#94a3b8;
-
+    opacity:0.7;
     margin-bottom:10px;
 }
 
+
 .info-box{
-
-    background:rgba(255,255,255,0.04);
-
-    border:1px solid rgba(255,255,255,0.06);
-
     padding:10px 14px;
-
     border-radius:14px;
-
     margin-bottom:10px;
-
-    color:#cbd5e1;
-
     font-size:0.92rem;
 }
 
+.dark-theme .info-box{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.06);
+    color:#cbd5e1;
+}
+
+.light-theme .info-box{
+    background:rgba(15,23,42,0.04);
+    border:1px solid rgba(15,23,42,0.06);
+    color:#0f172a;
+}
+
+
 .btn-action{
-
     flex:1;
-
     padding:11px;
-
     border-radius:16px;
-
     text-align:center;
-
     font-weight:600;
-
     text-decoration:none;
-
-    color:white;
-
     transition:0.3s ease;
-
-    position:relative;
-
-    overflow:hidden;
+    color:white;
 }
 
 .btn-approve{
-
-    background:linear-gradient(
-        135deg,
-        #22c55e,
-        #14b8a6
-    );
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
 }
 
 .btn-reject{
-
-    background:linear-gradient(
-        135deg,
-        #ef4444,
-        #f97316
-    );
+    background:linear-gradient(135deg,#ef4444,#f97316);
 }
 
 .btn-action:hover{
-
     transform:translateY(-2px);
-
     color:white;
 }
 
+
 .empty-box{
-
     padding:60px;
-
     border-radius:28px;
-
-    background:rgba(255,255,255,0.045);
-
-    backdrop-filter:blur(14px);
-
-    border:1px dashed rgba(255,255,255,0.15);
-
     text-align:center;
+}
 
+.dark-theme .empty-box{
+    background:rgba(255,255,255,0.04);
+    border:1px dashed rgba(255,255,255,0.15);
     color:#94a3b8;
+}
+
+.light-theme .empty-box{
+    background:rgba(255,255,255,0.9);
+    border:1px dashed rgba(15,23,42,0.2);
+    color:#475569;
 }
 
 </style>
 </head>
 
-<body>
+<body class="<?= htmlspecialchars($theme) ?>-theme">
 
 <?php if(isset($_GET['msg'])){ ?>
-
 <script>
 alert("<?= htmlspecialchars($_GET['msg']) ?>");
 </script>
-
 <?php } ?>
 
 <div class="container py-5">
 
     <div class="hero-section text-center">
-
-        <h1>
-            <i class="bi bi-inboxes me-2"></i>
-            Request Management
-        </h1>
-
-        <p class="mt-3 mb-0 opacity-75">
-            Approve or reject user service applications
-        </p>
-
+        <h1><i class="bi bi-inboxes me-2"></i> Request Management</h1>
+        <p class="mt-3 mb-0">Approve or reject user service applications</p>
     </div>
 
-
     <form method="GET" class="mb-5">
-
-        <div class="input-group search-box shadow-lg">
-
+        <div class="input-group search-box">
             <span class="input-group-text">
                 <i class="bi bi-search"></i>
             </span>
@@ -451,14 +290,11 @@ alert("<?= htmlspecialchars($_GET['msg']) ?>");
                    placeholder="Search users..."
                    value="<?= htmlspecialchars($search) ?>">
 
-            <button class="searchbtn px-4">
+            <button class="btn btn-success">
                 Search
             </button>
-
         </div>
-
     </form>
-
 
     <div class="row g-4">
 
@@ -494,19 +330,13 @@ alert("<?= htmlspecialchars($_GET['msg']) ?>");
                         <a href="?action=approve&id=<?= $row['id'] ?>"
                            onclick="return confirm('Approve this request?')"
                            class="btn-action btn-approve">
-
-                            <i class="bi bi-check-circle me-1"></i>
-                            Approve
-
+                            <i class="bi bi-check-circle me-1"></i> Approve
                         </a>
 
                         <a href="?action=reject&id=<?= $row['id'] ?>"
                            onclick="return confirm('Reject this request?')"
                            class="btn-action btn-reject">
-
-                            <i class="bi bi-x-circle me-1"></i>
-                            Reject
-
+                            <i class="bi bi-x-circle me-1"></i> Reject
                         </a>
 
                     </div>
@@ -520,21 +350,11 @@ alert("<?= htmlspecialchars($_GET['msg']) ?>");
         <?php else: ?>
 
             <div class="col-12">
-
                 <div class="empty-box">
-
                     <i class="bi bi-inbox fs-1"></i>
-
-                    <h4 class="mt-3">
-                        No Pending Requests
-                    </h4>
-
-                    <p>
-                        Try different keywords or come back later.
-                    </p>
-
+                    <h4 class="mt-3">No Pending Requests</h4>
+                    <p>Try different keywords or come back later.</p>
                 </div>
-
             </div>
 
         <?php endif; ?>
@@ -542,6 +362,9 @@ alert("<?= htmlspecialchars($_GET['msg']) ?>");
     </div>
 
 </div>
+
+<script src="../includes/theme-toggle.js"></script>
+<?php include "../includes/footer.html";?>
 
 </body>
 </html>

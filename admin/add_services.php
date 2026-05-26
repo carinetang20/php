@@ -196,7 +196,7 @@ textarea{
 
 <body class="<?= htmlspecialchars($theme) ?>-theme">
 
-<a href="manage_services.php" class="back-btn">
+<a href="manage_services.php" class="back-btn ms-5 mt-5">
     <i class="bi bi-arrow-left"></i>
 </a>
 
@@ -242,7 +242,7 @@ textarea{
     </div>
 
 </div>
-
+<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html"; ?>
 </body>
 </html>

@@ -183,14 +183,22 @@ body{
     color:#4ade80;
 }
 
-.stat-title{
+
+.light-theme.stat-title{
     color:black;
 }
-
-.stat-number{
+.light-theme.stat-title{
+    color:white;
+}
+.light-theme.stat-number{
     font-size:2rem;
     font-weight:800;
     color:black;
+}
+.dark-theme.stat-number{
+   font-size:2rem;
+    font-weight:800;
+    color:white; 
 }
 
 .glass-box{
@@ -206,6 +214,9 @@ body{
     backdrop-filter:blur(16px);
 }
 
+
+
+
 .quick-btn{
     display:flex;
     align-items:center;
@@ -213,29 +224,30 @@ body{
     gap:10px;
 
     padding:16px;
-
     border-radius:18px;
 
     text-decoration:none;
-    color:black;
+    color:green;
 
     background:rgba(255,255,255,0.05);
-
     border:1px solid rgba(255,255,255,0.08);
 
     transition:0.3s;
 }
 
-.quick-btn:hover{
+.dark-theme .quick-btn:hover{
     transform:translateY(-4px);
-
     border-color:#22c55e;
-
     background:rgba(34,197,94,0.12);
-
     color:white;
 }
 
+.light-theme .quick-btn:hover{
+    transform:translateY(-4px);
+    border-color:#22c55e;
+    background:rgba(34,197,94,0.12);
+    color:#0f172a;
+}
 .quick-btn i{
     color:#4ade80;
 }
@@ -344,6 +356,9 @@ body{
 .rejected{
     background:rgba(239,68,68,0.15);
     color:#f87171;
+}
+input::placeholder{
+    color:gray;
 }
 
 </style>

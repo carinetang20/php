@@ -167,6 +167,8 @@ $theme = getTheme($conn, $user_id);
 <?php endif; ?>
 
 </div>
+<script src="../includes/theme-toggle.js"></script>
+
 <?php
 include "../includes/footer.html";
 ?>

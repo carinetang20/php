@@ -181,7 +181,7 @@ textarea.form-control{
 
 <body class="<?= htmlspecialchars($theme) ?>-theme">
 
-<a href="manage_services.php" class="btn btn-outline-light ms-5 mt-5">
+<a href="manage_services.php" class="back-btn ms-5 mt-5">
     <i class="bi bi-arrow-left"></i>
 </a>
 
@@ -228,6 +228,7 @@ textarea.form-control{
     </div>
 
 </div>
+<script src="../includes/theme-toggle.js"></script>
 
 <?php include "../includes/footer.html"; ?>
 

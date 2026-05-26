@@ -34,12 +34,31 @@ $result = $stmt->get_result();
 <link rel="stylesheet" href="../includes/theme.css">
 <style>
 
-html{
-    scroll-behavior: smooth;
+body{
+    min-height:100vh;
+    overflow-x:hidden;
+    overflow-y:auto; 
+
+    position:relative;
+
+    animation:pageIn 0.8s ease;
+
+    transition:
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.75s ease;
 }
 
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
 
-
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
 @keyframes pageFade{
     from{
         opacity:0;

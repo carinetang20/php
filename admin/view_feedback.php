@@ -5,12 +5,15 @@ ini_set('display_errors', 1);
 
 include "admin_sidebar.php";
 include "../db.php";
+include "../includes/theme.php";
 $feedbacks = $conn->query("
     SELECT feedback.*, users.name
     FROM feedback
     JOIN users ON users.id = feedback.user_id
     ORDER BY feedback.created_at DESC
 ");
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
 ?>
 
 <!DOCTYPE html>
@@ -18,17 +21,8 @@ $feedbacks = $conn->query("
 <head>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
+<link rel="stylesheet" href="../includes/theme.css">
 <style>
-body{
-    background: radial-gradient(circle at top left, #0f172a, #020617);
-    color: white;
-    font-family: 'Segoe UI', sans-serif;
-    opacity:0;
-    transform: translateY(15px);
-    animation: pageIn 0.7s ease forwards;
-}
-
 @keyframes pageIn{
     to{
         opacity:1;

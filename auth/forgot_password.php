@@ -1,109 +1,235 @@
 <?php
 include "../db.php";
 
-if (!isset($_POST['email'])) {
+$success = "";
+$error = "";
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    $email = trim($_POST['email']);
+
+    if (empty($email)) {
+
+        $error = "Please enter your email.";
+
+    } else {
+
+        $check = $conn->prepare("SELECT * FROM users WHERE email=?");
+        $check->bind_param("s", $email);
+        $check->execute();
+
+        $result = $check->get_result();
+
+        if ($result->num_rows > 0) {
+
+            $token = bin2hex(random_bytes(32));
+
+            $expires = date(
+                "Y-m-d H:i:s",
+                strtotime("+1 hour")
+            );
+
+            $stmt = $conn->prepare("
+                INSERT INTO password_resets
+                (email, token, expires_at)
+                VALUES (?, ?, ?)
+            ");
+
+            $stmt->bind_param(
+                "sss",
+                $email,
+                $token,
+                $expires
+            );
+
+            $stmt->execute();
+
+            $resetlink =
+            "http://localhost/communityconnect/auth/reset_password.php?token=$token";
+
+            $subject = "Community Connect Password Reset";
+
+            $message = "
+            Hello,
+
+            Click the link below to reset your password:
+
+            $resetlink
+
+            This link will expire in 1 hour.
+
+            - Community Connect
+            ";
+
+            $headers = "From: noreply@communityconnect.com";
+
+            mail(
+                $email,
+                $subject,
+                $message,
+                $headers
+            );
+
+            $success = "Password reset link sent successfully.";
+
+        } else {
+
+            $error = "Email not found.";
+
+        }
+    }
+}
 ?>
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
-        body {
-            min-height: 100vh;
-            background:
-                radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 30%),
-                radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.15), transparent 30%),
-                #020617;
+<title>Forgot Password | Community Connect</title>
 
-            overflow: hidden;
-            position: relative;
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-            display: flex;
-            justify-content: center;
-            align-items: center;
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-            font-family: 'Segoe UI', sans-serif;
-
-            animation: pageIn 0.8s ease;
-        }
-
-        @keyframes pageIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-                filter: blur(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-                filter: blur(0);
-            }
-        }
-
-        body::before {
-            content: "";
-            position: absolute;
-            width: 350px;
-            height: 350px;
-            background: rgba(56, 189, 248, 0.12);
-            border-radius: 50%;
-            filter: blur(100px);
-
-            top: -100px;
-            left: -100px;
-        }
-
-        body::after {
-            content: "";
-            position: absolute;
-            width: 300px;
-            height: 300px;
-            background: rgba(168, 85, 247, 0.12);
-            border-radius: 50%;
-            filter: blur(100px);
-
-            bottom: -100px;
-            right: -100px;
-        }
-
-        label,
-        h3,
-        p {
-            color: white;
-        }
+<style>
 
 
-        .card {
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
 
-    border-radius: 32px;
+body{
+     min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
 
-    background: rgba(255,255,255,0.045);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(236,253,245,0.70),
+            rgba(220,252,231,0.60)
+        ),
+        url(../images/welcome.png);
 
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
 
-    border: 1px solid rgba(255,255,255,0.10);
+    overflow:hidden;
+    position:relative;
+
+
+    animation:pageIn 0.8s ease;
+}
+
+body::before,
+body::after{
+    content:"";
+    position:absolute;
+    border-radius:50%;
+    filter:blur(120px);
+    z-index:0;
+}
+
+body::before{
+    width:320px;
+    height:320px;
+    background:rgba(34,197,94,0.18);
+
+    top:-100px;
+    left:-100px;
+}
+
+body::after{
+    width:340px;
+    height:340px;
+    background:rgba(20,184,166,0.14);
+
+    bottom:-120px;
+    right:-120px;
+}
+
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+        filter:blur(10px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+        filter:blur(0);
+    }
+}
+
+
+.glow1,
+.glow2{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(100px);
+    z-index:0;
+}
+
+.glow1{
+    width:340px;
+    height:340px;
+
+    background:#34d399;
+
+    top:-100px;
+    left:-80px;
+
+    opacity:0.35;
+}
+
+.glow2{
+    width:380px;
+    height:380px;
+
+    background:#10b981;
+
+    bottom:-120px;
+    right:-90px;
+
+    opacity:0.28;
+}
+
+
+.card{
+
+    width:90%;
+    max-width:430px;
+
+    padding:35px;
+
+    border-radius:35px;
+
+    background:rgba(255,255,255,0.10);
+
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+
+    border:1px solid rgba(255,255,255,0.14);
 
     box-shadow:
-        0 10px 40px rgba(0,0,0,0.45),
-        inset 0 1px 1px rgba(255,255,255,0.08),
-        inset 0 -1px 1px rgba(255,255,255,0.03);
+        0 0 45px rgba(52,211,153,0.16),
+        0 0 100px rgba(16,185,129,0.08);
 
-    position: relative;
-    overflow: hidden;
+    position:relative;
+    overflow:hidden;
 
-    transition:
-        transform 0.45s ease,
-        box-shadow 0.45s ease,
-        border 0.45s ease;
+    z-index:2;
 
-    animation: floatCard 5s ease-in-out infinite;
+    animation:floating 5s ease-in-out infinite;
 }
 
 
@@ -111,251 +237,220 @@ if (!isset($_POST['email'])) {
     content:"";
     position:absolute;
 
-    width:220%;
-    height:220%;
+    width:200%;
+    height:200%;
+
+    top:-120%;
+    left:-120%;
 
     background:linear-gradient(
         120deg,
         transparent,
-        rgba(255,255,255,0.08),
+        rgba(255,255,255,0.14),
         transparent
     );
 
     transform:rotate(25deg);
 
-    top:-140%;
-    left:-140%;
-
     animation:shine 8s linear infinite;
 }
 
-.card::after{
-    content:"";
-    position:absolute;
-
-    top:0;
-    left:0;
-
-    width:100%;
-    height:1px;
-
-    background:linear-gradient(
-        to right,
-        transparent,
-        rgba(255,255,255,0.6),
-        transparent
-    );
-}
-.card:hover{
-
-    transform:
-        perspective(1000px)
-        rotateX(4deg)
-        rotateY(-4deg)
-        translateY(-12px)
-        scale(1.02);
-
-    border:1px solid rgba(56,189,248,0.35);
-
-    box-shadow:
-        0 25px 60px rgba(0,0,0,0.65),
-        0 0 30px rgba(56,189,248,0.18),
-        0 0 80px rgba(56,189,248,0.08);
+@keyframes shine{
+    100%{
+        top:120%;
+        left:120%;
+    }
 }
 
+@keyframes floating{
 
-@keyframes floatCard{
     0%{
-        transform:translateY(0px);
+        transform:translateY(0);
     }
 
     50%{
-        transform:translateY(-4px);
+        transform:translateY(-10px);
     }
 
     100%{
-        transform:translateY(0px);
+        transform:translateY(0);
     }
 }
 
 
-@keyframes shine{
-    100%{
-        top:140%;
-        left:140%;
-    }
+h3{
+    font-family:'Pacifico', cursive;
+    color:black;
 }
 
-        .form-control {
-             height:58px;
 
-    border-radius:18px;
+.form-control{
 
-    background:rgba(255,255,255,0.05) !important;
+    height:55px;
 
-    border:1px solid rgba(255,255,255,0.08);
+    border-radius:16px;
+
+    background:rgba(255,255,255,0.08);
+
+    border:1px solid rgba(255,255,255,0.15);
 
     color:white !important;
 
     padding-left:50px;
 
     transition:0.3s ease;
+}
 
-    backdrop-filter:blur(10px);
-        }
+.form-control::placeholder{
+    color:gray;
+}
 
-        .form-control:focus {
-            background:rgba(255,255,255,0.07) !important;
+.form-control:focus{
 
-    border-color:rgba(56,189,248,0.7);
+    background:rgba(255,255,255,0.10);
+
+    border-color:#34d399;
 
     box-shadow:
-    0 0 0 4px rgba(56,189,248,0.15),
-    0 0 18px rgba(56,189,248,0.18);
+        0 0 0 4px rgba(52,211,153,0.15);
 
-    transform:translateY(-1px);
-        }
-
-
-        .form-floating i {
-            pointer-events: none;
-
-        }
-
-
-        .btn-primary {
-            position: relative;
-            overflow: hidden;
-            height: 55px;
-
-            border: none;
-
-            border-radius: 18px;
-
-            background: linear-gradient(135deg,
-                    rgba(56, 189, 248, 0.95),
-                    rgba(14, 165, 233, 0.95));
-            box-shadow:
-                0 8px 20px rgba(56, 189, 248, 0.25);
-
-            transition: 0.3s ease;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-
-            box-shadow:
-                0 12px 25px rgba(56, 189, 248, 0.35);
-
-            background: linear-gradient(135deg,
-                    rgba(125, 211, 252, 1),
-                    rgba(56, 189, 248, 1));
-        }
-        .btn-primary:active{
-    transform:scale(0.98);
+    transform:translateY(-2px);
 }
 
-.btn-primary::before{
-    content:"";
+bi{
+    color:black;
+    font-size:18px;
+}
 
-    position:absolute;
 
-    top:0;
-    left:-100%;
+.btn-primary{
 
-    width:100%;
-    height:100%;
+    height:55px;
+
+    border:none;
+    border-radius:16px;
 
     background:linear-gradient(
-        120deg,
-        transparent,
-        rgba(255,255,255,0.35),
-        transparent
+        135deg,
+        #34d399,
+        #22c55e
     );
 
-    transition:0.6s;
+    color:#052e16;
+
+    font-weight:700;
+
+    box-shadow:
+        0 0 25px rgba(34,197,94,0.35);
+
+    transition:0.3s ease;
 }
 
-.btn-primary:hover::before{
-    left:100%;
+.btn-primary:hover{
+
+    transform:translateY(-3px);
+
+    box-shadow:
+        0 0 45px rgba(34,197,94,0.45);
 }
-        a {
-            color: #38bdf8;
-            text-decoration: none;
-        }
 
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .form-control::placeholder {
-            color: #e2e8f0 !important;
-            opacity: 0.5;
-        }
-        .form-control:hover{
-
-            border-color:rgba(125,211,252,0.45);
-
-            box-shadow:
-                0 0 18px rgba(56,189,248,0.12),
-                inset 0 0 8px rgba(255,255,255,0.03);
+a{
+    color:#86efac;
+    text-decoration:none;
+    font-weight:500;
 }
-    </style>
+
+a:hover{
+    text-decoration:underline;
+}
+
+
+.alert{
+    border:none;
+    border-radius:14px;
+}
+
+.alert-success{
+    background:rgba(34,197,94,0.16);
+    color:#dcfce7;
+}
+
+.alert-danger{
+    background:rgba(239,68,68,0.16);
+    color:#fee2e2;
+}
+
+</style>
 
 </head>
 
-<body class="d-flex flex-column min-vh-100 bg-dark ">
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-4">
-            <div class="card p-4 shadow">
+<body>
 
-    <h3 class="text-center mb-3">Forgot Password</h3>
+<div class="glow1"></div>
+<div class="glow2"></div>
+
+<div class="card">
+
+    <h3 class="text-center mb-4">
+        Forgot Password
+    </h3>
+
+    <?php if($success): ?>
+
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <?= $success ?>
+        </div>
+
+    <?php endif; ?>
+
+    <?php if($error): ?>
+
+        <div class="alert alert-danger">
+            <i class="bi bi-x-circle-fill me-2"></i>
+            <?= $error ?>
+        </div>
+
+    <?php endif; ?>
 
     <form method="POST">
 
-        <div class="form-floating mb-3 position-relative">
-            <input type="email" class="form-control ps-5" id="email" name="email" placeholder="Email" required>
-            <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
+        <div class="mb-3 position-relative">
+
+            <i class="bi bi-envelope
+                      position-absolute
+                      top-50
+                      start-0
+                      translate-middle-y
+                      ms-3">
+            </i>
+
+            <input type="email"
+                   name="email"
+                   class="form-control ps-5"
+                   placeholder="Enter your email"
+                   required>
+
         </div>
 
-        <button type="submit" class="btn btn-primary w-100">
+        <button type="submit"
+                class="btn btn-primary w-100">
+
             Send Reset Link
+
         </button>
 
         <div class="text-center mt-3">
-            <a href="login.php">Back to login</a>
+
+            <a href="login.php">
+                Back to Login
+            </a>
+
         </div>
 
     </form>
 
+</div>
+
 </body>
 </html>
-<?php
-exit;
-}
-
-$conn = new mysqli("localhost","root","","communityconnect");
-$email = $_POST['email'];
-
-// Generate token
-$token = bin2hex(random_bytes(32));
-$expires = date("Y-m-d H:i:s", strtotime("+1 hour"));
-
-// Save
-$stmt = $conn->prepare("INSERT INTO password_resets (email, token, expires_at) VALUES (?,?,?)");
-$stmt->bind_param("sss", $email, $token, $expires);
-$stmt->execute();
-
-// Link
-$resetlink = "http://localhost/reset_password.php?token=$token";
-
-// Send mail
-mail($email, "Password Reset", "Click here: $resetlink");
-
-// Output
-echo "Reset link: <a href='$resetlink'>$resetlink</a>";
-?>
-<?php
-include ("footer.html");
-?>

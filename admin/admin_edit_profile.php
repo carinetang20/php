@@ -1,6 +1,7 @@
 <?php
 session_start();
 include "../db.php";
+include "../includes/theme.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
@@ -8,7 +9,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
-
+$theme = getTheme($conn, $user_id);
 
 $stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
 $stmt->bind_param("i", $user_id);
@@ -70,25 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
+<link rel="stylesheet" href="../includes/theme.css">
 <style>
 
-body{
-    min-height:100vh;
 
-    background:
-        radial-gradient(circle at top left, rgba(34,197,94,0.18), transparent 30%),
-        radial-gradient(circle at bottom right, rgba(20,184,166,0.18), transparent 30%),
-        linear-gradient(135deg, #020617, #0f172a, #111827);
-
-    color:white;
-
-    opacity:0;
-    transform:translateY(15px);
-    animation:pageIn 0.7s ease forwards;
-
-    font-family:"Segoe UI", sans-serif;
-}
 
 @keyframes pageIn{
     to{opacity:1;transform:translateY(0);}

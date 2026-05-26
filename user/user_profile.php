@@ -1,7 +1,12 @@
 <?php
 session_start();
-include "db.php";
-include "sidebar.php";
+
+include "../db.php";
+include "../includes/theme.php";
+include "user_sidebar.php";
+
+$user_id = $_SESSION['user_id'] ?? 0;
+$theme = getTheme($conn, $user_id);
 ?>
 
 <!DOCTYPE html>
@@ -9,20 +14,32 @@ include "sidebar.php";
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Settings</title>
+<title>Profile</title>
+
+<link rel="stylesheet" href="../includes/theme.css">
 
 <style>
 
 body{
-    background:#0f172a; 
-    color:white;
+    min-height:100vh;
+    overflow-x:hidden;
+    overflow-y:auto; 
 
-    opacity:0;
-    transform:translateY(20px);
-    animation:pageIn 0.7s ease forwards;
+    position:relative;
+
+    animation:pageIn 0.8s ease;
+
+    transition:
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.75s ease;
 }
 
 @keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
+
     to{
         opacity:1;
         transform:translateY(0);
@@ -44,15 +61,12 @@ body::before{
 }
 
 .profile-card{
-    background: rgba(255,255,255,0.06);
     backdrop-filter: blur(18px);
-
-    border: 1px solid rgba(34,197,94,0.18);
 
     border-radius: 30px;
     padding: 50px;
 
-    box-shadow: 0 20px 55px rgba(0,0,0,0.45);
+    box-shadow: 0 20px 55px rgba(0,0,0,0.35);
 
     position:relative;
     overflow:hidden;
@@ -60,9 +74,20 @@ body::before{
     transition:0.3s ease;
 }
 
+.dark-theme .profile-card{
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(34,197,94,0.18);
+    color:white;
+}
+
+.light-theme .profile-card{
+    background: rgba(255,255,255,0.82);
+    border: 1px solid rgba(16,185,129,0.18);
+    color:#0f172a;
+}
+
 .profile-card:hover{
     transform:translateY(-6px);
-    border-color: rgba(34,197,94,0.35);
 }
 
 .profile-card::before{
@@ -85,22 +110,34 @@ body::before{
 }
 
 @keyframes shine{
-    0%{transform: translateX(-50%) rotate(25deg);}
-    100%{transform: translateX(50%) rotate(25deg);}
+    0%{
+        transform: translateX(-50%) rotate(25deg);
+    }
+
+    100%{
+        transform: translateX(50%) rotate(25deg);
+    }
 }
 
 .profile-icon{
-    font-size: 110px;
+    font-size:110px;
     color:#4ade80;
-    filter: drop-shadow(0 0 12px rgba(34,197,94,0.35));
+
+    filter: drop-shadow(
+        0 0 12px rgba(34,197,94,0.35)
+    );
 }
 
 h2{
     font-weight:800;
 }
 
-.text-secondary{
-    color:#94a3b8 !important;
+.dark-theme .text-secondary{
+    color:#cbd5e1 !important;
+}
+
+.light-theme .text-secondary{
+    color:#475569 !important;
 }
 
 .option-btn{
@@ -113,42 +150,22 @@ h2{
     backdrop-filter: blur(10px);
 }
 
-.btn-outline-info:hover,
-.btn-outline-warning:hover,
-.btn-outline-success:hover{
+.dark-theme .option-btn{
+    border:1px solid rgba(20,184,166,0.45);
+    color:white;
+}
+
+.light-theme .option-btn{
+    border:1px solid rgba(16,185,129,0.35);
+    color:#0f172a;
+    background:rgba(255,255,255,0.55);
+}
+
+.option-btn:hover{
     transform:translateY(-3px);
-}
 
-.btn-outline-info:hover{
-    box-shadow:0 0 18px rgba(20,184,166,0.35);
-}
-
-.btn-outline-warning:hover{
-    box-shadow:0 0 18px rgba(34,197,94,0.25);
-}
-
-.btn-outline-success:hover{
-    box-shadow:0 0 18px rgba(34,197,94,0.35);
-}
-
-.btn-outline-info{
-    border-color: rgba(20,184,166,0.5);
-    color:#2dd4bf;
-}
-
-.btn-outline-warning{
-    border-color: rgba(34,197,94,0.5);
-    color:#4ade80;
-}
-
-.btn-outline-success{
-    border-color: rgba(34,197,94,0.6);
-    color:#22c55e;
-}
-
-.btn-danger{
-    border-radius:16px;
-    font-weight:600;
+    box-shadow:
+        0 0 18px rgba(20,184,166,0.35);
 }
 
 .container{
@@ -156,46 +173,63 @@ h2{
     z-index:2;
 }
 
+.fade-out{
+    opacity:0;
+    transform:translateY(20px);
+}
+
 </style>
 </head>
 
-<body>
+<body class="<?= bodyTheme($theme) ?>">
 
 <div class="container d-flex justify-content-center align-items-center min-vh-100">
 
     <div class="profile-card text-center col-md-5">
 
-        <!-- Icon -->
         <i class="bi bi-person-circle profile-icon"></i>
 
-        <!-- Name -->
+        <!-- NAME -->
         <h2 class="mt-3">
             <?= $_SESSION['name'] ?? 'No Name'; ?>
         </h2>
 
-        <!-- Email -->
+        <!-- EMAIL -->
         <p class="text-secondary mb-4">
             <?= $_SESSION['email'] ?? 'No email found'; ?>
         </p>
 
-        <!-- Buttons -->
+        <!-- BUTTONS -->
         <div class="d-grid gap-3">
 
-            <button onclick="changePage('edit_profile.php')" class="btn btn-outline-info option-btn">
+            <button
+                onclick="changePage('user_edit_profile.php')"
+                class="btn option-btn">
+
                 <i class="bi bi-pencil-square me-2"></i>
                 Edit Profile
             </button>
 
-            <button onclick="changePage('change_password.php')" class="btn btn-outline-warning option-btn">
+            <button
+                onclick="changePage('user_change_password.php')"
+                class="btn option-btn">
+
                 <i class="bi bi-lock me-2"></i>
                 Change Password
             </button>
 
-            <button onclick="changePage('update_profile.php')" class="btn btn-outline-success option-btn">
+            <button
+                onclick="changePage('user_update_profile.php')"
+                class="btn option-btn">
+
                 <i class="bi bi-image me-2"></i>
                 Update Profile Picture
             </button>
-            <button onclick="changePage('settings.php')" class="btn btn-outline-light option-btn">
+
+            <button
+                onclick="changePage('user_settings.php')"
+                class="btn option-btn">
+
                 <i class="bi bi-gear me-2"></i>
                 Settings
             </button>
@@ -207,13 +241,19 @@ h2{
 </div>
 
 <script>
+
 function changePage(url){
+
     document.body.classList.add("fade-out");
-    setTimeout(()=> window.location.href = url, 500);
+
+    setTimeout(() => {
+        window.location.href = url;
+    }, 500);
 }
+
 </script>
 
 <?php include "../includes/footer.html"; ?>
-
+<script src="../includes/theme-toggle.js"></script>
 </body>
 </html>

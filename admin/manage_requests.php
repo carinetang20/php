@@ -2,7 +2,7 @@
 session_start();
 include "../db.php";
 include "admin_sidebar.php";
-
+include "../includes/theme.php";
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
     exit();
@@ -61,6 +61,8 @@ if (!empty($_GET['search'])) {
         ORDER BY r.id DESC
     ");
 }
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
 ?>
 
 <!DOCTYPE html>
@@ -75,24 +77,9 @@ if (!empty($_GET['search'])) {
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
+<link rel="stylesheet" href="../includes/theme.css">
 <style>
 
-body{
-
-    background:
-        radial-gradient(circle at top left, rgba(34,197,94,0.14), transparent 30%),
-        radial-gradient(circle at bottom right, rgba(20,184,166,0.14), transparent 30%),
-        #020617;
-
-    color:white;
-    font-family:"Segoe UI", sans-serif;
-
-    opacity:0;
-    transform:translateY(15px);
-
-    animation:pageIn .7s ease forwards;
-}
 
 @keyframes pageIn{
 

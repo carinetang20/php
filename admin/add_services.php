@@ -1,273 +1,248 @@
 <?php
-include "config.php";
+session_start();
 
-if(isset($_POST['submit'])){
+include "config.php";
+include "../includes/theme.php";
+
+if (!isset($_SESSION['user_id'])) {
+    die("Not logged in");
+}
+
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
+
+if (isset($_POST['submit'])) {
 
     $title = $_POST['title'];
     $desc = $_POST['description'];
     $location = $_POST['location'];
     $date = $_POST['date'];
 
-    $conn->query("INSERT INTO programs(title,description,location,date)
-                  VALUES('$title','$desc','$location','$date')");
+    $stmt = $conn->prepare("
+        INSERT INTO programs (title, description, location, date)
+        VALUES (?, ?, ?, ?)
+    ");
 
-    header("Location: manage_services.php");
-    exit();
+    $stmt->bind_param("ssss", $title, $desc, $location, $date);
+
+    if ($stmt->execute()) {
+        echo "<script>
+            alert('Service added successfully!');
+            window.location.href='manage_services.php';
+        </script>";
+        exit();
+    } else {
+        die("Insert failed: " . $stmt->error);
+    }
 }
 ?>
-   
+
 <!DOCTYPE html>
-<html>
-    <head>
-        <!-- Bootstrap -->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <!-- Bootstrap Icons -->
-        <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <style>
-          body{
-    background: radial-gradient(circle at top left, #0b1220, #020617 70%);
-    color: white;
-    font-family: 'Segoe UI', sans-serif;
+<title>Add Service</title>
 
-    opacity:0;
-    transform: translateY(15px);
-    animation: pageIn 0.7s ease forwards;
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="../includes/theme.css">
 
-    overflow-x:hidden;
-    position:relative;
-}
+<style>
 
-body::before,
-body::after{
-    content:"";
-    position:fixed;
-    width:400px;
-    height:400px;
-    border-radius:50%;
-    filter: blur(120px);
-    z-index:0;
-    opacity:0.35;
-}
-
-body::before{
-    top:-120px;
-    left:-120px;
-    background: radial-gradient(circle, #38bdf8, transparent 60%);
-}
-
-body::after{
-    bottom:-140px;
-    right:-140px;
-    background: radial-gradient(circle, #a855f7, transparent 60%);
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
 }
 
 @keyframes pageIn{
     to{
         opacity:1;
-        transform: translateY(0);
+        transform:translateY(0);
     }
 }
 
-.container, form{
+
+.service-card{
+    width:100%;
+    max-width:700px;
+
+    border-radius:28px;
+    padding:40px;
+
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+
+    position:relative;
+    overflow:hidden;
+
+    box-shadow:
+        0 20px 50px rgba(0,0,0,0.35);
+}
+
+.dark-theme .service-card{
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(34,197,94,0.18);
+}
+
+.light-theme .service-card{
+    background:rgba(255,255,255,0.92);
+    border:1px solid rgba(15,23,42,0.08);
+}
+
+.service-card::before{
+    content:"";
+    position:absolute;
+    width:240px;
+    height:240px;
+    background:rgba(34,197,94,0.18);
+    border-radius:50%;
+    top:-90px;
+    right:-90px;
+    filter:blur(70px);
+}
+
+.service-card::after{
+    content:"";
+    position:absolute;
+    width:220px;
+    height:220px;
+    background:rgba(20,184,166,0.15);
+    border-radius:50%;
+    bottom:-90px;
+    left:-90px;
+    filter:blur(70px);
+}
+
+.content{
     position:relative;
     z-index:2;
 }
 
-.card {
-    background: rgba(255,255,255,0.06);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-
-    border: 1px solid rgba(255,255,255,0.10);
-    border-radius: 22px;
-
-    box-shadow:
-        0 20px 60px rgba(0,0,0,0.45),
-        inset 0 1px 0 rgba(255,255,255,0.06);
-
-    transition: 0.3s ease;
-    overflow:hidden;
-    position:relative;
-}
-
-.card::before{
-    content:"";
-    position:absolute;
-    top:0;
-    left:0;
-    width:100%;
-    height:2px;
-    background: linear-gradient(90deg, transparent, #38bdf8, #a855f7, transparent);
-}
-
-.card:hover{
-    transform: translateY(-4px);
-    box-shadow: 0 30px 80px rgba(0,0,0,0.55);
-}
-
-h3, label {
-    margin-bottom: 6px;
-    font-weight: 600;
-    color: #e2e8f0;
-    letter-spacing: 0.3px;
-}
-
 .title{
-    font-weight: 700;
-    background: linear-gradient(90deg,#38bdf8,#a855f7);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    font-size:2rem;
+    font-weight:800;
+    margin-bottom:6px;
 }
 
-.form-control {
-    background: rgba(15,23,42,0.6);
-    border: 1px solid rgba(255,255,255,0.08);
-    color: white;
-    border-radius: 14px;
-    padding: 12px 14px;
-    transition: 0.25s ease;
+.subtitle{
+    opacity:0.7;
+    margin-bottom:30px;
 }
 
-.form-control::placeholder{
-    color: rgba(226,232,240,0.4);
+.form-label{
+    font-weight:600;
+    margin-bottom:10px;
 }
 
-.form-control:focus {
-    background: rgba(15,23,42,0.85);
-    color: white;
-
-    box-shadow:
-        0 0 0 3px rgba(56,189,248,0.18),
-        0 0 25px rgba(168,85,247,0.15);
-
-    border-color: #38bdf8;
-    transform: translateY(-1px);
+.dark-theme .form-label{
+    color:#e2e8f0;
 }
 
-.btn-custom {
-    background: linear-gradient(135deg,#38bdf8,#7c3aed);
-    border: none;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-
-    border-radius: 14px;
-    padding: 12px;
-
-    box-shadow: 0 12px 30px rgba(56,189,248,0.25);
-
-    transition: 0.3s ease;
+.light-theme .form-label{
+    color:#0f172a;
 }
 
-.btn-custom:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 18px 45px rgba(56,189,248,0.35);
-    filter: brightness(1.1);
+.form-control{
+    border-radius:16px;
+    padding:14px;
+
+    background:rgba(255,255,255,0.06) !important;
+    border:1px solid rgba(34,197,94,0.5) !important;
+
+    color:white !important;
 }
 
-.btn-custom:active{
-    transform: scale(0.98);
+.light-theme .form-control{
+    background:white !important;
+    color:#0f172a !important;
 }
 
-.btn-outline-light{
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.12);
-    backdrop-filter: blur(12px);
-    border-radius: 12px;
-    transition:0.25s ease;
+.form-control:focus{
+    box-shadow:0 0 0 0.2rem rgba(34,197,94,0.25);
+    border-color:#22c55e !important;
 }
 
-.btn-outline-light:hover{
-    background: white;
-    transform: translateY(-2px);
-}
-
-textarea.form-control{
+textarea{
     resize:none;
 }
 
-::-webkit-scrollbar{
-    width:8px;
+.submit-btn{
+    width:100%;
+    margin-top:25px;
+    padding:14px;
+
+    border:none;
+    border-radius:16px;
+
+    font-weight:700;
+    color:white;
+
+    background:linear-gradient(135deg,#22c55e,#14b8a6,#10b981);
+
+    transition:0.3s;
+    box-shadow:0 10px 25px rgba(34,197,94,0.25);
 }
 
-::-webkit-scrollbar-thumb{
-    background:#334155;
-    border-radius:10px;
+.submit-btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 15px 35px rgba(34,197,94,0.35);
 }
 
 </style>
 </head>
-<body>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <a href="#" onclick="changePage('manage_services.php')" class="btn btn-outline-light ms-5 mt-5">
-    <i class="bi bi-arrow-left"></i> Back
-    </a>
-<form method="POST" onSubmit="return submitForm(event)">
 
-<div class="container py-5">
+<body class="<?= htmlspecialchars($theme) ?>-theme">
 
-    <div class="row justify-content-center">
+<a href="manage_services.php" class="back-btn">
+    <i class="bi bi-arrow-left"></i>
+</a>
 
-        <div class="col-md-6">
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
 
-            <div class="card p-4">
+    <div class="service-card">
 
-                <h3 class="text-center mb-4 title">
-                    Add Service
-                </h3>
-                <div class="mb-3">
-                    <label>Title</label>
+        <div class="content">
+
+            <h1 class="title">Add Service</h1>
+            <p class="subtitle">Create a new community program or service</p>
+
+            <form method="POST">
+
+                <div class="mb-4">
+                    <label class="form-label">Title</label>
                     <input type="text" name="title" class="form-control" required>
                 </div>
-                <div class="mb-3">
-                    <label>Description</label>
-                    <textarea name="description" class="form-control" required></textarea>
+
+                <div class="mb-4">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" rows="4" class="form-control" required></textarea>
                 </div>
-                <div class="mb-3">
-                    <label>Location</label>
+
+                <div class="mb-4">
+                    <label class="form-label">Location</label>
                     <input type="text" name="location" class="form-control" required>
                 </div>
-                <div class="mb-3">
-                    <label>Date</label>
+
+                <div class="mb-4">
+                    <label class="form-label">Date</label>
                     <input type="date" name="date" class="form-control" required>
                 </div>
-                
-                <button type="submit" class="btn btn-custom w-100" onClick="onClick()">
-                        Add Service
+
+                <button type="submit" name="submit" class="submit-btn">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Add Service
                 </button>
-</div>
-</div>
-</div>
-</div>
-</form>
-<script>
-    function onClick(){
-        alert("Request submitted successfully !");
-    }
-</script>
-<script>
-function changePage(url){
-    document.body.classList.add("fade-out");
 
-    setTimeout(() => {
-        window.location.href = url;
-    }, 500);
-}
-function submitForm(event){
-    event.preventDefault(); 
+            </form>
 
-    document.body.classList.add("fade-out");
+        </div>
+    </div>
 
-    setTimeout(() => {
-        event.target.submit(); 
-    }, 500);
+</div>
 
-    return false;
-}
-</script>
+<?php include "../includes/footer.html"; ?>
 </body>
 </html>
-<?php
-include "../includes/footer.html";
-?>

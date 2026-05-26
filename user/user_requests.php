@@ -5,7 +5,8 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 include "../db.php";
-include "sidebar.php";
+include "user_sidebar.php";
+include "../includes/theme.php";
 
 $user_id = $_SESSION['user_id'];
 
@@ -30,8 +31,7 @@ $result = $stmt->get_result();
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Requests</title>
 
-<link rel="stylesheet" href="../includes/sidebar.css">
-
+<link rel="stylesheet" href="../includes/theme.css">
 <style>
 
 html{
@@ -39,12 +39,25 @@ html{
 }
 
 body{
-    background:#0f172a;
-    color:white;
-    overflow-x:hidden;
     min-height:100vh;
-    animation:pageFade 0.7s ease;
+    overflow-x:hidden;
+    overflow-y:auto;
+
+    color:white;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    position:relative;
+
+    animation:pageIn 0.8s ease;
+
+    transition:
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.75s ease;
 }
+
 
 @keyframes pageFade{
     from{
@@ -117,7 +130,7 @@ body{
 }
 
 .hero-section p{
-    color:#cbd5e1;
+    color:white;
 }
 
 .request-card{
@@ -165,33 +178,36 @@ body{
 
 .badge-pending{
     background: rgba(245,158,11,0.15);
-    color:#fbbf24;
+    color:white;
     border:1px solid rgba(245,158,11,0.25);
 }
 
 .badge-approved{
     background: rgba(34,197,94,0.15);
-    color:#4ade80;
+    color:white;
     border:1px solid rgba(34,197,94,0.25);
 }
 
 .badge-rejected{
     background: rgba(239,68,68,0.15);
-    color:#f87171;
+    color:white;
     border:1px solid rgba(239,68,68,0.25);
 }
 
 .empty-box{
     text-align:center;
     padding:70px 20px;
-    color:#94a3b8;
+    color:white;
 }
 
 .empty-box i{
     font-size:4rem;
     opacity:0.7;
 }
-
+.container{
+    position:relative;
+    z-index:2;
+}
 </style>
 </head>
 
@@ -257,7 +273,7 @@ if($status == "rejected"){
                     <?= $row['title'] ?>
                 </h5>
 
-                <p class="text-secondary mb-0" style="font-size:0.9rem;">
+                <p class="mb-0" style="font-size:0.9rem;">
                     Service Request
                 </p>
             </div>

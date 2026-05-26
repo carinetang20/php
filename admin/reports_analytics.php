@@ -3,7 +3,7 @@
 session_start();
 include "../db.php";
 include "admin_sidebar.php";
-
+include "../includes/theme.php";
 $labels = [];
 $data = [];
 $total = 0;
@@ -29,6 +29,8 @@ while($row = mysqli_fetch_assoc($query)){
 
     $total += (int)$row['total_participants'];
 }
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
 ?>
 
 <!DOCTYPE html>
@@ -45,24 +47,9 @@ while($row = mysqli_fetch_assoc($query)){
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+<link rel="stylesheet" href="../includes/theme.css">
 <style>
 
-body{
-    margin:0;
-    font-family:'Segoe UI',sans-serif;
-    color:white;
-
-    background:
-        radial-gradient(circle at top left, rgba(34,197,94,0.18), transparent 35%),
-        radial-gradient(circle at bottom right, rgba(20,184,166,0.16), transparent 35%),
-        #020617;
-
-    min-height:100vh;
-
-    opacity:0;
-    transform:translateY(10px);
-    animation:fadeIn .7s ease forwards;
-}
 
 @keyframes fadeIn{
     to{

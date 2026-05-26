@@ -1,9 +1,9 @@
 <?php
 session_start();
 include "../db.php";
-
+include "../includes/theme.php";
 $user_id = $_SESSION['user_id'];
-
+$theme = getTheme($conn, $user_id);
 // get user
 $resultUser = $conn->query("SELECT * FROM users WHERE id='$user_id'");
 $user = $resultUser->fetch_assoc();
@@ -61,24 +61,30 @@ if (isset($_POST['save'])) {
 
 <link rel="stylesheet"
 href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
+<link rel="stylesheet" href="../includes/theme.css">
 <style>
 
 body{
     min-height:100vh;
-
-    background:
-    radial-gradient(circle at top left, rgba(34,197,94,0.18), transparent 30%),
-    radial-gradient(circle at bottom right, rgba(59,130,246,0.18), transparent 30%),
-    linear-gradient(135deg, #020617, #0f172a, #111827);
-
-    color:white;
-    font-family:"Segoe UI", sans-serif;
-
-    animation:pageIn 0.7s ease;
-
-    position:relative;
     overflow-x:hidden;
+    overflow-y:auto;
+    background:
+        linear-gradient(rgba(16,185,129,0.20), rgba(2,6,23,0.45)),
+        url(../images/edit.png);
+
+    background-size:cover;
+    background-repeat:no-repeat;
+    background-position:center;
+
+    color:white; 
+    position:relative;
+    animation:pageIn 0.8s ease;
+
+    transition:
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.75s ease;
+
+   
 }
 
 @keyframes pageIn{

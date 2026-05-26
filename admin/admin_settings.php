@@ -2,6 +2,7 @@
 session_start();
 include "../db.php";
 include "admin_sidebar.php";
+include "../includes/theme.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
@@ -46,6 +47,8 @@ if (isset($_POST['ajax_save'])) {
     echo "ok";
     exit();
 }
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
 ?>
 
 <!DOCTYPE html>
@@ -57,17 +60,8 @@ if (isset($_POST['ajax_save'])) {
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
+<link rel="stylesheet" href="../includes/theme.css">
 <style>
-
-body{
-    background: radial-gradient(circle at top left, #0f172a, #020617);
-    color: white;
-    font-family: 'Segoe UI', sans-serif;
-    opacity:0;
-    transform: translateY(15px);
-    animation: pageIn 0.7s ease forwards;
-}
 
 @keyframes pageIn{
     to{
@@ -270,9 +264,9 @@ h2 i{
 
 <body>
     <div class="back-wrapper">
-    <a href="admin_profile.php" class="back-btn">
+    <a href="admin_profile.php" class="back-btn ms-5 mt-5">
         <i class="bi bi-arrow-left"></i>
-        Back
+        
     </a>
 </div>
     

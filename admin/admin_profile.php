@@ -2,11 +2,14 @@
 session_start();
 include "../db.php";
 include "admin_sidebar.php";
+include "../includes/theme.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
 }
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
 ?>
 
 <!DOCTYPE html>
@@ -18,18 +21,8 @@ if (!isset($_SESSION['user_id'])) {
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
+<link rel="stylesheet" href="../includes/theme.css">
 <style>
-
-body{
-    background:#0f172a; 
-    color:white;
-    font-family:'Segoe UI', sans-serif;
-
-    opacity:0;
-    transform:translateY(20px);
-    animation:pageIn 0.7s ease forwards;
-}
 
 @keyframes pageIn{
     to{
@@ -113,7 +106,7 @@ body::before{
     background: rgba(34,197,94,0.12);
     border:1px solid rgba(34,197,94,0.25);
 
-    color:#4ade80;
+    color:white;
     font-size:0.85rem;
     font-weight:600;
 }
@@ -123,7 +116,7 @@ h2{
 }
 
 .text-secondary{
-    color:#94a3b8 !important;
+    color:white !important;
 }
 
 .option-btn{
@@ -143,7 +136,7 @@ h2{
 
 .btn-outline{
     border-color: rgba(34,197,94,0.5);
-    color:#4ade80;
+    color:white;
 }
 
 .container{
@@ -159,12 +152,12 @@ h2{
     background: rgba(255,255,255,0.05);
     border:1px solid rgba(34,197,94,0.15);
 
-    color:#cbd5e1;
+    color:white;
     font-size:0.95rem;
 }
 
 .time-box i{
-    color:#4ade80;
+    color:white;
     margin-right:6px;
 }
 

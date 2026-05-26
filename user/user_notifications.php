@@ -1,6 +1,7 @@
 <?php
 session_start();
 include "../db.php";
+include "../includes/theme.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
@@ -8,6 +9,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
 
 $query = $conn->prepare("
     SELECT 
@@ -27,35 +29,19 @@ $result = $query->get_result();
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>My Notifications</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="../includes/theme.css">
 
 <style>
-
-body{
-    background:#0f172a;
-    color:white;
-    font-family:'Segoe UI', sans-serif;
-    min-height:100vh;
-}
-
-
-body::before{
-    content:"";
-    position:fixed;
-    inset:0;
-    z-index:-1;
-    background:
-        radial-gradient(circle at 20% 20%, rgba(34,197,94,0.18), transparent 40%),
-        radial-gradient(circle at 80% 30%, rgba(20,184,166,0.15), transparent 45%);
-    filter:blur(80px);
-}
 
 
 .header{
@@ -65,6 +51,7 @@ body::before{
     margin-bottom:30px;
 }
 
+
 .title{
     font-size:2rem;
     font-weight:800;
@@ -72,102 +59,157 @@ body::before{
 
 .title i{
     color:#4ade80;
-    margin-left:150px;
-    
 }
 
 
 .notify-card{
-    background:rgba(255,255,255,0.06);
-    border:1px solid rgba(34,197,94,0.18);
-    backdrop-filter:blur(18px);
-    border-radius:20px;
+    border-radius:22px;
     padding:20px;
     transition:0.3s ease;
+    height:100%;
 }
 
 .notify-card:hover{
-    transform:translateY(-5px);
-    border-color:rgba(34,197,94,0.35);
+    transform:translateY(-6px);
 }
+
+
+
+.service-title{
+    font-size:1.1rem;
+    font-weight:700;
+    margin-bottom:6px;
+}
+
+
+.date{
+    font-size:0.85rem;
+    margin-bottom:14px;
+}
+
 
 
 .badge-status{
-    padding:6px 12px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+
+    padding:7px 14px;
     border-radius:999px;
-    font-size:0.85rem;
-    font-weight:600;
-    display:inline-block;
+
+    font-size:0.82rem;
+    font-weight:700;
 }
 
-.approved{
+
+
+.dark-theme .approved{
     background:rgba(34,197,94,0.15);
     color:#4ade80;
     border:1px solid rgba(34,197,94,0.25);
 }
 
-.rejected{
+.light-theme .approved{
+    background:rgba(34,197,94,0.10);
+    color:#15803d;
+    border:1px solid rgba(34,197,94,0.20);
+}
+
+
+
+.dark-theme .rejected{
     background:rgba(239,68,68,0.15);
     color:#f87171;
     border:1px solid rgba(239,68,68,0.25);
 }
 
-.pending{
+.light-theme .rejected{
+    background:rgba(239,68,68,0.10);
+    color:#b91c1c;
+    border:1px solid rgba(239,68,68,0.20);
+}
+
+
+
+.dark-theme .pending{
     background:rgba(245,158,11,0.15);
     color:#fbbf24;
     border:1px solid rgba(245,158,11,0.25);
 }
 
-.service-title{
-    font-size:1.1rem;
-    font-weight:700;
+.light-theme .pending{
+    background:rgba(245,158,11,0.10);
+    color:#b45309;
+    border:1px solid rgba(245,158,11,0.20);
 }
 
-.date{
-    color:#94a3b8;
-    font-size:0.85rem;
-}
+
 
 .empty{
     text-align:center;
-    padding:80px 20px;
-    color:#94a3b8;
+    padding:90px 20px;
 }
 
 .empty i{
-    font-size:60px;
+    font-size:65px;
     color:#4ade80;
     margin-bottom:15px;
-}
-.back-btn{
-    position:fixed;
-    top:10px;
-    left:20px;
-    border-radius:14px;
-    padding:10px 18px;
-    backdrop-filter:blur(10px);
-    border:1px solid rgba(34,197,94,0.25);
-    transition:0.25s;
-    z-index:999;
-    color:white;
+    display:block;
 }
 
-.back-btn:hover{
-background: linear-gradient(135deg, #f8fafc, #86efac, #5eead4);
-    transform:translateY(-2px);
-    border-color:rgba(34,197,94,0.5);
+.dark-theme .notify-card{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(34,197,94,0.15);
+    backdrop-filter:blur(18px);
+}
+
+.light-theme .notify-card{
+    background:rgba(255,255,255,0.75);
+    border:1px solid rgba(15,23,42,0.08);
+    backdrop-filter:blur(18px);
+}
+
+.dark-theme .date{
+    color:#94a3b8;
+}
+
+.light-theme .date{
+    color:#64748b;
+}
+
+.dark-theme .empty{
+    color:#94a3b8;
+}
+
+.light-theme .empty{
+    color:#64748b;
+}
+
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+body{
+    animation:pageIn 0.7s ease;
 }
 
 </style>
 </head>
 
-<body>
-    <a href="dashboard.php" class="btn btn-outline-light back-btn mt-5 ms-5">
-    <i class="bi bi-arrow-left"></i> Back
+<body class="<?= htmlspecialchars(trim($theme)) ?>-theme">
+
+<a href="user_dashboard.php" class="back-btn ms-5 mt-5">
+    <i class="bi bi-arrow-left"></i>
 </a>
 
 <div class="container py-5">
-
     <div class="header">
         <div class="title">
             <i class="bi bi-bell-fill"></i>
@@ -185,28 +227,28 @@ background: linear-gradient(135deg, #f8fafc, #86efac, #5eead4);
 
                     <div class="notify-card">
 
-                        <div class="service-title mb-2">
+                        <div class="service-title">
                             <?= htmlspecialchars($row['title']) ?>
                         </div>
 
-                        <div class="date mb-3">
+                        <div class="date">
                             <i class="bi bi-clock me-1"></i>
                             <?= date("d M Y • h:i A", strtotime($row['created_at'])) ?>
                         </div>
 
                         <?php if ($row['status'] == 'approved'): ?>
                             <span class="badge-status approved">
-                                <i class="bi bi-check-circle me-1"></i> Approved
+                                <i class="bi bi-check-circle"></i> Approved
                             </span>
 
                         <?php elseif ($row['status'] == 'rejected'): ?>
                             <span class="badge-status rejected">
-                                <i class="bi bi-x-circle me-1"></i> Rejected
+                                <i class="bi bi-x-circle"></i> Rejected
                             </span>
 
                         <?php else: ?>
                             <span class="badge-status pending">
-                                <i class="bi bi-clock me-1"></i> Pending
+                                <i class="bi bi-clock"></i> Pending
                             </span>
                         <?php endif; ?>
 
@@ -231,6 +273,8 @@ background: linear-gradient(135deg, #f8fafc, #86efac, #5eead4);
     </div>
 
 </div>
+
+<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

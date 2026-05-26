@@ -1,6 +1,7 @@
 <?php
 session_start();
 include "../db.php";
+include "../includes/theme.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
@@ -8,15 +9,14 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
+$theme = strtolower(trim(getTheme($conn, $user_id)));
 
-/* FETCH USER DATA (FIXED) */
 $stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $result = $stmt->get_result();
 $user = $result->fetch_assoc();
 
-/* UPDATE PROFILE */
 if (isset($_POST['submit'])) {
 
     $firstName = trim($_POST['firstName']);
@@ -58,7 +58,6 @@ if (isset($_POST['submit'])) {
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -66,70 +65,16 @@ if (isset($_POST['submit'])) {
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="../includes/theme.css">
 
 <style>
 
-/* SAME BASE THEME AS YOUR SERVICES PAGE */
-body{
-    background: radial-gradient(circle at top left, #0b1220, #020617 70%);
-    color: white;
-    font-family: 'Segoe UI', sans-serif;
-
-    opacity:0;
-    transform: translateY(15px);
-    animation: pageIn 0.7s ease forwards;
-
-    overflow-x:hidden;
-    position:relative;
-}
-
-body::before,
-body::after{
-    content:"";
-    position:fixed;
-    width:400px;
-    height:400px;
-    border-radius:50%;
-    filter: blur(120px);
-    z-index:0;
-    opacity:0.35;
-}
-
-body::before{
-    top:-120px;
-    left:-120px;
-    background: radial-gradient(circle, #38bdf8, transparent 60%);
-}
-
-body::after{
-    bottom:-140px;
-    right:-140px;
-    background: radial-gradient(circle, #a855f7, transparent 60%);
-}
-
-@keyframes pageIn{
-    to{opacity:1; transform: translateY(0);}
-}
-
-.container, .form-wrapper{
-    position:relative;
-    z-index:2;
-}
-
-/* CARD STYLE (same as services page) */
 .card{
     background: rgba(255,255,255,0.06);
     backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-
     border: 1px solid rgba(255,255,255,0.10);
     border-radius: 22px;
-
-    box-shadow:
-        0 20px 60px rgba(0,0,0,0.45),
-        inset 0 1px 0 rgba(255,255,255,0.06);
-
-    transition: 0.3s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
     overflow:hidden;
     position:relative;
 }
@@ -144,77 +89,96 @@ body::after{
     background: linear-gradient(90deg, transparent, #22c55e, #14b8a6, transparent);
 }
 
-/* TEXT */
+
+
 h3, label{
     font-weight:600;
+}
+
+.dark-theme h3,
+.dark-theme label{
     color:#e2e8f0;
 }
 
-/* INPUTS */
+.light-theme h3,
+.light-theme label{
+    color:#0f172a;
+}
+
+
+
 .form-control{
-    background: rgba(15,23,42,0.6);
-    border: 1px solid rgba(255,255,255,0.08);
-    color: white;
     border-radius: 14px;
     padding: 12px 14px;
 }
 
-.form-control:focus{
-    background: rgba(15,23,42,0.85);
+
+.dark-theme .form-control{
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
     color:white;
+}
 
-    box-shadow:
-        0 0 0 3px rgba(34,197,94,0.18),
-        0 0 25px rgba(20,184,166,0.15);
+.dark-theme .form-control::placeholder{
+    color: rgba(255,255,255,0.55);
+}
 
+
+.light-theme .form-control{
+    background: rgba(255,255,255,0.90);
+    border: 1px solid rgba(15,23,42,0.15);
+    color:#0f172a;
+}
+
+.light-theme .form-control::placeholder{
+    color: rgba(15,23,42,0.5);
+}
+
+
+.form-control:focus{
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.25);
     border-color:#22c55e;
 }
 
-/* BUTTON (GREEN THEME LIKE PROFILE) */
+
+
 .btn-custom{
     background: linear-gradient(135deg,#22c55e,#14b8a6);
     border:none;
     font-weight:700;
     border-radius:14px;
     padding:12px;
-    transition:0.3s ease;
     color:white;
+    transition:0.3s ease;
 }
 
 .btn-custom:hover{
     transform: translateY(-2px);
     box-shadow: 0 18px 45px rgba(34,197,94,0.35);
-    filter: brightness(1.1);
 }
 
-/* BACK BUTTON */
-.btn-outline-light{
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.12);
-    backdrop-filter: blur(12px);
-    border-radius: 12px;
+.container{
+    position:relative;
+    z-index:2;
 }
 
 </style>
 </head>
 
-<body>
+<body class="<?= $theme ?>-theme">
 
-<a href="profile.php" class="btn btn-outline-light ms-5 mt-5">
-    <i class="bi bi-arrow-left"></i> Back
+<a href="user_profile.php" class="back-btn ms-5 mt-5">
+    <i class="bi bi-arrow-left"></i>
 </a>
 
 <div class="container py-5">
 
     <div class="row justify-content-center">
-
         <div class="col-md-7">
 
             <div class="card p-4">
 
-                <h3 class="text-center mb-4">
-                    Edit Profile
-                </h3>
+                <h3 class="text-center mb-4">Edit Profile</h3>
 
                 <form method="POST">
 
@@ -272,16 +236,20 @@ h3, label{
                         value="<?= htmlspecialchars($user['address']) ?>">
                     </div>
 
-                    <button type="submit" name="submit" class="btn btn-custom w-100">
+                    <button type="submit" class="btn btn-custom w-100">
                         Save Changes
                     </button>
 
                 </form>
 
             </div>
+
         </div>
     </div>
 </div>
+<?php
+include "../includes/footer.html";
+?>
 
 </body>
 </html>

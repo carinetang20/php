@@ -1,5 +1,9 @@
 <style>
 
+body{
+    padding-bottom:90px;
+}
+
 .footer {
 
     position: fixed;
@@ -11,26 +15,23 @@
 
     padding: 18px 0;
 
-    background: rgba(2, 6, 23, 0.72);
+    background: rgba(255, 255, 255, 0.55);
 
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
 
-    border-top: 1px solid rgba(255,255,255,0.08);
+    border-top: 1px solid rgba(34, 197, 94, 0.18);
 
     box-shadow:
-      0 -8px 30px rgba(0,0,0,0.35),
-      inset 0 1px 0 rgba(255,255,255,0.05);
+      0 -8px 25px rgba(0,0,0,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.6);
 
     overflow: hidden;
 }
 
-
-
 .footer::before {
 
     content:"";
-
     position:absolute;
 
     top:0;
@@ -42,7 +43,7 @@
     background:linear-gradient(
       120deg,
       transparent,
-      rgba(255,255,255,0.08),
+      rgba(34,197,94,0.08),
       transparent
     );
 
@@ -50,8 +51,6 @@
 
     animation:footerShine 8s linear infinite;
 }
-
-
 
 .footer::after {
 
@@ -68,47 +67,33 @@
     background:linear-gradient(
       to right,
       transparent,
-      rgba(34,197,94,0.9),
-      rgba(20,184,166,0.9),
+      rgba(34,197,94,0.7),
+      rgba(20,184,166,0.7),
       transparent
     );
 }
 
 @keyframes footerShine {
-
     100%{
       left:130%;
     }
 }
-
-
 
 .footer-title {
 
     font-size:1rem;
     font-weight:700;
 
-    color:#ffffff;
+    color:#0f172a; 
 
     letter-spacing:0.5px;
 
     margin-bottom:4px;
-
-    text-shadow:
-      0 0 10px rgba(34,197,94,0.25);
 }
-
-
 
 .footer-title i{
-
-    color:#4ade80;
-
-    text-shadow:
-      0 0 12px rgba(34,197,94,0.45);
+    color:#22c55e;
 }
-
-
 
 .footer-text {
 
@@ -116,15 +101,11 @@
 
     font-size:0.84rem;
 
-    color:#cbd5e1;
-
+    color:#334155; 
     letter-spacing:0.3px;
 }
 
-
-
 .footer-content {
-
     animation:floatFooter 5s ease-in-out infinite;
 }
 
@@ -141,12 +122,6 @@
     100%{
       transform:translateY(0px);
     }
-}
-
-
-
-body{
-    padding-bottom:90px;
 }
 
 </style>
@@ -167,4 +142,3 @@ body{
   </div>
 
 </footer>
-

@@ -1,12 +1,14 @@
 <?php
 session_start();
 include "../db.php";
+include "../includes/theme.php";
 
 if (!isset($_SESSION['user_id'])) {
     die("Not logged in");
 }
 
 $user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
 
 if (isset($_POST['submit'])) {
 
@@ -45,7 +47,7 @@ if (isset($_POST['submit'])) {
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
+<link rel="stylesheet" href="../includes/theme.css">
 <style>
 
 
@@ -55,40 +57,12 @@ if (isset($_POST['submit'])) {
     box-sizing:border-box;
 }
 
-body{
-    min-height:100vh;
-
-    background:
-        radial-gradient(circle at 15% 20%, rgba(34,197,94,0.20), transparent 35%),
-        radial-gradient(circle at 80% 30%, rgba(20,184,166,0.18), transparent 35%),
-        radial-gradient(circle at 50% 90%, rgba(16,185,129,0.15), transparent 40%),
-        linear-gradient(135deg, #020617, #0f172a, #0b1220);
-
-    color:white;
-    overflow-x:hidden;
-
-    opacity:0;
-    transform:translateY(15px);
-    animation:pageIn 0.7s ease forwards;
-
-    font-family: "Segoe UI", sans-serif;
-}
-
 @keyframes pageIn{
     to{
         opacity:1;
         transform:translateY(0);
     }
 }
-
-.page-wrapper{
-    min-height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    padding:40px 20px;
-}
-
 
 .feedback-card{
     width:100%;
@@ -156,14 +130,20 @@ body{
 
 .form-label{
     margin-bottom:10px;
-    font-weight:600;
+    font-weight:600; 
+}
+.dark-theme .form-label{
     color:#e2e8f0;
+}
+
+.light-theme .form-label{
+    color:#0f172a;
 }
 
 .form-select,
 .form-control{
     background:rgba(255,255,255,0.06) !important;
-    border:1px solid rgba(255,255,255,0.1) !important;
+    border:1px solid rgba(34,197,94,0.6) !important;
     color:white !important;
     border-radius:16px;
     padding:14px;
@@ -213,37 +193,24 @@ textarea{
 }
 
 
-.back-btn{
-    border-radius:14px;
-    padding:10px 18px;
-    border:1px solid rgba(255,255,255,0.12);
-    backdrop-filter:blur(10px);
-}
-
-.back-btn:hover{
-    background: linear-gradient(135deg, #f8fafc, #86efac, #5eead4);
-    transform:translateY(-2px);
-    border-color:rgba(34,197,94,0.5);
-}
-
 .rating-labels{
     display:flex;
     justify-content:space-between;
+}
+.container{
+    position:relative;
+    z-index:2;
 }
 
 </style>
 </head>
 
-<body>
-
-<a href="dashboard.php" class="btn btn-outline-light back-btn mt-5 ms-5">
-    <i class="bi bi-arrow-left"></i> Back
+<body class="<?= $theme ?>-theme">
+<a href="user_dashboard.php" class="back-btn mt-5 ms-5">
+    <i class="bi bi-arrow-left"></i>
 </a>
-
-<div class="page-wrapper">
-
-<div class="feedback-card">
-
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="feedback-card">
 <div class="content">
 
 <h1 class="title">Feedback Center</h1>
@@ -298,6 +265,7 @@ We value your experience. Help us improve our services.
 </div>
 </div>
 </div>
+
 <script>
     const ratingRange = document.getElementById("ratingRange");
     const ratingValue = document.getElementById("ratingValue");

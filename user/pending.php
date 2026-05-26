@@ -1,6 +1,8 @@
 <?php
 session_start();
+
 include "../db.php";
+include "../includes/theme.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
@@ -9,13 +11,16 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = $_SESSION['user_id'];
 
+$theme = getTheme($conn, $user_id);
+
 $query = $conn->prepare("
     SELECT 
         join_requests.created_at,
         services.title,
         join_requests.status
     FROM join_requests
-    JOIN services ON join_requests.service_id = services.id
+    JOIN services 
+    ON join_requests.service_id = services.id
     WHERE join_requests.user_id = ?
     AND join_requests.status = 'pending'
     ORDER BY join_requests.created_at DESC
@@ -23,45 +28,43 @@ $query = $conn->prepare("
 
 $query->bind_param("i", $user_id);
 $query->execute();
+
 $result = $query->get_result();
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>My Pending Requests</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<link rel="stylesheet" href="../includes/theme.css">
 
 <style>
 
-body{
-    background:#0f172a;
-    color:white;
-    font-family:'Segoe UI', sans-serif;
-    min-height:100vh;
-}
 
-body::before{
-    content:"";
-    position:fixed;
-    inset:0;
-    z-index:-1;
-    background:
-        radial-gradient(circle at 20% 20%, rgba(34,197,94,0.18), transparent 40%),
-        radial-gradient(circle at 80% 30%, rgba(20,184,166,0.15), transparent 45%);
-    filter:blur(80px);
+
+body{
+    animation:pageIn 0.7s ease;
 }
 
 .page-header{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    margin-bottom:30px;
+
+    margin-bottom:35px;
 }
+
+
 
 .title{
     font-size:2rem;
@@ -69,93 +72,175 @@ body::before{
 }
 
 .title i{
-    color:#fbbf24; /* yellow for pending */
+    color:#fbbf24;
 }
 
+
+
 .card-glass{
-    background:rgba(255,255,255,0.06);
-    border:1px solid rgba(251,191,36,0.2);
-    border-radius:26px;
-    padding:20px;
-    backdrop-filter:blur(18px);
-    transition:0.3s;
+    border-radius:28px;
+
+    padding:22px;
+
+    transition:0.3s ease;
+
+    height:100%;
 }
 
 .card-glass:hover{
-    transform:translateY(-5px);
-    border-color:rgba(251,191,36,0.4);
+    transform:translateY(-6px);
 }
 
+
+
 .service-title{
-    font-size:1.2rem;
+    font-size:1.15rem;
+    font-weight:700;
+
+    margin-bottom:10px;
+}
+
+
+
+.date{
+    font-size:0.92rem;
+
+    margin-bottom:14px;
+}
+
+
+
+.badge-pending{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+
+    padding:7px 14px;
+
+    border-radius:999px;
+
+    font-size:0.85rem;
     font-weight:700;
 }
 
-.badge-pending{
-    display:inline-block;
-    padding:6px 12px;
-    border-radius:999px;
-    font-size:0.85rem;
-    font-weight:600;
 
+.dark-theme .badge-pending{
     background:rgba(251,191,36,0.15);
+
     color:#fbbf24;
-    border:1px solid rgba(251,191,36,0.3);
+
+    border:1px solid rgba(251,191,36,0.25);
 }
 
-.date{
-    color:#94a3b8;
-    font-size:0.9rem;
+
+.light-theme .badge-pending{
+    background:rgba(251,191,36,0.12);
+
+    color:#b45309;
+
+    border:1px solid rgba(251,191,36,0.25);
 }
+
+
 
 .empty{
     text-align:center;
-    padding:80px 20px;
-    color:#94a3b8;
+
+    padding:90px 20px;
 }
 
 .empty i{
-    font-size:60px;
+    font-size:65px;
+
     color:#fbbf24;
-    margin-bottom:15px;
+
+    margin-bottom:20px;
+
+    display:block;
 }
 
-.back-btn{
-    position:fixed;
-    top:10px;
-    left:20px;
-    border-radius:14px;
-    padding:10px 18px;
-    backdrop-filter:blur(10px);
-    border:1px solid rgba(251,191,36,0.3);
-    transition:0.25s;
-    z-index:999;
-    color:white;
+.empty h4{
+    font-weight:800;
 }
 
-.back-btn:hover{
-    background: linear-gradient(135deg, #fef9c3, #fbbf24, #f59e0b);
-    transform:translateY(-2px);
-    border-color:rgba(251,191,36,0.6);
-    color:black;
+
+
+
+.dark-theme .card-glass{
+    background:rgba(255,255,255,0.05);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    backdrop-filter:blur(18px);
+
+    box-shadow:
+        0 15px 40px rgba(0,0,0,0.25);
+}
+
+.light-theme .card-glass{
+    background:rgba(255,255,255,0.75);
+
+    border:1px solid rgba(15,23,42,0.08);
+
+    backdrop-filter:blur(18px);
+
+    box-shadow:
+        0 15px 35px rgba(15,23,42,0.08);
+}
+
+
+
+.dark-theme .date{
+    color:#94a3b8;
+}
+
+.light-theme .date{
+    color:#64748b;
+}
+
+
+
+.dark-theme .empty{
+    color:#94a3b8;
+}
+
+.light-theme .empty{
+    color:#64748b;
+}
+
+
+
+@keyframes pageIn{
+
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
 }
 
 </style>
+
 </head>
 
-<body>
+<body class="<?= $theme ?>-theme">
 
-<div class="container py-5">
+        <a href="user_dashboard.php" class="back-btn ms-5 mt-5">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+<div class="container py-5 ms-5 mt-5">
 
     <div class="page-header">
+
         <div class="title">
             <i class="bi bi-hourglass-split"></i>
             My Pending Requests
         </div>
 
-        <a href="dashboard.php" class="back-btn">
-            <i class="bi bi-arrow-left"></i>
-        </a>
     </div>
 
     <div class="row g-4">
@@ -168,17 +253,18 @@ body::before{
 
                     <div class="card-glass">
 
-                        <div class="service-title mb-2">
+                        <div class="service-title">
                             <?= htmlspecialchars($row['title']) ?>
                         </div>
 
-                        <div class="date mb-2">
-                            <i class="bi bi-calendar me-1"></i>
+                        <div class="date">
+                            <i class="bi bi-calendar-event me-1"></i>
+
                             <?= date("d M Y • h:i A", strtotime($row['created_at'])) ?>
                         </div>
 
                         <span class="badge-pending">
-                            <i class="bi bi-hourglass me-1"></i>
+                            <i class="bi bi-hourglass-split"></i>
                             Pending
                         </span>
 
@@ -191,11 +277,19 @@ body::before{
         <?php else: ?>
 
             <div class="col-12">
+
                 <div class="empty">
+
                     <i class="bi bi-hourglass-split"></i>
+
                     <h4>No Pending Requests</h4>
-                    <p>You currently have no requests waiting for approval.</p>
+
+                    <p>
+                        You currently have no requests waiting for approval.
+                    </p>
+
                 </div>
+
             </div>
 
         <?php endif; ?>
@@ -204,9 +298,7 @@ body::before{
 
 </div>
 
-</body>
+<?php include "../includes/footer.html"; ?>
 
-<?php
-include "../includes/footer.html";
-?>
+</body>
 </html>

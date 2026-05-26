@@ -5,7 +5,7 @@ ini_set('display_errors', 1);
 
 include "../db.php";
 include "admin_sidebar.php";
-
+include "../includes/theme.php";
 $search = "";
 $likeSearch = "%";
 
@@ -31,6 +31,8 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
         ORDER BY event_date ASC
     ");
 }
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
 ?>
 
 <!DOCTYPE html>
@@ -43,24 +45,31 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
+<link rel="stylesheet" href="../includes/theme.css">
 <style>
 
 
 body{
+    min-height:100vh;
+    overflow-x:hidden;
+    overflow-y:auto;
 
     background:
-        radial-gradient(circle at top left, rgba(34,197,94,0.18), transparent 30%),
-        radial-gradient(circle at bottom right, rgba(20,184,166,0.16), transparent 30%),
-        #020617;
+        linear-gradient(rgba(16,185,129,0.20), rgba(2,6,23,0.45)),
+        url(../images/welcome.png);
+
+    background-size:cover;
+    background-repeat:no-repeat;
+    background-position:center;
 
     color:white;
 
-    opacity:0;
-    transform: translateY(15px);
-    animation: pageIn 0.7s ease forwards;
-}
+    position:relative;
 
+    animation:pageIn 0.8s ease;
+
+    
+}
 @keyframes pageIn{
     to{
         opacity:1;
@@ -209,7 +218,7 @@ body{
 }
 
 .service-description{
-    color:#cbd5e1;
+    color:white;
     min-height:90px;
     margin-bottom:22px;
 }
@@ -227,14 +236,14 @@ body{
 
     background:rgba(34,197,94,0.10);
 
-    color:#4ade80;
+    color:white;
 }
 
 
 .btn-edit{
     background:rgba(34,197,94,0.12);
     border:1px solid rgba(34,197,94,0.25);
-    color:#86efac;
+    color:white;
 }
 
 .btn-edit:hover{
@@ -245,7 +254,7 @@ body{
 .btn-delete{
     background:rgba(239,68,68,0.12);
     border:1px solid rgba(239,68,68,0.25);
-    color:#fca5a5;
+    color:white;
 }
 
 .btn-delete:hover{

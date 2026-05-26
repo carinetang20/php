@@ -1,306 +1,295 @@
 <?php
 session_start();
-
 include "../db.php";
 
+$error = "";
 
 if (isset($_POST['login'])) {
+
     $email = $_POST['email'];
     $password = $_POST['password'];
 
-    $stmt = $conn->prepare("SELECT * FROM users WHERE email=?");
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $user = $result->fetch_assoc();
+    if (empty($email) || empty($password)) {
 
-    $error = null;
-    if ($user && password_verify($password, $user['password'])) {
-
-
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['role'] = $user['role'];
-        $_SESSION['name'] = $user['name'];
-        $_SESSION['email'] = $user['email'];
-
-
-        if ($user['role'] == 'admin') {
-            header("Location: ../admin/admin_dashboard.php");
-        } else {
-            header("Location: ../user/dashboard.php");
-        }
-        exit();
-    } else if (empty($email) || empty($password)) {
         $error = "Please fill out all fields !";
+
     } else {
-        $error = "Invalid email or password !";
+
+        $stmt = $conn->prepare("SELECT * FROM users WHERE email=?");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
+
+        if ($user && password_verify($password, $user['password'])) {
+
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['role'] = $user['role'];
+            $_SESSION['name'] = $user['name'];
+            $_SESSION['email'] = $user['email'];
+
+            if ($user['role'] == 'admin') {
+                header("Location: ../admin/admin_dashboard.php");
+            } else {
+                header("Location: ../user/user_dashboard.php");
+            }
+
+            exit();
+
+        } else {
+
+            $error = "Invalid email or password !";
+
+        }
     }
 }
 ?>
+
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <title>Login</title>
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<title>Login - Community Connect</title>
 
-    <style>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-body {
-    min-height: 100vh;
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
 
     background:
-        radial-gradient(circle at top left, rgba(34,197,94,0.18), transparent 30%),
-        radial-gradient(circle at bottom right, rgba(20,184,166,0.18), transparent 30%),
-        #020617;
+        linear-gradient(
+            135deg,
+            rgba(236,253,245,0.70),
+            rgba(220,252,231,0.60)
+        ),
+        url(../images/welcome.png);
 
-    overflow: hidden;
-    position: relative;
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    overflow:hidden;
+    position:relative;
 
-    font-family: 'Segoe UI', sans-serif;
 
-    animation: pageIn 0.8s ease;
+    animation:pageIn 0.8s ease;
 }
 
-@keyframes pageIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-        filter: blur(10px);
+
+body::before,
+body::after{
+    content:"";
+    position:absolute;
+    border-radius:50%;
+    filter:blur(120px);
+    z-index:0;
+}
+
+body::before{
+    width:320px;
+    height:320px;
+    background:rgba(34,197,94,0.18);
+
+    top:-100px;
+    left:-100px;
+}
+
+body::after{
+    width:340px;
+    height:340px;
+    background:rgba(20,184,166,0.14);
+
+    bottom:-120px;
+    right:-120px;
+}
+
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+        filter:blur(10px);
     }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0);
+    to{
+        opacity:1;
+        transform:translateY(0);
+        filter:blur(0);
     }
 }
 
-body::before {
-    content: "";
-    position: absolute;
 
-    width: 350px;
-    height: 350px;
+.card{
 
-    background: rgba(34,197,94,0.25);
+    width:100%;
+    max-width:420px;
 
-    border-radius: 50%;
-    filter: blur(100px);
+    padding:40px 30px;
 
-    top: -100px;
-    left: -100px;
-}
+    border-radius:34px;
 
-body::after {
-    content: "";
-    position: absolute;
+    background:rgba(255,255,255,0.55);
 
-    width: 300px;
-    height: 300px;
+    backdrop-filter:blur(26px) saturate(180%);
+    -webkit-backdrop-filter:blur(26px) saturate(180%);
 
-    background: rgba(20,184,166,0.20);
-
-    border-radius: 50%;
-    filter: blur(100px);
-
-    bottom: -100px;
-    right: -100px;
-}
-
-label,
-h3,
-p {
-    color: white;
-}
-
-
-
-.card {
-
-    border-radius: 32px;
-
-    background: rgba(255,255,255,0.045);
-
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-
-    border: 1px solid rgba(255,255,255,0.10);
+    border:1px solid rgba(34,197,94,0.18);
 
     box-shadow:
-        0 10px 40px rgba(0,0,0,0.45),
-        inset 0 1px 1px rgba(255,255,255,0.08),
-        inset 0 -1px 1px rgba(255,255,255,0.03);
+        0 20px 60px rgba(0,0,0,0.12),
+        0 0 0 1px rgba(255,255,255,0.25);
 
-    position: relative;
-    overflow: hidden;
+    position:relative;
+    overflow:hidden;
 
-    transition:
-        transform 0.45s ease,
-        box-shadow 0.45s ease,
-        border 0.45s ease;
+    z-index:2;
 
-    animation: floatCard 5s ease-in-out infinite;
+    animation:floating 5s ease-in-out infinite;
 }
 
-.card::after {
+@keyframes floating{
+    0%{
+        transform:translateY(0);
+    }
 
+    50%{
+        transform:translateY(-8px);
+    }
+
+    100%{
+        transform:translateY(0);
+    }
+}
+
+
+.card::before{
     content:"";
     position:absolute;
 
-    top:0;
-    left:0;
+    width:200%;
+    height:200%;
 
-    width:100%;
-    height:1px;
+    top:-120%;
+    left:-120%;
 
     background:linear-gradient(
-        to right,
+        120deg,
         transparent,
-        rgba(255,255,255,0.6),
+        rgba(255,255,255,0.35),
         transparent
     );
+
+    transform:rotate(25deg);
+
+    animation:shine 8s linear infinite;
 }
 
-.card:hover {
-
-    transform:
-        perspective(1000px)
-        rotateX(4deg)
-        rotateY(-4deg)
-        translateY(-12px)
-        scale(1.02);
-
-    border:1px solid rgba(34,197,94,0.30);
-
-    box-shadow:
-        0 25px 60px rgba(0,0,0,0.65),
-        0 0 30px rgba(34,197,94,0.16),
-        0 0 80px rgba(20,184,166,0.08);
-}
-
-@keyframes floatCard {
-
-    0% {
-        transform:translateY(0px);
-    }
-
-    50% {
-        transform:translateY(-4px);
-    }
-
-    100% {
-        transform:translateY(0px);
+@keyframes shine{
+    100%{
+        top:120%;
+        left:120%;
     }
 }
 
 
+h3{
+    text-align:center;
+    margin-bottom:25px;
 
-.form-control {
+    color:#0f172a;
+    font-family:'Pacifico', cursive;
 
-    height:58px;
+}
 
-    border-radius:18px;
 
-    background:rgba(255,255,255,0.05) !important;
+.form-control{
 
-    border:1px solid rgba(255,255,255,0.08);
+    height:52px;
 
-    color:white !important;
+    border-radius:16px;
 
-    padding-left:50px;
+    background:rgba(255,255,255,0.7) !important;
+
+    border:1px solid rgba(34,197,94,0.25);
+
+    color:#0f172a !important;
+
+    padding-left:45px;
 
     transition:0.3s ease;
-
-    backdrop-filter:blur(10px);
 }
 
-.form-control:focus {
+.form-control::placeholder{
+    color:#64748b;
+}
 
-    background:rgba(255,255,255,0.07) !important;
+.form-control:focus{
 
-    border-color:rgba(34,197,94,0.35);
+    border-color:#22c55e;
 
     box-shadow:
-        0 0 0 4px rgba(34,197,94,0.12),
-        0 0 18px rgba(20,184,166,0.18);
+        0 0 0 3px rgba(34,197,94,0.15),
+        0 8px 20px rgba(34,197,94,0.10);
 
     transform:translateY(-1px);
 }
 
-.form-control:hover {
-
-    border-color:rgba(34,197,94,0.38);
-
-    box-shadow:
-        0 0 18px rgba(34,197,94,0.12),
-        inset 0 0 8px rgba(255,255,255,0.03);
-}
-
-.form-control::placeholder {
-    color:#e2e8f0 !important;
-    opacity:0.5;
-}
-
-.form-floating i {
-    pointer-events:none;
+.form-floating i{
+    color:#16a34a;
 }
 
 
+.btn-primary{
 
-.btn-primary {
-
-    position: relative;
-    overflow: hidden;
-
-    height:55px;
+    height:52px;
 
     border:none;
-
-    border-radius:18px;
-
-    background:linear-gradient(
-        135deg,
-        #4ade80,
-        #2dd4bf
-    );
-
-    box-shadow:
-        0 8px 20px rgba(34,197,94,0.25);
-
-    transition:0.3s ease;
-}
-
-.btn-primary:hover {
-
-    transform:translateY(-2px);
-
-    box-shadow:
-        0 12px 25px rgba(34,197,94,0.35);
+    border-radius:16px;
 
     background:linear-gradient(
         135deg,
         #22c55e,
         #14b8a6
     );
+
+    font-weight:700;
+
+    box-shadow:
+        0 10px 25px rgba(34,197,94,0.25);
+
+    transition:0.3s ease;
+
+    position:relative;
+    overflow:hidden;
 }
 
-.btn-primary:active {
-    transform:scale(0.98);
+.btn-primary:hover{
+
+    transform:translateY(-3px);
+
+    box-shadow:
+        0 15px 35px rgba(34,197,94,0.35);
 }
 
-.btn-primary::before {
-
+.btn-primary::before{
     content:"";
-
     position:absolute;
 
     top:0;
@@ -316,127 +305,173 @@ p {
         transparent
     );
 
-    transition:0.6s;
+    transition:0.5s;
 }
 
-.btn-primary:hover::before {
+.btn-primary:hover::before{
     left:100%;
 }
 
 
-
-a {
-    color:#4ade80;
+a{
+    color:#22c55e;
+    font-weight:500;
     text-decoration:none;
 }
 
-a:hover {
+a:hover{
     text-decoration:underline;
+}
+
+
+label{
+    color:#334155;
+    font-size:14px;
+}
+
+
+.toast{
+    border-radius:14px;
 }
 
 </style>
 </head>
 
-<body class="d-flex flex-column min-vh-100 bg-dark ">
-    <div class="container mt-5">
-        <div class="row justify-content-center">
-            <div class="col-lg-5 col-md-6 col-sm-10">
+<body>
 
-                <div class="card p-4 shadow">
-                    <h3 class="text-center mb-3">Login</h3>
+<div class="card">
 
-                    <form method="POST">
+    <h3>Welcome Back</h3>
 
-                        <!-- EMAIL -->
-                        <div class="form-floating mb-3 position-relative">
-                            <input type="text" class="form-control ps-5" id="email" name="email" placeholder="Email">
-                            <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
-                        </div>
+    <form method="POST">
 
-                        <!-- PASSWORD -->
-                        <div class="form-floating mb-3 position-relative">
-                            <input type="password" class="form-control ps-5 pe-5" id="password" name="password" placeholder="Password" autocomplete="new-password">
-                            <!-- lock icon -->
-                            <i class="bi bi-lock position-absolute top-50 start-0 translate-middle-y ms-3 text-white"></i>
+        <!-- EMAIL -->
+        <div class="mb-3 position-relative">
 
-                            <!-- eye toggle -->
-                            <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3 text-white"
-                                style="cursor:pointer;z-index:9999;pointer-events:auto;"
-                                onclick="togglePassword(event)"></i>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <input type="checkbox" name="rememberme">
-                                <label>Remember Me</label>
-                            </div>
-                            <p class="mb-0">
-                                <a href="forgot_password.php">Forgot password?</a>
+            <input type="email"
+                   name="email"
+                   class="form-control ps-5"
+                   placeholder="Email" required>
 
-                            </p>
-                        </div>
+            <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3"></i>
 
-                        <!-- BUTTON -->
-                        <button type="submit" name="login" class="btn btn-primary w-100">
-                            Login
-
-                        </button>
-
-                        <p class="mt-3 text-center">
-                            Don't have an account? <a href="register.php">Register</a>
-                        </p>
-
-                    </form>
-
-                </div>
-
-            </div>
         </div>
+
+        <!-- PASSWORD -->
+        <div class="mb-3 position-relative">
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   class="form-control ps-5 pe-5"
+                   placeholder="Password" required
+                   autocomplete="new-password">
+
+            <i class="bi bi-lock position-absolute top-50 start-0 translate-middle-y ms-3"></i>
+
+            <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
+               style="cursor:pointer;color:#16a34a;"
+               onclick="togglePassword(event)"></i>
+
+        </div>
+
+        <!-- REMEMBER -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <div>
+                <input type="checkbox" name="rememberme">
+                <label>Remember Me</label>
+            </div>
+
+            <a href="forgot_password.php">
+                Forgot password?
+            </a>
+
+        </div>
+
+        <!-- BUTTON -->
+        <button type="submit" name="login" class="btn btn-primary w-100">
+            Login
+        </button>
+
+        <p class="text-center mt-3">
+            Don't have an account?
+            <a href="register.php">Register</a>
+        </p>
+
+    </form>
+
+</div>
+
+<!-- TOAST -->
+<?php if(!empty($error)): ?>
+
+<div class="toast-container position-fixed top-0 end-0 p-3">
+
+    <div class="toast show align-items-center text-bg-danger border-0 shadow">
+
+        <div class="d-flex">
+
+            <div class="toast-body">
+                <?= $error ?>
+            </div>
+
+            <button type="button"
+                    class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast"></button>
+
+        </div>
+
     </div>
 
-    <script>
-        function togglePassword(event) {
-            const passwordField = document.getElementById("password");
-            const icon = event.currentTarget; // get what the user clicked
+</div>
 
-            if (passwordField.type === "password") {
-                passwordField.type = "text";
-                icon.classList.remove("bi-eye-slash");
-                icon.classList.add("bi-eye");
-            } else {
-                passwordField.type = "password";
-                icon.classList.remove("bi-eye");
-                icon.classList.add("bi-eye-slash");
-            }
-        }
-    </script>
-    <?php if (!empty($error)): ?>
-        <div class="toast-container position-fixed top-0 end-0 p-3">
-            <div class="toast align-items-center text-bg-danger border-0 shadow">
-                <div class="d-flex">
-                    <div class="toast-body">
-                        <?= $error ?>
-                    </div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-                </div>
-            </div>
-        </div>
-    <?php endif; ?>
+<?php endif; ?>
 
+<script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            var toastEl = document.querySelector('.toast');
+function togglePassword(event){
 
-            if (toastEl) {
-                var toast = new bootstrap.Toast(toastEl, {
-                    delay: 3000
-                });
+    const input = document.getElementById("password");
+    const icon = event.currentTarget;
 
-                toast.show();
-            }
+    if(input.type === "password"){
+
+        input.type = "text";
+
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
+
+    }else{
+
+        input.type = "password";
+
+        icon.classList.remove("bi-eye-slash");
+        icon.classList.add("bi-eye");
+    }
+}
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    var toastEl = document.querySelector('.toast');
+
+    if(toastEl){
+
+        var toast = new bootstrap.Toast(toastEl,{
+            delay:3000
         });
-    </script>
-    <?php
-    include("../includes/footer.html");
-    ?>
+
+        toast.show();
+    }
+});
+</script>
+
+</body>
+</html>
+
+<?php include("../includes/footer.html"); ?>

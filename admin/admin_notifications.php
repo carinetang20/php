@@ -1,5 +1,6 @@
 <?php
 session_start();
+include "../includes/theme.php";
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -12,6 +13,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
 $user_name = $_SESSION['name'] ?? 'User';
 
 
@@ -51,25 +53,9 @@ $update->execute();
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
+<link rel="stylesheet" href="../includes/theme.css">
 <style>
 
-body{
-    background:
-        radial-gradient(circle at top left, rgba(34,197,94,0.18), transparent 35%),
-        radial-gradient(circle at bottom right, rgba(16,185,129,0.15), transparent 35%),
-        #020617;
-
-    min-height:100vh;
-    overflow-x:hidden;
-
-    color:white;
-
-    opacity:0;
-    transform:translateY(15px);
-
-    animation:pageIn 0.7s ease forwards;
-}
 
 @keyframes pageIn{
     to{

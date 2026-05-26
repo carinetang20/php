@@ -2,23 +2,26 @@
 session_start();
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
-include "../db.php";
-include "sidebar.php";
 
+include "../db.php";
+include "user_sidebar.php";
+include "../includes/theme.php";
 
 $user_id = $_SESSION['user_id'];
 
 $search = "";
 $likeSearch = "%";
 
-if(isset($_GET['search']) && !empty(trim($_GET['search']))){
+if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     $search = trim($_GET['search']);
     $likeSearch = "%$search%";
 
-    $stmt = $conn->prepare("SELECT * FROM services WHERE title LIKE ? OR description LIKE ?");
-    $stmt->bind_param("ss", $likeSearch,$likeSearch);
+    $stmt = $conn->prepare("
+        SELECT * FROM services 
+        WHERE title LIKE ? OR description LIKE ?
+    ");
+    $stmt->bind_param("ss", $likeSearch, $likeSearch);
     $stmt->execute();
-
     $result = $stmt->get_result();
 } else {
     $result = $conn->query("SELECT * FROM services ORDER BY event_date ASC");
@@ -28,457 +31,234 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
 <!DOCTYPE html>
 <html>
 <head>
-    <link rel="stylesheet" href="../includes/sidebar.css">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Community Services</title>
 
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<link rel="stylesheet" href="../includes/theme.css">
+
 <style>
-
-body{
-
-    background:
-        radial-gradient(circle at top left, rgba(34,197,94,0.14), transparent 30%),
-        radial-gradient(circle at bottom right, rgba(20,184,166,0.14), transparent 30%),
-        #020617;
-
-    color:white;
-
-    opacity:0;
-    transform: translateY(15px);
-
-    animation: pageIn 0.7s ease forwards;
-}
-
-.form-control::placeholder {
-    color: rgba(255,255,255,0.45);
-}
-
-@keyframes pageIn{
-
-    to{
-        opacity:1;
-        transform: translateY(0);
-    }
-}
-
 
 
 .hero-section{
+    border-radius:30px;
+    padding:55px;
+    margin-bottom:40px;
+    text-align:center;
 
-    border-radius: 30px;
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
 
-    padding: 55px;
-
-    margin-bottom: 40px;
-
-    background: rgba(255,255,255,0.045);
-
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-
-    border: 1px solid rgba(255,255,255,0.08);
-
-    box-shadow:
-        0 25px 60px rgba(0,0,0,0.45),
-        inset 0 1px 1px rgba(255,255,255,0.05);
-
-    position: relative;
+    position:relative;
     overflow:hidden;
 }
 
-
-.hero-section::before{
-
-    content:"";
-
-    position:absolute;
-
-    top:-80px;
-    right:-80px;
-
-    width:220px;
-    height:220px;
-
-    background: rgba(34,197,94,0.28);
-
-    filter: blur(95px);
-
-    opacity:0.8;
-}
-
-.hero-section::after{
-
-    content:"";
-
-    position:absolute;
-
-    bottom:-100px;
-    left:-100px;
-
-    width:240px;
-    height:240px;
-
-    background: rgba(20,184,166,0.20);
-
-    filter: blur(100px);
-}
-
 .hero-section h1{
-
     font-weight:800;
-
-    position:relative;
-    z-index:2;
 }
 
 .hero-section p{
-
-    position:relative;
-    z-index:2;
-
-    color:#cbd5e1;
+    opacity:0.75;
 }
 
 
 .search-box{
-
     border-radius:20px;
-
     overflow:hidden;
-
-    background: rgba(255,255,255,0.05);
-
-    backdrop-filter: blur(14px);
-
-    border:1px solid rgba(255,255,255,0.08);
-
-    transition:0.35s ease;
-
-    box-shadow:
-        0 10px 30px rgba(0,0,0,0.28);
-}
-
-.search-box:hover{
-
-    transform: translateY(-2px);
-
-    border-color: rgba(34,197,94,0.25);
-
-    box-shadow:
-        0 18px 40px rgba(0,0,0,0.35),
-        0 0 20px rgba(34,197,94,0.10);
+    transition:0.3s;
 }
 
 .search-box input{
-
     background:transparent;
-
     border:none;
-
-    color:white;
+    color:inherit;
 }
 
 .search-box input:focus{
     box-shadow:none;
 }
 
-.input-group-text{
-
-    background:transparent !important;
-
-    color:#4ade80 !important;
+.searchbtn{
+    border:none;
+    border-radius:12px;
+    padding:10px 18px;
+    color:white;
+    transition:0.3s;
 }
 
-
 .service-card{
-
-    position: relative;
-
-    height:100%;
-
     padding:28px;
-
     border-radius:28px;
 
-    background: rgba(255,255,255,0.045);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
 
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    transition:0.35s ease;
 
-    border:1px solid rgba(255,255,255,0.08);
-
-    box-shadow:
-        0 18px 40px rgba(0,0,0,0.35);
-
-    transition:0.45s ease;
-
-    opacity:0;
-
-    transform: translateY(25px);
-
-    animation: fadeUp 0.7s ease forwards;
-
+    height:100%;
+    position:relative;
     overflow:hidden;
 }
 
-@keyframes fadeUp{
-
-    to{
-        opacity:1;
-        transform: translateY(0);
-    }
-}
-
 .service-card:hover{
+    transform:translateY(-10px) scale(1.02);
 
-    transform:
-        translateY(-10px)
-        scale(1.02);
-
-    border:1px solid rgba(34,197,94,0.35);
+    border:1px solid rgba(34,197,94,0.6);
 
     box-shadow:
-        0 30px 70px rgba(0,0,0,0.55),
-        0 0 25px rgba(34,197,94,0.10);
+        0 0 0 1px rgba(34,197,94,0.15),
+        0 20px 40px rgba(34,197,94,0.18),
+        0 0 35px rgba(34,197,94,0.25);
 }
 
-
-.service-card::after{
-
+.service-card::before{
     content:"";
-
     position:absolute;
-
-    inset:0;
-
-    border-radius:28px;
-
-    background: linear-gradient(
-        120deg,
-        transparent,
-        rgba(34,197,94,0.16),
-        rgba(20,184,166,0.14),
-        transparent
+    inset:-2px;
+    background:radial-gradient(
+        circle at top left,
+        rgba(34,197,94,0.18),
+        transparent 60%
     );
-
     opacity:0;
-
-    transition:0.5s;
-
-    pointer-events:none;
+    transition:0.35s ease;
+    z-index:0;
 }
 
-.service-card:hover::after{
+.service-card:hover::before{
     opacity:1;
 }
 
 
-.service-icon{
+.service-card > *{
+    position:relative;
+    z-index:1;
+}
 
+.service-icon{
     width:60px;
     height:60px;
-
     border-radius:18px;
-
     display:flex;
     align-items:center;
     justify-content:center;
-
-    background: rgba(34,197,94,0.12);
-
-    border:1px solid rgba(34,197,94,0.25);
-
     margin-bottom:18px;
-
-    box-shadow:
-        0 0 20px rgba(34,197,94,0.08);
 }
-
-.service-icon i{
-
-    font-size:1.5rem;
-
-    color:#4ade80;
-}
-
 
 .service-title{
-
     font-size:1.2rem;
-
     font-weight:700;
 }
 
-.service-description{
-
-    color:#cbd5e1;
-
-    font-size:0.95rem;
-
-    min-height:70px;
-}
-
-.service-location{
-
-    color:#d1fae5;
-
-    font-size:0.92rem;
-}
-
+.service-description,
+.service-location,
 .event-date{
-
-    color:#94a3b8;
-
-    font-size:0.9rem;
+    font-size:0.95rem;
+    opacity:0.85;
 }
 
 
 .btn-clickable{
-
-    display:inline-flex;
-
-    align-items:center;
+    display:flex;
     justify-content:center;
+    align-items:center;
 
     width:100%;
-
-    padding:11px 14px;
-
+    padding:12px;
     border-radius:16px;
 
+    text-decoration:none;
     font-weight:600;
 
-    text-decoration:none;
-
-    color:white;
-
-    border:none;
-
-    background:linear-gradient(
-        135deg,
-        #4ade80,
-        #2dd4bf
-    );
-
-    transition:0.3s ease;
-
-    position:relative;
-
-    overflow:hidden;
+    transition:0.3s;
 }
 
 .btn-clickable:hover{
-
-    transform: translateY(-2px);
-
-    background:linear-gradient(
-        135deg,
-        #22c55e,
-        #14b8a6
-    );
-
-    box-shadow:
-        0 12px 25px rgba(20,184,166,0.30);
-}
-
-.btn-clickable::before{
-
-    content:"";
-
-    position:absolute;
-
-    top:0;
-    left:-100%;
-
-    width:100%;
-    height:100%;
-
-    background:linear-gradient(
-        120deg,
-        transparent,
-        rgba(255,255,255,0.30),
-        transparent
-    );
-
-    transition:0.6s;
-}
-
-.btn-clickable:hover::before{
-    left:100%;
+    transform:translateY(-2px);
 }
 
 
 .empty-box{
-
     padding:60px;
-
     border-radius:28px;
-
-    background: rgba(255,255,255,0.045);
-
-    backdrop-filter: blur(14px);
-
-    border:1px dashed rgba(255,255,255,0.15);
-
     text-align:center;
-
-    color:#94a3b8;
+    opacity:0.7;
 }
 
 
-.searchbtn{
-
-     background:linear-gradient(
-        135deg,
-        #4ade80,
-        #2dd4bf
-     );
-
-     border:none;
-
-     color:white;
-
-     border-radius:14px;
-
-     transition:0.3s ease;
+.dark-theme .hero-section{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
 }
 
-.searchbtn:hover{
+.dark-theme .search-box{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+}
 
-    transform: translateY(-2px);
+.dark-theme .service-card{
+    background:rgba(255,255,255,0.045);
+    border:1px solid rgba(255,255,255,0.08);
+}
 
-    background:linear-gradient(
-        135deg,
-        #22c55e,
-        #14b8a6
-    );
+.dark-theme .service-icon{
+    background:rgba(34,197,94,0.12);
+    border:1px solid rgba(34,197,94,0.25);
+}
 
-    box-shadow:
-        0 10px 20px rgba(20,184,166,0.30);
+.dark-theme .btn-clickable{
+    background:linear-gradient(135deg,#4ade80,#2dd4bf);
+    color:white;
+}
+
+
+.light-theme .hero-section{
+    background:rgba(255,255,255,0.85);
+    border:1px solid rgba(15,23,42,0.08);
+}
+
+.light-theme .search-box{
+    background:rgba(255,255,255,0.85);
+    border:1px solid rgba(15,23,42,0.08);
+}
+
+.light-theme .service-card{
+    background:rgba(255,255,255,0.9);
+    border:1px solid rgba(15,23,42,0.08);
+}
+
+.light-theme .service-icon{
+    background:rgba(34,197,94,0.10);
+    border:1px solid rgba(34,197,94,0.2);
+}
+
+.light-theme .btn-clickable{
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
+    color:white;
 }
 
 </style>
 </head>
 
-<body>
+<body class="dark-theme">
 
 <div class="container py-5">
-    <div class="hero-section text-center">
+
+    <div class="hero-section">
         <h1>
             <i class="bi bi-stars me-2"></i>
             Community Services
         </h1>
-        <p class="mt-3 mb-0 opacity-75">
-            Discover and join meaningful community programs
-        </p>
+        <p>Discover and join meaningful community programs</p>
     </div>
 
-
     <form method="GET" class="mb-5">
-        <div class="input-group search-box shadow-lg">
+        <div class="input-group search-box">
 
-            <span class="input-group-text bg-transparent border-0 text-white">
+            <span class="input-group-text bg-transparent border-0">
                 <i class="bi bi-search"></i>
             </span>
 
@@ -488,7 +268,7 @@ body{
                    placeholder="Search services..."
                    value="<?= $search ?>">
 
-            <button class="searchbtn px-4">
+            <button class="searchbtn">
                 Search
             </button>
         </div>
@@ -504,22 +284,23 @@ body{
 
             <div class="col-md-6 col-lg-4">
 
-                <div class="service-card" style="animation-delay:<?= $i * 0.05 ?>s">
+                <div class="service-card">
 
                     <div class="service-icon">
                         <i class="bi bi-calendar-event"></i>
                     </div>
 
                     <div class="service-title mb-2">
-                        <?= $row['title'] ?>
+                        <?= htmlspecialchars($row['title']) ?>
                     </div>
 
                     <div class="service-description mb-3">
-                        <?= $row['description'] ?>
+                        <?= htmlspecialchars($row['description']) ?>
                     </div>
+
                     <div class="service-location mb-3">
                         <i class="bi bi-geo-alt"></i>
-                        <?= $row['location'] ?>
+                        <?= htmlspecialchars($row['location']) ?>
                     </div>
 
                     <div class="event-date mb-3">
@@ -527,8 +308,7 @@ body{
                         <?= $row['event_date'] ?>
                     </div>
 
-                   
-                    <a href="join.php?id=<?= $row['id'] ?>"
+                    <a href="user_join.php?id=<?= $row['id'] ?>"
                        class="btn-clickable">
                         <i class="bi bi-check-circle me-1"></i>
                         Join Service
@@ -551,9 +331,11 @@ body{
             </div>
 
         <?php endif; ?>
+
     </div>
 </div>
 
+<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html"; ?>
 
 </body>

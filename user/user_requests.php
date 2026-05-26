@@ -38,25 +38,6 @@ html{
     scroll-behavior: smooth;
 }
 
-body{
-    min-height:100vh;
-    overflow-x:hidden;
-    overflow-y:auto;
-
-    color:white;
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-
-    position:relative;
-
-    animation:pageIn 0.8s ease;
-
-    transition:
-        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.75s ease;
-}
 
 
 @keyframes pageFade{
@@ -130,7 +111,7 @@ body{
 }
 
 .hero-section p{
-    color:white;
+    color:black;
 }
 
 .request-card{

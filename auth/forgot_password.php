@@ -317,8 +317,8 @@ h3{
     transform:translateY(-2px);
 }
 
-bi{
-    color:black;
+.bi{
+    color:#22c55e;
     font-size:18px;
 }
 
@@ -336,7 +336,7 @@ bi{
         #22c55e
     );
 
-    color:#052e16;
+    color:white;
 
     font-weight:700;
 

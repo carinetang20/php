@@ -12,15 +12,10 @@
 
 <style>
 
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
 body{
     min-height:100vh;
-    overflow:hidden;
+
+    overflow-x:hidden;
 
     background:
         linear-gradient(135deg, rgba(236,253,245,0.85), rgba(220,252,231,0.75)),
@@ -33,15 +28,38 @@ body{
     justify-content:center;
     align-items:center;
 
-    font-family:'Poppins', sans-serif;
     color:#0f172a;
 
-    transition: transform 0.6s ease, opacity 0.6s ease;
+    transition:
+        transform 0.8s cubic-bezier(0.22,1,0.36,1),
+        opacity 0.8s cubic-bezier(0.22,1,0.36,1),
+        filter 0.8s ease;
+
+    will-change: transform, opacity, filter;
 }
 
-.slide-out-right{
-    transform: translateX(100%);
-    opacity: 0;
+
+.page-out{
+    transform: translateX(120%);
+    opacity:0;
+    filter:blur(6px);
+}
+
+.page-in{
+    animation: pageInRight 0.8s cubic-bezier(0.22,1,0.36,1);
+}
+
+@keyframes pageInRight{
+    from{
+        transform: translateX(120px);
+        opacity:0;
+        filter:blur(6px);
+    }
+    to{
+        transform: translateX(0);
+        opacity:1;
+        filter:blur(0);
+    }
 }
 
 .welcome-card{
@@ -215,7 +233,7 @@ background:rgba(255,255,255,0.18);
         and take part in meaningful initiatives that bring people together.
     </p>
 
-    <button class="next-btn" onclick="goNext()">
+    <button class="next-btn" onclick="goTo('intro.php')">
         Next
         <i class="bi bi-arrow-right-circle-fill ms-2"></i>
     </button>
@@ -225,16 +243,28 @@ background:rgba(255,255,255,0.18);
     </div>
 
 </div>
-
 <script>
-function goNext(){
-    document.body.classList.add("slide-out-right");
+
+window.addEventListener("load", () => {
+
+    document.body.classList.add("page-in");
 
     setTimeout(() => {
-        window.location.href = "intro.php";
-    }, 600);
-}
-</script>
+        document.body.classList.remove("page-in");
+    }, 800);
 
+});
+
+function goTo(url){
+
+    document.body.classList.add("page-out");
+
+    setTimeout(() => {
+        window.location.href = url;
+    }, 800);
+
+}
+
+</script>
 </body>
 </html>

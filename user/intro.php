@@ -19,34 +19,7 @@
     box-sizing:border-box;
 }
 
-body{
-    min-height:100vh;
-    overflow:hidden;
-
-    font-family:'Poppins', sans-serif;
-
-    background:
-        linear-gradient(135deg, rgba(236,253,245,0.65), rgba(220,252,231,0.55)),
-        url(../images/intro.png);
-
-    background-size:cover;
-    background-repeat:no-repeat;
-    background-position:center;
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-
-    color:#0f172a;
-
-    position:relative;
-
-    transition:
-        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.75s ease;
-
-    will-change:transform, opacity;
-}
+body{ min-height:100vh; overflow-x:hidden; background: linear-gradient(135deg, rgba(236,253,245,0.85), rgba(220,252,231,0.75)), url(../images/welcome.png); background-size:cover; background-position:center; display:flex; justify-content:center; align-items:center; color:#0f172a; transition: transform 0.8s cubic-bezier(0.22,1,0.36,1), opacity 0.8s cubic-bezier(0.22,1,0.36,1), filter 0.8s ease; will-change: transform, opacity, filter; }
 
 body::before{
     content:"";
@@ -65,11 +38,28 @@ body::before{
     z-index:0;
 }
 
-.slide-out-right{
-    transform:translate3d(100%,0,0);
+.page-out{
+    transform: translateX(120%);
     opacity:0;
+    filter:blur(6px);
 }
 
+.page-in{
+    animation: pageInRight 0.8s cubic-bezier(0.22,1,0.36,1);
+}
+
+@keyframes pageInRight{
+    from{
+        transform: translateX(120px);
+        opacity:0;
+        filter:blur(6px);
+    }
+    to{
+        transform: translateX(0);
+        opacity:1;
+        filter:blur(0);
+    }
+}
 .glow1,
 .glow2{
     position:absolute;
@@ -275,7 +265,7 @@ body::before{
         Fun Fact: Studies show that communities with active volunteer participation often experience stronger social connections and support systems.
     </p>
 
-    <button class="next-btn" onclick="goNext()">
+    <button class="next-btn" onclick="goTo('../auth/register.php')">
         Get Started
         <i class="bi bi-arrow-right-circle-fill ms-2"></i>
     </button>
@@ -288,16 +278,26 @@ body::before{
 
 <script>
 
-function goNext(){
+window.addEventListener("load", () => {
 
-    document.body.classList.add("slide-out-right");
+    document.body.classList.add("page-in");
 
     setTimeout(() => {
-        window.location.href = "../auth/register.php";
-    }, 750);
+        document.body.classList.remove("page-in");
+    }, 800);
+
+});
+
+function goTo(url){
+
+    document.body.classList.add("page-out");
+
+    setTimeout(() => {
+        window.location.href = url;
+    }, 800);
+
 }
 
 </script>
-
 </body>
 </html>

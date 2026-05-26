@@ -212,7 +212,6 @@ body::after{
 h3{
     text-align:center;
     margin-bottom:25px;
-
     color:#0f172a;
     font-family:'Pacifico', cursive;
 
@@ -341,7 +340,7 @@ label{
 
 <div class="card">
 
-    <h3>Welcome Back</h3>
+    <h3>Login</h3>
 
     <form method="POST">
 

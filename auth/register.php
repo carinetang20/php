@@ -4,49 +4,57 @@ $error = "";
 
 if (isset($_POST['register'])) {
 
-    $name = $_POST['name'];
-    $email = $_POST['email'];
-    $password_input = trim($_POST['password']);
+    $name = $_POST['name'] ?? '';
+    $email = $_POST['email'] ?? '';
+    $password_input = trim($_POST['password'] ?? '');
 
     $role = "user";
-    if (empty($name) || empty($email) || empty($password_input)){
+
+    if (empty($name) || empty($email) || empty($password_input)) {
         $error = "Please fill out all fields!";
-    }else{
-        $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+    } else {
+
+        $password = password_hash($password_input, PASSWORD_DEFAULT);
+
+        // check email exists
         $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
         $stmt->bind_param("s", $email);
         $stmt->execute();
         $check = $stmt->get_result();
 
         if ($check->num_rows > 0) {
-           $error = "Email already exists !"; 
-        } 
-        else {
+            $error = "Email already exists !";
+        } else {
 
-        $stmt = $conn->prepare("INSERT INTO users (email, password,role,name) VALUES (?,?,?,?)");
-        $stmt->bind_param("ssss",$email, $password,$role,$name);
-        if ($stmt->execute()) {
-            echo "<script>alert('Registered successfully!');
-            window.location.href = 'login.php';
-            </script>";
-            exit();
-        }else {
-            $error = "Failed to register user !";
+            // insert user
+            $stmt = $conn->prepare("INSERT INTO users (email, password, role, name) VALUES (?, ?, ?, ?)");
+            $stmt->bind_param("ssss", $email, $password, $role, $name);
+
+            if ($stmt->execute()) {
+
+                // get inserted user id (IMPORTANT FIX)
+                $user_id = $stmt->insert_id;
+
+                // notification (ONLY AFTER SUCCESS)
+                $notifTitle = "New User Registered";
+                $notifMessage = "$name has created an account.";
+
+                $stmtNotif = $conn->prepare("INSERT INTO notifications (user_id, title, message) VALUES (?, ?, ?)");
+                $stmtNotif->bind_param("iss", $user_id, $notifTitle, $notifMessage);
+                $stmtNotif->execute();
+
+                echo "<script>
+                    alert('Registered successfully!');
+                    window.location.href = 'login.php';
+                </script>";
+                exit();
+
+            } else {
+                $error = "Failed to register user !";
+            }
         }
     }
 }
-}
-$firstName = $_POST['firstName'];
-$lastName = $_POST['lastName'];
-
-$notifTitle = "New User Registered";
-$notifMessage = "$firstName $lastName has created an account.";
-
-$stmtNotif = $conn->prepare("INSERT INTO notifications (user_id, title, message) VALUES (?,?,?)");
-
-$stmtNotif->bind_param("iss",$user_id,$notifTitle,$notifMessage);
-
-$stmtNotif->execute();
 ?>
 
 <!DOCTYPE html>
@@ -84,11 +92,35 @@ body{
 
     position:relative;
     overflow:hidden;
-
+    transition: transform 0.8s cubic-bezier(0.22,1,0.36,1),
+            opacity 0.8s cubic-bezier(0.22,1,0.36,1),
+            filter 0.8s ease;
     animation:pageIn 0.8s ease;
     color:#0f172a;
+    opacity: 0;
+    transform: translateX(60px);
+    animation: slideIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.page-in{
+    animation: slideIn 0.8s cubic-bezier(0.22,1,0.36,1) forwards;
 }
 
+@keyframes slideIn{
+    from{
+        opacity:0;
+        transform:translateX(60px);
+    }
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+}
+
+.page-out{
+    transform: translate3d(120%,0,0);
+    opacity:0;
+    filter:blur(6px);
+}
 body::before,
 body::after{
     content:"";
@@ -114,18 +146,6 @@ body::after{
     right:-120px;
 }
 
-@keyframes pageIn{
-    from{
-        opacity:0;
-        transform:translateY(20px);
-        filter:blur(10px);
-    }
-    to{
-        opacity:1;
-        transform:translateY(0);
-        filter:blur(0);
-    }
-}
 
 
 .card{
@@ -342,6 +362,11 @@ function togglePassword(){
     const input = document.getElementById("password");
     input.type = input.type === "password" ? "text" : "password";
 }
+</script>
+<script>
+window.addEventListener("load", () => {
+    document.body.classList.add("page-in");
+});
 </script>
 
 </body>

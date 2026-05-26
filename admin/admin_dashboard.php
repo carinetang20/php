@@ -74,17 +74,6 @@ $recentRequests = mysqli_query($conn,
 <style>
 
 body{
-
-    background:
-        radial-gradient(circle at top left, rgba(34,197,94,0.14), transparent 30%),
-        radial-gradient(circle at bottom right, rgba(20,184,166,0.14), transparent 30%),
-        #020617;
-
-    color:white;
-
-    opacity:0;
-    transform: translateY(15px);
-
     animation: pageIn 0.7s ease forwards;
 }
 @keyframes pageIn{
@@ -98,10 +87,8 @@ body{
     position:sticky;
     top:0;
     z-index:999;
-
     backdrop-filter:blur(20px);
-
-    background:rgba(2,6,23,0.75);
+    background:lightgreen;
 
     border-bottom:1px solid rgba(255,255,255,0.06);
 }
@@ -197,13 +184,13 @@ body{
 }
 
 .stat-title{
-    color:#cbd5e1;
+    color:black;
 }
 
 .stat-number{
     font-size:2rem;
     font-weight:800;
-    color:#ffffff;
+    color:black;
 }
 
 .glass-box{
@@ -230,7 +217,7 @@ body{
     border-radius:18px;
 
     text-decoration:none;
-    color:white;
+    color:black;
 
     background:rgba(255,255,255,0.05);
 

@@ -70,6 +70,9 @@ footer{
     color:#374151;
     font-size:0.9rem;
 }
+h2,h5{
+    color:#065f46;
+}
 
 </style>
 </head>

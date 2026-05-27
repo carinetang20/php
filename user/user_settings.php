@@ -17,11 +17,12 @@ $theme = getTheme($conn, $user_id);
 // Get user info
 $user = mysqli_fetch_assoc(mysqli_query(
     $conn,
-    "SELECT name, email FROM users WHERE id='$user_id' LIMIT 1"
+    "SELECT firstName,lastName,phone,email,dateOfBirth,gender,address,occupation FROM users WHERE id='$user_id' LIMIT 1"
 ));
 
-$userName = $user['name'] ?? '';
+$userName = $user['firstName'] . " " . $user['lastName']?? '';
 $userEmail = $user['email'] ?? '';
+
 
 // get setting function
 function setting($conn, $group, $key, $user_id){
@@ -202,25 +203,6 @@ input[type="text"]{
 
 </div>
 
-<div class="glass">
-
-    <div class="section-title">
-        <i class="bi bi-shield-lock"></i>
-        Privacy
-    </div>
-
-    <div class="setting-row">
-        <span>Show Profile Publicly</span>
-
-        <div class="form-check form-switch">
-            <input class="form-check-input"
-                type="checkbox"
-                <?= setting($conn,'privacy','public_profile',$user_id) ? 'checked' : '' ?>
-                onchange="saveSetting('privacy','public_profile',this.checked ? 1 : 0)">
-        </div>
-    </div>
-
-</div>
 
 </div>
 

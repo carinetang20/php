@@ -3,7 +3,12 @@ session_start();
 include "../db.php";
 
 $error = "";
-
+if(isset($_GET['registered'])): ?>
+    <div class="alert alert-success">
+        Account created successfully! Please login.
+    </div>
+<?php endif; ?>
+<?php
 if (isset($_POST['login'])) {
 
     $email = $_POST['email'];

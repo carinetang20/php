@@ -22,7 +22,7 @@ $query = $conn->prepare("
     JOIN services 
     ON join_requests.service_id = services.id
     WHERE join_requests.user_id = ?
-    AND join_requests.status = 'pending'
+    AND LOWER(join_requests.status) = 'pending'
     ORDER BY join_requests.created_at DESC
 ");
 

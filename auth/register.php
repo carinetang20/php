@@ -1,62 +1,74 @@
 <?php
+session_start();
 include "../db.php";
-$error = "";
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 
 if (isset($_POST['register'])) {
 
-    $name = $_POST['name'] ?? '';
-    $email = $_POST['email'] ?? '';
-    $password_input = trim($_POST['password'] ?? '');
+    $firstName   = trim($_POST['firstName'] ?? '');
+    $lastName    = trim($_POST['lastName'] ?? '');
+    $phone       = trim($_POST['phone'] ?? '');
+    $email       = trim($_POST['email'] ?? '');
+    $dateOfBirth = trim($_POST['dateOfBirth'] ?? '');
+    $gender      = trim($_POST['gender'] ?? '');
+    $address     = trim($_POST['address'] ?? '');
+    $occupation  = trim($_POST['occupation'] ?? '');
 
     $role = "user";
 
-    if (empty($name) || empty($email) || empty($password_input)) {
+    // Validate
+    if (
+        empty($firstName) || empty($lastName) || empty($phone) ||
+        empty($email) || empty($dateOfBirth) || empty($gender) ||
+        empty($address) || empty($occupation)
+    ) {
         $error = "Please fill out all fields!";
     } else {
 
-        $password = password_hash($password_input, PASSWORD_DEFAULT);
-
-        // check email exists
-        $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
-        $stmt->bind_param("s", $email);
-        $stmt->execute();
-        $check = $stmt->get_result();
-
-        if ($check->num_rows > 0) {
-            $error = "Email already exists !";
+        // Check email exists
+        $check = $conn->prepare("SELECT id FROM users WHERE email = ?");
+        $check->bind_param("s", $email);
+        $check->execute();
+        $result = $check->get_result();
+        $error = "";
+        if ($result->num_rows > 0) {
+            $error = "Email already exists!";
         } else {
 
-            // insert user
-            $stmt = $conn->prepare("INSERT INTO users (email, password, role, name) VALUES (?, ?, ?, ?)");
-            $stmt->bind_param("ssss", $email, $password, $role, $name);
+            $stmt = $conn->prepare("
+                INSERT INTO users
+                (firstName, lastName, phone, email, dateOfBirth, gender, address, occupation, role)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ");
+
+            $stmt->bind_param(
+                "sssssssss",
+                $firstName,
+                $lastName,
+                $phone,
+                $email,
+                $dateOfBirth,
+                $gender,
+                $address,
+                $occupation,
+                $role
+            );
 
             if ($stmt->execute()) {
 
-                // get inserted user id (IMPORTANT FIX)
-                $user_id = $stmt->insert_id;
+    $user_id = $conn->insert_id;
 
-                // notification (ONLY AFTER SUCCESS)
-                $notifTitle = "New User Registered";
-                $notifMessage = "$name has created an account.";
+    header("Location: create_password.php?id=$user_id");
+    exit();
 
-                $stmtNotif = $conn->prepare("INSERT INTO notifications (user_id, title, message) VALUES (?, ?, ?)");
-                $stmtNotif->bind_param("iss", $user_id, $notifTitle, $notifMessage);
-                $stmtNotif->execute();
-
-                echo "<script>
-                    alert('Registered successfully!');
-                    window.location.href = 'login.php';
-                </script>";
-                exit();
-
-            } else {
-                $error = "Failed to register user !";
-            }
+} else {
+    $error = "Registration failed.";
+}
         }
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -150,7 +162,7 @@ body::after{
 
 .card{
     width:100%;
-    max-width:420px;
+    max-width:650px;
 
     padding:40px 30px;
 
@@ -217,7 +229,7 @@ h3{
 
 
 .form-control{
-    height:52px;
+    height:40px;
 
     border-radius:16px;
 
@@ -319,41 +331,84 @@ a:hover{
 <div class="card">
 
     <h3>Create Account</h3>
+    <?php if(!empty($error)): ?>
+    <div class="alert alert-danger">
+        <?= $error ?>
+    </div>
+<?php endif; ?>
 
     <form method="POST">
 
-        <!-- NAME -->
-        <div class="mb-3 position-relative">
-            <input type="text" name="name" class="form-control ps-5" placeholder="Full Name">
-            <i class="bi bi-person position-absolute top-50 start-0 translate-middle-y ms-3"></i>
+    <!-- First Name -->
+    <div class="mb-3 position-relative">
+        <i class="bi bi-person position-absolute top-50 start-0 translate-middle-y ms-3"></i>
+        <input type="text" name="firstName" class="form-control ps-5" placeholder="First Name" required>
+    </div>
+
+    <!-- Last Name -->
+    <div class="mb-3 position-relative">
+        <i class="bi bi-person position-absolute top-50 start-0 translate-middle-y ms-3"></i>
+        <input type="text" name="lastName" class="form-control ps-5" placeholder="Last Name" required>
+    </div>
+
+    <!-- Phone -->
+    <div class="mb-3 position-relative">
+        <i class="bi bi-telephone position-absolute top-50 start-0 translate-middle-y ms-3"></i>
+        <input type="tel" name="phone" class="form-control ps-5" placeholder="Phone Number" required>
+    </div>
+
+    <!-- Email -->
+    <div class="mb-3 position-relative">
+        <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3"></i>
+        <input type="email" name="email" class="form-control ps-5" placeholder="Email" required>
+    </div>
+
+    <!-- Date of Birth -->
+    <div class="mb-3 position-relative">
+        <i class="bi bi-calendar position-absolute top-50 start-0 translate-middle-y ms-3"></i>
+        <input type="date" name="dateOfBirth" class="form-control ps-5" required>
+    </div>
+
+    <!-- Gender -->
+    <div class="mb-3">
+        <label class="form-label fw-semibold mb-2">Gender</label>
+
+        <div class="d-flex gap-3">
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="gender" value="Male" required>
+                <label class="form-check-label">Male</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="gender" value="Female">
+                <label class="form-check-label">Female</label>
+            </div>
         </div>
+    </div>
 
-        <!-- EMAIL -->
-        <div class="mb-3 position-relative">
-            <input type="email" name="email" class="form-control ps-5" placeholder="Email">
-            <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3"></i>
-        </div>
+    <!-- Address -->
+    <div class="mb-3 position-relative">
+        <i class="bi bi-geo-alt position-absolute top-50 start-0 translate-middle-y ms-3"></i>
+        <input type="text" name="address" class="form-control ps-5" placeholder="Address" required>
+    </div>
 
-        <!-- PASSWORD -->
-        <div class="mb-3 position-relative">
-            <input type="password" id="password" name="password" class="form-control ps-5 pe-5" placeholder="Password"  autocomplete="new-password">
+    <!-- Occupation -->
+    <div class="mb-3 position-relative">
+        <i class="bi bi-briefcase position-absolute top-50 start-0 translate-middle-y ms-3"></i>
+        <input type="text" name="occupation" class="form-control ps-5" placeholder="Occupation" required>
+    </div>
 
-            <i class="bi bi-lock position-absolute top-50 start-0 translate-middle-y ms-3"></i>
+    
 
-            <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
-               style="cursor:pointer"
-               onclick="togglePassword()"></i>
-        </div>
+    <button type="submit" name="register" class="btn btn-primary w-100">
+        Register
+    </button>
 
-        <button type="submit" name="register" class="btn btn-primary w-100">
-            Register
-        </button>
+    <p class="text-center mt-3">
+        Already have an account? <a href="login.php">Login</a>
+    </p>
 
-        <p class="text-center mt-3">
-            Already have an account? <a href="login.php">Login</a>
-        </p>
-
-    </form>
+</form>
 
 </div>
 

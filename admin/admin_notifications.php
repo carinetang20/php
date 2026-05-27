@@ -49,11 +49,7 @@ $update->execute();
 
 <style>
 
-body{
-    opacity:0;
-    transform:translateY(10px);
-    animation:pageIn 0.6s ease forwards;
-}
+
 
 @keyframes pageIn{
     to{

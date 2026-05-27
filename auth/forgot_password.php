@@ -294,7 +294,7 @@ h3{
 
     border:1px solid rgba(255,255,255,0.15);
 
-    color:white !important;
+    color:whitesmoke;
 
     padding-left:50px;
 

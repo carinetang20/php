@@ -1,9 +1,6 @@
 <?php
 session_start();
 
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
 include "../db.php";
 include "user_sidebar.php";
 include "../includes/theme.php";
@@ -34,19 +31,6 @@ $result = $stmt->get_result();
 <link rel="stylesheet" href="../includes/theme.css">
 <style>
 
-body{
-    min-height:100vh;
-    overflow-x:hidden;
-    overflow-y:auto; 
-
-    position:relative;
-
-    animation:pageIn 0.8s ease;
-
-    transition:
-        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.75s ease;
-}
 
 @keyframes pageIn{
     from{
@@ -59,16 +43,7 @@ body{
         transform:translateY(0);
     }
 }
-@keyframes pageFade{
-    from{
-        opacity:0;
-        transform:translateY(12px);
-    }
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
+
 
 .bg-glow{
     position: fixed;
@@ -178,19 +153,19 @@ body{
 
 .badge-pending{
     background: rgba(245,158,11,0.15);
-    color:white;
+    color:dark orange;
     border:1px solid rgba(245,158,11,0.25);
 }
 
 .badge-approved{
     background: rgba(34,197,94,0.15);
-    color:white;
+    color:green;
     border:1px solid rgba(34,197,94,0.25);
 }
 
 .badge-rejected{
     background: rgba(239,68,68,0.15);
-    color:white;
+    color:red;
     border:1px solid rgba(239,68,68,0.25);
 }
 

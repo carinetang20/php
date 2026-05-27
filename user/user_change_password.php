@@ -231,17 +231,27 @@ body.light-theme .form-control::placeholder{
 
 <div class="form-group">
     <i class="bi bi-lock icon"></i>
-    <input type="password" name="current_password" class="form-control" placeholder="Current Password" autocomplete="new-password" required>
+    <input type="password" name="current_password" id="current_password" class="form-control" placeholder="Current Password" autocomplete="new-password" required>
+        <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
+       style="cursor:pointer;"
+       onclick="togglePassword('current_password', this)"></i>
+
 </div>
 
 <div class="form-group">
     <i class="bi bi-key icon"></i>
-    <input type="password" name="new_password" class="form-control" placeholder="New Password">
+    <input type="password" name="new_password" id="new_password" class="form-control" placeholder="New Password">
+    <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
+       style="cursor:pointer;"
+       onclick="togglePassword('new_password', this)"></i>
 </div>
 
 <div class="form-group">
     <i class="bi bi-shield-lock icon"></i>
-    <input type="password" name="confirm_password" class="form-control" placeholder="Confirm Password" required>
+    <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Confirm Password" required>
+    <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
+       style="cursor:pointer;"
+       onclick="togglePassword('confirm_password', this)"></i>
 </div>
 
 <button type="submit" class="submit-btn">
@@ -256,6 +266,29 @@ body.light-theme .form-control::placeholder{
 
 </div>
 <script src="../includes/theme-toggle.js"></script>
+<script>
+function togglePassword(inputId, icon){
 
+    const input = document.getElementById(inputId);
+
+    if(input.type === "password"){
+
+        input.type = "text";
+
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
+
+    }else{
+
+        input.type = "password";
+
+        icon.classList.remove("bi-eye-slash");
+        icon.classList.add("bi-eye");
+    }
+}
+</script>
+<?php
+include "../includes/footer.html";
+?>
 </body>
 </html>

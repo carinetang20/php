@@ -453,10 +453,28 @@ a:hover{
 
 <?php endif; ?>
 <script>
-function togglePassword(){
+
+function togglePassword(event){
+
     const input = document.getElementById("password");
-    input.type = input.type === "password" ? "text" : "password";
+    const icon = event.currentTarget;
+
+    if(input.type === "password"){
+
+        input.type = "text";
+
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
+
+    }else{
+
+        input.type = "password";
+
+        icon.classList.remove("bi-eye-slash");
+        icon.classList.add("bi-eye");
+    }
 }
+
 </script>
 <script>
 window.addEventListener("load", () => {

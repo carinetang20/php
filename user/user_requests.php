@@ -169,10 +169,16 @@ $result = $stmt->get_result();
     border:1px solid rgba(239,68,68,0.25);
 }
 
-.empty-box{
+.light-theme.empty-box{
     text-align:center;
     padding:70px 20px;
-    color:white;
+    color:black;
+}
+.dark-theme.empty-box{
+   text-align:center;
+    padding:70px 20px;
+    color:white; 
+
 }
 
 .empty-box i{

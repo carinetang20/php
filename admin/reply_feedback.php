@@ -1,16 +1,26 @@
 <?php
 session_start();
+
 include "../db.php";
 include "../includes/theme.php";
 
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
+    header("Location: ../auth/login.php");
     exit();
 }
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
+
+
+if (!isset($_GET['id'])) {
+    die("Feedback ID missing");
+}
+
+$id = $_GET['id'];
+
+
 if (isset($_POST['reply_btn'])) {
 
     $feedback_id = $_POST['feedback_id'];
@@ -28,26 +38,37 @@ if (isset($_POST['reply_btn'])) {
 
         echo "<script>
             alert('Replied successfully!');
-            window.location.href='reply_feedback.php';
+            window.location.href='reply_feedback.php?id=$feedback_id';
         </script>";
         exit();
 
     } else {
-        die('Reply failed: ' . $stmt->error);
+        die("Reply failed: " . $stmt->error);
     }
 }
 
 
-$feedback = $conn->query("
+$stmt = $conn->prepare("
     SELECT feedback.*, users.firstName, users.lastName
     FROM feedback
     JOIN users ON users.id = feedback.user_id
-    ORDER BY feedback.created_at DESC
+    WHERE feedback.id = ?
 ");
+
+$stmt->bind_param("i", $id);
+$stmt->execute();
+
+$result = $stmt->get_result();
+
+if ($result->num_rows == 0) {
+    die("Feedback not found");
+}
+
+$row = $result->fetch_assoc();
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 
 <meta charset="UTF-8">
@@ -58,8 +79,8 @@ $feedback = $conn->query("
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link rel="stylesheet" href="../includes/theme.css">
-<style>
 
+<style>
 
 .container{
     max-width:900px;
@@ -142,79 +163,82 @@ textarea::placeholder{
 
 </style>
 </head>
+
 <body class="<?= $theme ?>">
+
 <a href="view_feedback.php" class="back-btn ms-5 mt-5">
-      <i class="bi bi-arrow-left"></i>
+    <i class="bi bi-arrow-left"></i>
 </a>
+
 <div class="container py-5">
-<h2 class="mb-4">
-    <i class="bi bi-chat-dots-fill me-2"></i>
-    Admin Feedback Replies
-</h2>
 
-<?php while($row = $feedback->fetch_assoc()): ?>
+    <h2 class="mb-4">
+        <i class="bi bi-chat-dots-fill me-2"></i>
+        Feedback Replies
+    </h2>
 
-<div class="feedback-card">
+    <div class="feedback-card">
 
-    <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex justify-content-between align-items-center">
 
-        <div class="user-name">
-            <?= htmlspecialchars($row['firstName'] . " " . $row['lastName']) ?>
+            <div class="user-name">
+                <?= htmlspecialchars($row['firstName'] . " " . $row['lastName']) ?>
+            </div>
+
+            <span class="badge-type">
+                <?= htmlspecialchars($row['type']) ?>
+            </span>
+
         </div>
 
-        <span class="badge-type">
-            <?= htmlspecialchars($row['type']) ?>
-        </span>
+        <div class="message mt-3">
+            <?= htmlspecialchars($row['message']) ?>
+        </div>
+
+        <?php if (!empty($row['admin_reply'])): ?>
+
+            <div class="reply-box">
+
+                <strong>
+                    <i class="bi bi-reply-fill me-1"></i>
+                    Admin Reply:
+                </strong>
+
+                <br><br>
+
+                <?= htmlspecialchars($row['admin_reply']) ?>
+
+            </div>
+
+        <?php endif; ?>
+
+        <form method="POST" class="mt-3">
+
+            <input type="hidden"
+                   name="feedback_id"
+                   value="<?= $row['id'] ?>">
+
+            <textarea
+                name="admin_reply"
+                rows="3"
+                placeholder="Write a reply..."
+                required></textarea>
+
+            <button type="submit"
+                    name="reply_btn"
+                    class="btn-reply">
+
+                <i class="bi bi-send-fill me-2"></i>
+                Reply
+
+            </button>
+
+        </form>
 
     </div>
 
-    <div class="message mt-3">
-        <?= htmlspecialchars($row['message']) ?>
-    </div>
-
-    <?php if (!empty($row['admin_reply'])): ?>
-
-        <div class="reply-box">
-            <strong>
-                <i class="bi bi-reply-fill me-1"></i>
-                Admin Reply:
-            </strong>
-            <br><br>
-
-            <?= htmlspecialchars($row['admin_reply']) ?>
-        </div>
-
-    <?php endif; ?>
-
-    <form method="POST" class="mt-3">
-
-        <input type="hidden"
-               name="feedback_id"
-               value="<?= $row['id'] ?>">
-
-        <textarea
-            name="admin_reply"
-            rows="3"
-            placeholder="Write a reply..."
-            required></textarea>
-
-        <button type="submit"
-                name="reply_btn"
-                class="btn-reply">
-
-            <i class="bi bi-send-fill me-2"></i>
-            Reply
-
-        </button>
-
-    </form>
-
 </div>
-
-<?php endwhile; ?>
-
-</div>
-<link rel="stylesheet" href="../includes/theme.css">
+<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html"; ?>
 
 </body>

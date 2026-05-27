@@ -202,9 +202,9 @@ h6{
             <p class="mt-3 mb-0">
                 <?= htmlspecialchars($row['message']) ?>
             </p>
-            <a href="reply_feedback.php" class="btn btn-success">
-    <i class="bi bi-chat-dots me-2"></i>
-    Reply Feedback
+            <a href="reply_feedback.php?id=<?= $row['id'] ?>" 
+   class="btn btn-success">
+    <i class="bi bi-chat-dots"></i>
 </a>
         </div>
 

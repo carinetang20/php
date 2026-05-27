@@ -220,5 +220,8 @@ function saveSetting(group,key,value){
 }
 </script>
 <script src="../includes/theme-toggle.js"></script>
+<?php
+include "../includes/footer.html";
+?>
 </body>
 </html>

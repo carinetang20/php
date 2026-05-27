@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 include "../db.php";
 include "../includes/theme.php";
-
+$current_page = basename($_SERVER['PHP_SELF']);
 $user_id = $_SESSION['user_id'] ?? 0;
 
 $theme = getTheme($conn, $user_id);
@@ -132,6 +132,7 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
 
     background:
         rgba(34,197,94,0.15);
+    color: #22c55e;
 
     transform:translateX(5px);
 }
@@ -286,28 +287,28 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
     <ul class="nav flex-column">
 
         <li>
-            <a href="user_dashboard.php" class="nav-link">
+            <a href="user_dashboard.php" class="nav-link <?= $current_page == 'user_dashboard.php' ? 'active': '' ?>">
                 <i class="bi bi-house"></i>
                 Dashboard
             </a>
         </li>
 
         <li>
-            <a href="services.php" class="nav-link">
+            <a href="services.php" class="nav-link <?= $current_page == 'services.php' ? 'active' : '' ?>">
                 <i class="bi bi-grid"></i>
                 Services
             </a>
         </li>
 
         <li>
-            <a href="user_requests.php" class="nav-link">
+            <a href="user_requests.php" class="nav-link <?= $current_page == 'user_requests.php' ? 'active' : ''?>">
                 <i class="bi bi-list-check"></i>
                 My Requests
             </a>
         </li>
 
         <li>
-            <a href="user_profile.php" class="nav-link">
+            <a href="user_profile.php" class="nav-link <?=  $current_page == 'user_profile.php' ? 'active' : '' ?>">
                 <i class="bi bi-person"></i>
                 Profile
             </a>

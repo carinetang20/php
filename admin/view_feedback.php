@@ -6,14 +6,31 @@ ini_set('display_errors', 1);
 include "admin_sidebar.php";
 include "../db.php";
 include "../includes/theme.php";
-$feedbacks = $conn->query("
-    SELECT feedback.*, users.name
+$feedback = $conn->query("
+    SELECT feedback.*, users.firstName, users.lastName
     FROM feedback
     JOIN users ON users.id = feedback.user_id
     ORDER BY feedback.created_at DESC
 ");
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
+if (isset($_POST['reply_btn'])) {
+
+    $feedback_id = $_POST['feedback_id'];
+    $reply = trim($_POST['admin_reply']);
+
+    $stmt = $conn->prepare("
+        UPDATE feedback 
+        SET admin_reply = ?, replied_at = NOW()
+        WHERE id = ?
+    ");
+
+    $stmt->bind_param("si", $reply, $feedback_id);
+    $stmt->execute();
+
+    header("Location: view_feedback.php");
+    exit();
+}
 ?>
 
 <!DOCTYPE html>
@@ -39,27 +56,36 @@ $theme = getTheme($conn, $user_id);
         radial-gradient(circle at 50% 80%, rgba(34,197,94,0.18), transparent 40%);
     filter:blur(100px);
 }
-
+h6{
+    color:white;
+}
 .page-title{
     font-weight:800;
     margin-bottom:25px;
 }
 
 .card-glass{
-    background:rgba(255,255,255,0.06);
-    backdrop-filter:blur(16px);
-    border:1px solid rgba(34,197,94,0.25);
     border-radius:18px;
     padding:20px;
     margin-bottom:15px;
-    transition:0.3s;
+    transition:0.3s ease;
+}
+
+.dark-theme .card-glass{
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(34,197,94,0.25);
+}
+
+.light-theme .card-glass{
+    background:rgba(255,255,255,0.9);
+    border:1px solid rgba(15,23,42,0.08);
+    box-shadow:0 10px 25px rgba(15,23,42,0.06);
 }
 
 .card-glass:hover{
     transform:translateY(-4px);
-    background:rgba(255,255,255,0.09);
 }
-
 .badge-rating{
     background:rgba(34,197,94,0.15);
     border:1px solid rgba(34,197,94,0.25);
@@ -87,17 +113,35 @@ $theme = getTheme($conn, $user_id);
 .rating-bar{
     flex:1;
     height:8px;
-    background:rgba(255,255,255,0.08);
     border-radius:999px;
     overflow:hidden;
+}
+
+.dark-theme .rating-bar{
+    background:rgba(255,255,255,0.08);
     border:1px solid rgba(34,197,94,0.2);
+}
+
+.light-theme .rating-bar{
+    background:rgba(15,23,42,0.06);
+    border:1px solid rgba(15,23,42,0.08);
+}
+
+.rating-bar{
+    flex:1;
+    height:10px;
+    border-radius:999px;
+    background:transparent;
+    border:2px solid rgba(34,197,94,0.25);
+    position:relative;
+    overflow:hidden;
 }
 
 .rating-fill{
     height:100%;
-    background:linear-gradient(90deg,#22c55e,#14b8a6);
-    border-radius:999px;
-    transition:width 0.6s ease;
+    background:transparent;
+    border-right:3px solid #22c55e;
+    box-shadow:0 0 10px rgba(34,197,94,0.5);
 }
 
 .rating-text{
@@ -106,6 +150,7 @@ $theme = getTheme($conn, $user_id);
     min-width:40px;
     text-align:right;
 }
+
 </style>
 </head>
 
@@ -119,16 +164,16 @@ $theme = getTheme($conn, $user_id);
     <i class="bi bi-chat-dots"></i> User Feedback
 </h2>
 
-<?php if ($feedbacks->num_rows > 0): ?>
+<?php if ($feedback->num_rows > 0): ?>
 
-    <?php while ($row = $feedbacks->fetch_assoc()): ?>
+    <?php while ($row = $feedback->fetch_assoc()): ?>
 
         <div class="card-glass">
 
             <div class="d-flex justify-content-between">
 
                 <h6>
-                    <?= htmlspecialchars($row['name']) ?>
+                    <?= htmlspecialchars($row['firstName'] . " " . $row['lastName']) ?>
                 </h6>
 
               <div class="rating-wrapper">
@@ -157,13 +202,30 @@ $theme = getTheme($conn, $user_id);
             <p class="mt-3 mb-0">
                 <?= htmlspecialchars($row['message']) ?>
             </p>
-
+            <a href="reply_feedback.php" class="btn btn-success">
+    <i class="bi bi-chat-dots me-2"></i>
+    Reply Feedback
+</a>
         </div>
 
     <?php endwhile; ?>
 
 <?php else: ?>
     <p class="text-secondary">No feedback yet.</p>
+<?php endif; ?>
+<?php if (!empty($row['admin_reply'])): ?>
+    <div class="mt-3 p-3 rounded"
+         style="background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3);">
+
+        <strong>Admin Reply:</strong>
+        <p class="mb-0">
+            <?= htmlspecialchars($row['admin_reply']) ?>
+        </p>
+
+        <small class="text-secondary">
+            <?= $row['replied_at'] ?>
+        </small>
+    </div>
 <?php endif; ?>
 
 </div>

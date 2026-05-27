@@ -35,8 +35,14 @@ $theme = getTheme($conn, $user_id);
     font-family:'Pacifico', cursive; 
 
 }
+.light-theme.hero p{
+    max-width:700px;
+    margin:20px auto;
+    font-size:1.1rem;
+    color:black;
 
-.hero p{
+}
+.dark-theme.hero p{
     max-width:700px;
     margin:20px auto;
     font-size:1.1rem;
@@ -50,7 +56,7 @@ $theme = getTheme($conn, $user_id);
 .card-glass{
     background: rgba(255,255,255,0.2);
     backdrop-filter: blur(20px);
-    border:1px solid rgba(255,255,255,0.3);
+    border:1px solid rgba(82, 206, 68, 0.3);
     border-radius:20px;
     padding:25px;
     transition:0.3s;
@@ -127,8 +133,8 @@ h2,h5{
 <div class="section container text-center">
     <h2>Contact Us</h2>
  
-        <i class="bi bi-telephone"></i> 0122324353<br>
-        <i class="bi bi-envelope">cynthia@gmail.com</i>
+        <i class="bi bi-telephone"></i> 012-2324353<br>
+        <i class="bi bi-envelope"> cynthia@gmail.com</i>
     
 </div>
 <script src="../includes/theme-toggle.js"></script>

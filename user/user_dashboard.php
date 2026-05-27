@@ -16,6 +16,11 @@ if (!isset($_SESSION['user_id'])){
 $user_id = $_SESSION['user_id'];
 $user_name = $_SESSION['name'] ?? 'User';
 
+$user_id = $_SESSION['user_id'] ?? 0;
+$theme = getTheme($conn, $user_id);
+
+
+
 $search = "";
 $likeSearch = "%";
 
@@ -56,13 +61,17 @@ $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $totalRejected = $stmt->get_result()->fetch_assoc()['total'];
 
-$total = max($totalRequests, 1);
+if ($totalRequests > 0){
+    $approvedPercent = ($totalApproved / $totalRequests) * 100;
+    $pendingPercent = ($totalPending / $totalRequests) * 100;
+    $rejectedPercent = ($totalRejected / $totalRequests) * 100;
+}else{
+    $approvedPercent = 0;
+    $pendingPercent = 0;
+    $rejectedPercent = 0;
+}
 
-$approvedPercent = ($totalApproved / $total) * 100;
-$pendingPercent = ($totalPending / $total) * 100;
-$rejectedPercent = ($totalRejected / $total) * 100;
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,15 +83,588 @@ $rejectedPercent = ($totalRejected / $total) * 100;
 
 <link rel="stylesheet"
 href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../includes/theme.css">
-<link rel="stylesheet" href="../includes/dashboard.css">
+<style>
 
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+.container{
+    position:relative;
+    z-index:2;
+}
+
+.dashboard-top{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:20px;
+}
+
+.dashboard-header{
+    border-radius:30px;
+    padding:55px;
+    margin-bottom:40px;
+
+    position:relative;
+    overflow:hidden;
+
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+
+    transition:0.35s ease;
+}
+
+.dashboard-header::before{
+    content:"";
+
+    position:absolute;
+    top:-80px;
+    right:-80px;
+
+    width:240px;
+    height:240px;
+
+    background:rgba(34,197,94,0.25);
+
+    filter:blur(100px);
+}
+
+.dashboard-header h1{
+    font-weight:800;
+    font-size:2.4rem;
+
+    position:relative;
+    z-index:2;
+}
+
+.dashboard-header p{
+    position:relative;
+    z-index:2;
+}
+
+.hero-badge{
+    display:inline-flex;
+    align-items:center;
+
+    padding:10px 18px;
+
+    border-radius:50px;
+
+    font-size:0.9rem;
+    font-weight:600;
+
+    transition:0.3s ease;
+}
+
+.hero-title{
+    font-size:3rem;
+    font-weight:900;
+    font-family:'Pacifico', cursive; 
+    line-height:1.2;
+}
+
+.hero-buttons{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.hero-text{
+    line-height:1.8;
+}
+
+.image-glow-wrapper{
+    position:relative;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.glow-circle{
+    position:absolute;
+
+    width:320px;
+    height:320px;
+
+    border-radius:50%;
+
+    background:
+    radial-gradient(
+        circle,
+        rgba(34,197,94,0.45) 0%,
+        rgba(16,185,129,0.18) 40%,
+        transparent 75%
+    );
+
+    filter:blur(45px);
+
+    animation:pulseGlow 4s ease-in-out infinite;
+}
+
+.dashboard-img{
+    position:relative;
+    z-index:2;
+
+    width:100%;
+    max-width:370px;
+
+    animation:floatImage 4s ease-in-out infinite;
+
+    filter:
+    drop-shadow(0 25px 45px rgba(34,197,94,0.35));
+}
+
+.search-wrapper{
+    margin-bottom:25px;
+}
+
+.search-box{
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+    padding:12px 16px;
+
+    border-radius:18px;
+
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+
+    transition:0.3s ease;
+}
+
+.search-box:hover{
+    transform:translateY(-2px);
+}
+
+.search-box input{
+    flex:1;
+
+    background:transparent;
+    border:none;
+    outline:none;
+
+    color:inherit;
+}
+
+.search-box button{
+    border:none;
+
+    padding:8px 14px;
+
+    border-radius:12px;
+
+    font-weight:600;
+
+    transition:0.3s ease;
+}
+
+.stat-card{
+    border-radius:28px;
+
+    padding:28px;
+
+    opacity:0;
+    transform:translateY(25px);
+
+    cursor:pointer;
+
+    transition:0.35s ease;
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+
+.stat-card.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+.stat-card:hover{
+    transform:translateY(-8px);
+}
+
+.stat-card i{
+    font-size:1.2rem;
+}
+
+.card-title{
+    font-size:2rem;
+    font-weight:800;
+
+    margin-top:8px;
+}
+
+.circle-chart{
+    width:180px;
+    height:180px;
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    position:relative;
+
+    border:10px solid rgba(255,255,255,0.12);
+}
+.light-theme .circle-chart{
+    border:10px solid rgba(15,23,42,0.08);
+}
+
+.dark-theme .circle-chart{
+    border:10px solid rgba(255,255,255,0.12);
+}
+.circle-inner{
+    width:135px;
+    height:135px;
+
+    border-radius:50%;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+
+    transition:0.35s ease;
+}
+
+.notification-btn{
+    width:55px;
+    height:55px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:18px;
+
+    text-decoration:none;
+
+    position:relative;
+
+    transition:0.35s ease;
+}
+
+.notification-btn:hover{
+    transform:translateY(-4px) scale(1.03);
+}
+
+.notification-btn i{
+    font-size:1.35rem;
+}
+
+.notification-dot{
+    position:absolute;
+
+    top:12px;
+    right:12px;
+
+    width:10px;
+    height:10px;
+
+    border-radius:50%;
+}
+.about-btn{
+    width:55px;
+    height:55px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:18px;
+
+    text-decoration:none;
+
+    position:relative;
+
+    transition:0.35s ease;
+
+}
+.about-btn:hover{
+    transform:translateY(-4px) scale(1.03);
+}
+.about-btn i {
+    font-size:1.3rem;
+}
+
+
+.empty-box{
+    border-radius:25px;
+
+    padding:50px;
+
+    text-align:center;
+
+    transition:0.35s ease;
+}
+
+.badge{
+    padding:10px 14px;
+    border-radius:12px;
+}
+
+.dark-theme{
+
+    background:
+    radial-gradient(circle at top left,#0f172a,#020617);
+
+    color:white;
+}
+
+.dark-theme .dashboard-header{
+    background:rgba(255,255,255,0.06);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    box-shadow:
+    0 20px 50px rgba(0,0,0,0.35);
+}
+
+.dark-theme .hero-badge{
+    background:rgba(34,197,94,0.15);
+
+    color:#bbf7d0;
+
+    border:1px solid rgba(34,197,94,0.25);
+}
+
+.dark-theme .search-box{
+    background:rgba(255,255,255,0.06);
+
+    border:1px solid rgba(255,255,255,0.08);
+}
+
+.dark-theme .search-box input{
+    color:white;
+}
+
+.dark-theme .search-box button{
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
+
+    color:white;
+}
+
+.dark-theme .stat-card{
+    background:rgba(255,255,255,0.06);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    color:white;
+
+    box-shadow:
+    0 20px 40px rgba(0,0,0,0.25);
+}
+
+
+
+.dark-theme .circle-inner{
+    background:#0f172a;
+
+    color:white;
+}
+
+.dark-theme .notification-btn{
+    background:rgba(255,255,255,0.06);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    color:white;
+}
+
+.dark-theme .notification-dot{
+    background:#22c55e;
+}
+
+
+
+.dark-theme .empty-box{
+    background:rgba(255,255,255,0.05);
+
+    border:1px solid rgba(255,255,255,0.08);
+}
+
+
+.dark-theme::-webkit-scrollbar-thumb{
+    background:#22c55e;
+}
+
+.light-theme{
+
+    background:
+    linear-gradient(135deg,#ecfdf5,#f0fdf4);
+
+    color:#0f172a;
+}
+
+.light-theme .dashboard-header{
+    background:rgba(255,255,255,0.88);
+
+    border:1px solid rgba(15,23,42,0.06);
+
+    box-shadow:
+    0 20px 50px rgba(15,23,42,0.08);
+}
+
+.light-theme .hero-badge{
+    background:rgba(34,197,94,0.12);
+
+    color:#15803d;
+
+    border:1px solid rgba(34,197,94,0.18);
+}
+
+.light-theme .search-box{
+    background:white;
+
+    border:1px solid #dbe4ea;
+
+    box-shadow:
+    0 10px 30px rgba(15,23,42,0.05);
+}
+
+.light-theme .search-box input{
+    color:#0f172a;
+}
+
+.light-theme .search-box button{
+    background:
+    linear-gradient(135deg,#22c55e,#14b8a6);
+
+    color:white;
+}
+
+.light-theme .stat-card{
+    background:rgba(255,255,255,0.88);
+
+    border:1px solid rgba(15,23,42,0.06);
+
+    color:#0f172a;
+
+    box-shadow:
+    0 15px 35px rgba(15,23,42,0.08);
+}
+
+
+
+.light-theme .circle-inner{
+    background:white;
+
+    color:#0f172a;
+}
+
+.light-theme .notification-btn{
+    background:white;
+
+    border:1px solid rgba(15,23,42,0.06);
+
+    color:#0f172a;
+
+    box-shadow:
+    0 10px 25px rgba(15,23,42,0.06);
+}
+
+.light-theme .notification-dot{
+    background:#22c55e;
+}
+
+
+.light-theme .empty-box{
+    background:rgba(255,255,255,0.88);
+
+    border:1px solid rgba(15,23,42,0.06);
+}
+
+.light-theme::-webkit-scrollbar-thumb{
+    background:#14b8a6;
+}
+
+@keyframes floatImage{
+
+    0%{
+        transform:translateY(0px);
+    }
+
+    50%{
+        transform:translateY(-14px);
+    }
+
+    100%{
+        transform:translateY(0px);
+    }
+}
+
+@keyframes pulseGlow{
+
+    0%{
+        transform:scale(1);
+    }
+
+    50%{
+        transform:scale(1.08);
+     
+    }
+
+    100%{
+        transform:scale(1);
+        
+    }
+}
+
+@media(max-width:768px){
+
+    .hero-title{
+        font-size:2.2rem;
+    }
+
+    .hero-buttons{
+        justify-content:center;
+    }
+
+    .dashboard-header{
+        padding:40px 25px;
+    }
+
+    .dashboard-header h1{
+        font-size:2rem;
+    }
+
+    .circle-chart{
+        width:180px;
+        height:180px;
+    }
+
+    .circle-inner{
+        width:120px;
+        height:120px;
+    }
+}
+
+::-webkit-scrollbar{
+    width:10px;
+}
+
+::-webkit-scrollbar-track{
+    background:transparent;
+}
+
+::-webkit-scrollbar-thumb{
+    border-radius:20px;
+}
+</style>
 </head>
-<?php
-$user_id = $_SESSION['user_id'] ?? 0;
-$theme = getTheme($conn, $user_id);
-?>
+
 
 <body class="<?= htmlspecialchars(trim(bodyTheme($theme))) ?>"><div class="container py-5">
 
@@ -181,10 +763,25 @@ $theme = getTheme($conn, $user_id);
 
         <h5 class="mb-3">
             <i class="bi bi-pie-chart-fill me-2"></i>
-            Request Analytics
+            Total Requests
         </h5>
 
-        <div class="circle-chart mx-auto mb-3">
+        <div class="circle-chart mx-auto mb-3"
+
+<?php if($totalRequests > 0): ?>
+
+style="
+background:
+conic-gradient(
+#22c55e 0% <?= $approvedPercent ?>%,
+#facc15 <?= $approvedPercent ?>% <?= $approvedPercent + $pendingPercent ?>%,
+#ef4444 <?= $approvedPercent + $pendingPercent ?>% 100%
+);
+"
+
+<?php endif; ?>
+
+>
 
             <div class="circle-inner">
                 <div class="card-title counter" data-target="<?= $totalRequests ?>">0</div>

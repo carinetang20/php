@@ -28,7 +28,7 @@ if (isset($_POST['submit'])) {
     if ($stmt->execute()) {
         echo "<script>
             alert('Thank you for your feedback!');
-            window.location.href='dashboard.php';
+            window.location.href='user_dashboard.php';
         </script>";
         exit();
     } else {

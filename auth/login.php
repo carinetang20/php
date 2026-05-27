@@ -5,7 +5,6 @@ include "../db.php";
 $error = "";
 $success = "";
 
-// SUCCESS MESSAGE
 if(isset($_GET['registered'])){
     $success = "Account created successfully! Please login.";
 }

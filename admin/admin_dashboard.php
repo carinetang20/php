@@ -222,17 +222,14 @@ body{
     align-items:center;
     justify-content:center;
     gap:10px;
-
+    color:white;
+    border:1px solid rgba(255,255,255,0.08);
+    background:rgba(255,255,255,0.05);
+    text-decoration:none;
     padding:16px;
     border-radius:18px;
-
     text-decoration:none;
-    color:green;
-
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(255,255,255,0.08);
-
-    transition:0.3s;
+    transition:0.3s;    
 }
 
 .dark-theme .quick-btn:hover{

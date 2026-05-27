@@ -104,8 +104,11 @@ $result = $stmt->get_result();
     font-weight:800;
 }
 
-.hero-section p{
+.light-theme.hero-section p{
     color:black;
+}
+.dark-theme.hero-section p {
+    color:white;
 }
 
 .request-card{

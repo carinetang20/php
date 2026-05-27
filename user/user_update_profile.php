@@ -25,6 +25,7 @@ if (isset($_POST['save'])) {
         $fileSize = $_FILES['profile_picture']['size'];
 
         $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
         $allowed = ['jpg', 'jpeg', 'png', 'gif'];
 
         if (in_array($fileExt, $allowed)) {
@@ -32,30 +33,48 @@ if (isset($_POST['save'])) {
             if ($fileSize < 2000000) {
 
                 $newFileName = time() . "_" . $fileName;
+
                 $uploadPath = "../uploads/" . $newFileName;
 
                 if (move_uploaded_file($tmpName, $uploadPath)) {
 
-                    $conn->query("
+                    if ($conn->query("
                         UPDATE users 
-                        SET profile_pic='$newFileName' 
+                        SET profile_picture='$newFileName' 
                         WHERE id='$user_id'
-                    ");
+                    ")) {
 
-                    header("Location: profile.php");
-                    exit();
+                        header("Location: user_profile.php");
+                        exit();
+
+                    } else {
+
+                        $error = "Database update failed.";
+
+                    }
+
+                } else {
+
+                    $error = "Failed to upload image.";
+
                 }
 
             } else {
+
                 $error = "File too large.";
+
             }
 
         } else {
+
             $error = "Only JPG, JPEG, PNG, GIF allowed.";
+
         }
 
     } else {
+
         $error = "Please choose an image.";
+
     }
 }
 ?>
@@ -128,7 +147,7 @@ if (isset($_POST['save'])) {
 }
 
 
-.profile-pic{
+.profile-picture{
     width:140px;
     height:140px;
     border-radius:50%;
@@ -213,8 +232,8 @@ if (isset($_POST['save'])) {
         <?php if(isset($error)) echo "<div class='error'>$error</div>"; ?>
 
         <img 
-            src="../uploads/<?php echo $user['profile_pic'] ?: 'default.png'; ?>" 
-            class="profile-pic"
+            src="../uploads/<?php echo $user['profile_picture'] ?: 'default.jpg'; ?>" 
+            class="profile-picture"
         >
 
         <form method="POST" enctype="multipart/form-data">

@@ -69,6 +69,24 @@ if (isset($_POST['register'])) {
     }
 }
 ?>
+<?php if(isset($_GET['registered'])): ?>
+<div class="toast-container position-fixed top-0 end-0 p-3">
+
+    <div class="toast show align-items-center text-bg-success border-0 shadow">
+
+        <div class="d-flex">
+            <div class="toast-body">
+                Account created successfully! Please login.
+            </div>
+            <button type="button"
+                    class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast"></button>
+        </div>
+
+    </div>
+
+</div>
+<?php endif; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -411,7 +429,29 @@ a:hover{
 </form>
 
 </div>
+<?php if(isset($_GET['registered'])): ?>
 
+<div class="toast-container position-fixed top-0 end-0 p-3">
+
+    <div class="toast show align-items-center text-bg-success border-0 shadow">
+
+        <div class="d-flex">
+
+            <div class="toast-body">
+                Account created successfully! Please login.
+            </div>
+
+            <button type="button"
+                    class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast"></button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<?php endif; ?>
 <script>
 function togglePassword(){
     const input = document.getElementById("password");
@@ -423,6 +463,14 @@ window.addEventListener("load", () => {
     document.body.classList.add("page-in");
 });
 </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    document.querySelectorAll('.toast').forEach(function(toastEl){
+        new bootstrap.Toast(toastEl, { delay: 3000 }).show();
+    });
+});
+</script>
 </body>
 </html>

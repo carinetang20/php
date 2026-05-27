@@ -339,6 +339,7 @@ a:hover{
         <button type="submit" name="set_password" class="btn btn-primary w-100">
             Set Password
         </button>
+        
 
 <script>
 function togglePassword(){

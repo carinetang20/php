@@ -3,12 +3,13 @@ session_start();
 include "../db.php";
 
 $error = "";
-if(isset($_GET['registered'])): ?>
-    <div class="alert alert-success">
-        Account created successfully! Please login.
-    </div>
-<?php endif; ?>
-<?php
+$success = "";
+
+// SUCCESS MESSAGE
+if(isset($_GET['registered'])){
+    $success = "Account created successfully! Please login.";
+}
+
 if (isset($_POST['login'])) {
 
     $email = $_POST['email'];
@@ -31,7 +32,7 @@ if (isset($_POST['login'])) {
 
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['role'] = $user['role'];
-            $_SESSION['name'] = $user['name'];
+            $_SESSION['name'] = $user['firstName'] . " " . $user['lastName'];
             $_SESSION['email'] = $user['email'];
 
             if ($user['role'] == 'admin') {
@@ -344,7 +345,13 @@ label{
 <body>
 
 <div class="card">
+<?php if(!empty($success)): ?>
 
+<div class="alert alert-success text-center">
+    <?= $success ?>
+</div>
+
+<?php endif; ?>
     <h3>Login</h3>
 
     <form method="POST">

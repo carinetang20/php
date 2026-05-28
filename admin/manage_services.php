@@ -133,6 +133,7 @@ body{
     font-size:2.2rem;
     font-weight:800;
     margin-bottom:10px;
+    font-family:'Pacifico', cursive;
 }
 
 .manage-subtitle{

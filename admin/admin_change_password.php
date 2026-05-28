@@ -63,7 +63,18 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 <link rel="stylesheet" href="../includes/theme.css">
 
 <style>
+    
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
 
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
 .page-wrapper{
     min-height:100vh;
     display:flex;

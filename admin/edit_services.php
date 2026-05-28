@@ -45,6 +45,17 @@ $theme = getTheme($conn, $user_id);
 <link rel="stylesheet" href="../includes/theme.css">
 
 <style>
+    @keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
 .form-card{
     max-width:650px;
     margin:auto;

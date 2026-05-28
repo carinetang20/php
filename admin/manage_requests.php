@@ -83,7 +83,17 @@ $stmt->bind_param("sss", $like, $like,$like);
 
 <style>
 
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
 
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
 .hero-section{
     border-radius:30px;
     padding:55px;

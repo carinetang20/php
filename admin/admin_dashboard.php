@@ -72,16 +72,7 @@ $recentRequests = mysqli_query($conn,
 <link rel="stylesheet" href="../includes/theme.css">
 <style>
 
-body{
-    animation: pageIn 0.7s ease forwards;
-}
-@keyframes pageIn{
 
-    to{
-        opacity:1;
-        transform: translateY(0);
-    }
-}
 .top-bar{
     position:sticky;
     top:0;
@@ -187,9 +178,11 @@ body{
 
 .light-theme.stat-title{
     color:black;
+    
 }
 .dark-theme .stat-title{
     color:white;
+    
 }
 .light-theme.stat-number{
     font-size:2rem;
@@ -400,7 +393,7 @@ input::placeholder{
 <div class="container py-4">
 
     <div class="dashboard-hero text-center">
-        <h1>Welcome Back Admin</h1>
+        <h1>Welcome Back Admin !</h1>
 
         <p class="text-secondary mb-0">
             Monitor requests, users, services and system analytics
@@ -411,42 +404,64 @@ input::placeholder{
     <div class="row g-4">
 
         <div class="col-md-4">
-            <div class="stat-card card-blue searchable">
-                <div class="stat-icon blue">
-                    <i class="bi bi-people-fill"></i>
-                </div>
 
-                <div class="stat-title">Total Users</div>
-                <div class="stat-number"><?= $totalUsers ?></div>
+    <a href="admin_total_users.php"
+    class="text-decoration-none">
+
+        <div class="stat-card card-blue searchable">
+
+            <div class="stat-icon blue">
+                <i class="bi bi-people-fill"></i>
             </div>
+
+            <div class="stat-title">
+                Total Users
+            </div>
+
+            <div class="stat-number">
+                <?= $totalUsers ?>
+            </div>
+
         </div>
+
+    </a>
+
+</div>
 
 
         <div class="col-md-4">
+            <a href="admin_total_services.php"
+                class="text-decoration-none">
             <div class="stat-card card-green searchable">
                 <div class="stat-icon green">
-                    <i class="bi bi-kanban-fill"></i>
+                    <i class="bi bi-kanban"></i>
                 </div>
 
                 <div class="stat-title">Total Services</div>
                 <div class="stat-number"><?= $totalServices ?></div>
             </div>
+            </a>
         </div>
 
 
         <div class="col-md-4">
+            <a href="admin_total_requests.php"
+                class="text-decoration-none">
             <div class="stat-card card-orange searchable">
                 <div class="stat-icon orange">
-                    <i class="bi bi-inbox-fill"></i>
+                    <i class="bi bi-inbox"></i>
                 </div>
 
                 <div class="stat-title">Total Requests</div>
                 <div class="stat-number"><?= $totalRequests ?></div>
             </div>
+            </a>
         </div>
 
 
         <div class="col-md-4">
+            <a href="admin_approved_requests.php"
+                class="text-decoration-none">
             <div class="stat-card card-purple searchable">
                 <div class="stat-icon purple">
                     <i class="bi bi-check-circle-fill"></i>
@@ -455,22 +470,28 @@ input::placeholder{
                 <div class="stat-title">Approved Requests</div>
                 <div class="stat-number"><?= $approvedRequests ?></div>
             </div>
+            </a>
         </div>
 
 
         <div class="col-md-4">
+            <a href="admin_rejected_requests.php"
+                class="text-decoration-none">
             <div class="stat-card card-red searchable">
                 <div class="stat-icon red">
-                    <i class="bi bi-x-circle-fill"></i>
+                    <i class="bi bi-x-circle"></i>
                 </div>
 
                 <div class="stat-title">Rejected Requests</div>
                 <div class="stat-number"><?= $rejectedRequests ?></div>
             </div>
+            </a>
         </div>
 
 
         <div class="col-md-4">
+            <a href="admin_pending_requests.php"
+                class="text-decoration-none">
             <div class="stat-card card-orange searchable">
                 <div class="stat-icon orange">
                     <i class="bi bi-hourglass-split"></i>
@@ -622,6 +643,7 @@ searchInput.addEventListener("keyup", function(){
 
 </script>
 
-
+<script src="../includes/theme-toggle.js"></script>
+<?php include "../includes/footer.html"; ?>
 </body>
 </html>

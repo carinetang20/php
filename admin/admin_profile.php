@@ -31,6 +31,17 @@ body{
     min-height:100vh;
     overflow-x:hidden;
 }
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
 
 body::before{
     content:"";

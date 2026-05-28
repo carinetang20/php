@@ -69,6 +69,18 @@ if (isset($_POST['submit'])) {
 
 <style>
 
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
 .card{
     background: rgba(255,255,255,0.06);
     backdrop-filter: blur(18px);

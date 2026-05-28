@@ -66,38 +66,7 @@ body{
     padding:30px 40px 0;
 }
 
-.back-btn{
-    width:48px;
-    height:48px;
 
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    border-radius:50%;
-
-    text-decoration:none;
-
-    background:rgba(255,255,255,0.08);
-
-    border:1px solid rgba(255,255,255,0.1);
-
-    backdrop-filter:blur(10px);
-
-    color:white;
-
-    font-size:20px;
-
-    transition:0.3s;
-}
-
-.back-btn:hover{
-    transform:translateX(-3px) scale(1.05);
-
-    background:rgba(34,197,94,0.2);
-
-    box-shadow:0 0 20px rgba(34,197,94,0.35);
-}
 
 .main-container{
     width:100%;

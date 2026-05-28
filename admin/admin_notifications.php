@@ -37,7 +37,17 @@ $result = $conn->query("
 <link rel="stylesheet" href="../includes/theme.css">
 
 <style>
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
 
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
 .page-header{
     padding:40px;
     border-radius:28px;

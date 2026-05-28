@@ -68,6 +68,17 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
 body{
     animation:pageIn 0.7s ease;
 }
+@keyframes pageIn{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
 
 .page-wrapper{
     min-height:100vh;

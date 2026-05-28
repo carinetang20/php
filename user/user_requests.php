@@ -89,8 +89,8 @@ $result = $stmt->get_result();
     100%{transform: translateX(50%) rotate(25deg);}
 }
 
-.hero-section h1{
-    font-weight:800;
+.hero-section h1{ 
+    font-family:'Pacifico', cursive; 
 }
 
 .light-theme.hero-section p{

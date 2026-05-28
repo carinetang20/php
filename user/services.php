@@ -56,6 +56,7 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
 
 .hero-section h1{
     font-weight:800;
+    font-family:'Pacifico', cursive; 
 }
 
 .hero-section p{

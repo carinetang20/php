@@ -126,6 +126,7 @@ body.light-theme .profile-card{
 .title{
     font-size:2rem;
     font-weight:700;
+    font-family:'Pacifico', cursive; 
 }
 
 .subtitle{

@@ -1,8 +1,10 @@
 <?php
 session_start();
+
 include "../db.php";
 include "../includes/theme.php";
 include "../includes/header.php";
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
@@ -11,16 +13,18 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 
+
+
 $query = $conn->prepare("
     SELECT 
-        jr.id,
-        jr.status,
-        jr.created_at,
+        r.id,
+        r.status,
+        r.created_at,
         s.title
-    FROM join_requests jr
-    JOIN services s ON jr.service_id = s.id
-    WHERE jr.user_id = ?
-    ORDER BY jr.created_at DESC
+    FROM requests r
+    JOIN services s ON r.service_id = s.id
+    WHERE r.user_id = ?
+    ORDER BY r.created_at DESC
 ");
 
 $query->bind_param("i", $user_id);
@@ -37,8 +41,8 @@ $result = $query->get_result();
 
 <title>My Notifications</title>
 
-
 <style>
+
 .header{
     display:flex;
     justify-content:space-between;
@@ -46,23 +50,43 @@ $result = $query->get_result();
     margin-bottom:30px;
 }
 
-
 .title{
     font-size:2rem;
     font-weight:800;
+    font-family:'Pacifico', cursive; 
 }
 
 .title i{
     color:#4ade80;
 }
 
+.notify-card{
+    padding:22px;
+    border-radius:20px;
+    transition:0.3s ease;
+}
+
+.dark-theme .notify-card{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    backdrop-filter:blur(18px);
+}
+
+.light-theme .notify-card{
+    background:rgba(255,255,255,0.75);
+    border:1px solid rgba(15,23,42,0.08);
+    backdrop-filter:blur(18px);
+}
+
+.notify-card:hover{
+    transform:translateY(-6px);
+}
 
 .service-title{
     font-size:1.1rem;
     font-weight:700;
     margin-bottom:6px;
 }
-
 
 .date{
     font-size:0.85rem;
@@ -73,13 +97,13 @@ $result = $query->get_result();
     display:inline-flex;
     align-items:center;
     gap:6px;
-
     padding:7px 14px;
     border-radius:999px;
-
     font-size:0.82rem;
     font-weight:700;
 }
+
+
 .dark-theme .approved{
     background:rgba(34,197,94,0.15);
     color:#4ade80;
@@ -92,8 +116,6 @@ $result = $query->get_result();
     border:1px solid rgba(34,197,94,0.20);
 }
 
-
-
 .dark-theme .rejected{
     background:rgba(239,68,68,0.15);
     color:#f87171;
@@ -105,8 +127,6 @@ $result = $query->get_result();
     color:#b91c1c;
     border:1px solid rgba(239,68,68,0.20);
 }
-
-
 
 .dark-theme .pending{
     background:rgba(245,158,11,0.15);
@@ -131,47 +151,24 @@ $result = $query->get_result();
     margin-bottom:15px;
     display:block;
 }
-.dark-theme .date{
-    color:#94a3b8;
-}
 
-.light-theme .date{
-    color:#64748b;
-}
+.dark-theme .date{ color:#94a3b8; }
+.light-theme .date{ color:#64748b; }
 
-.dark-theme .empty{
-    color:#94a3b8;
-}
-
-.light-theme .empty{
-    color:#64748b;
-}
-
-@keyframes pageIn{
-    from{
-        opacity:0;
-        transform:translateY(20px);
-    }
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
-
-
- 
+.dark-theme .empty{ color:#94a3b8; }
+.light-theme .empty{ color:#64748b; }
 
 </style>
 </head>
 
 <body class="<?= $theme ?>-theme">
 
-
 <a href="user_dashboard.php" class="back-btn ms-5 mt-5">
     <i class="bi bi-arrow-left"></i>
 </a>
 
 <div class="container py-5">
+
     <div class="header">
         <div class="title">
             <i class="bi bi-bell-fill"></i>
@@ -184,6 +181,10 @@ $result = $query->get_result();
         <?php if ($result->num_rows > 0): ?>
 
             <?php while ($row = $result->fetch_assoc()): ?>
+
+                <?php
+                    $status = strtolower(trim($row['status']));
+                ?>
 
                 <div class="col-md-6 col-lg-4">
 
@@ -198,20 +199,25 @@ $result = $query->get_result();
                             <?= date("d M Y • h:i A", strtotime($row['created_at'])) ?>
                         </div>
 
-                        <?php if ($row['status'] == 'approved'): ?>
+                        <?php if ($status === 'approved'): ?>
                             <span class="badge-status approved">
                                 <i class="bi bi-check-circle"></i> Approved
                             </span>
+                            <p>Your request has been approved !</p>
 
-                        <?php elseif ($row['status'] == 'rejected'): ?>
+                        <?php elseif ($status === 'rejected'): ?>
                             <span class="badge-status rejected">
                                 <i class="bi bi-x-circle"></i> Rejected
                             </span>
+                            <p>Your request has been rejected !</p>
+
 
                         <?php else: ?>
                             <span class="badge-status pending">
                                 <i class="bi bi-clock"></i> Pending
                             </span>
+                            <p>Your request is still being processed !</p>
+
                         <?php endif; ?>
 
                     </div>
@@ -235,6 +241,7 @@ $result = $query->get_result();
     </div>
 
 </div>
+
 <?php include "../includes/footer.html"; ?>
 
 </body>

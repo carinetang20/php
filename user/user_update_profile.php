@@ -210,6 +210,9 @@ if (isset($_POST['save'])) {
     position:relative;
     z-index:2;
 }
+h2 {
+    font-family:'Pacifico', cursive; 
+}
 </style>
 </head>
 

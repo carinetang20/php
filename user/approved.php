@@ -13,14 +13,14 @@ $theme = getTheme($conn, $user_id);
 
 $query = $conn->prepare("
     SELECT 
-        join_requests.created_at,
+        requests.created_at,
         services.title,
-        join_requests.status
-    FROM join_requests
-    JOIN services ON join_requests.service_id = services.id
-    WHERE join_requests.user_id = ?
-    AND join_requests.status = 'approved'
-    ORDER BY join_requests.created_at DESC
+        requests.status
+    FROM requests
+    JOIN services ON requests.service_id = services.id
+    WHERE requests.user_id = ?
+    AND requests.status = 'approved'
+    ORDER BY requests.created_at DESC
 ");
 
 $query->bind_param("i", $user_id);

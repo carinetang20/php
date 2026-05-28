@@ -47,7 +47,7 @@ $pendingRequests = mysqli_fetch_row(mysqli_query($conn,
 "SELECT COUNT(*) FROM requests WHERE status='pending'"))[0] ?? 0;
 
 $count = mysqli_fetch_row(mysqli_query($conn,
-"SELECT COUNT(*) FROM notifications WHERE is_read = 0"))[0] ?? 0;
+"SELECT COUNT(*) FROM admin_notifications WHERE is_read = 0"))[0] ?? 0;
 
 
 $recentUsers = mysqli_query($conn,
@@ -484,47 +484,6 @@ input::placeholder{
     </div>
 
 
-
-    <div class="glass-box">
-
-        <h5 class="mb-4">Quick Actions</h5>
-
-        <div class="row g-3">
-
-            <div class="col-md-3">
-                <a href="manage_users.php" class="quick-btn">
-                    <i class="bi bi-people"></i>
-                    Manage Users
-                </a>
-            </div>
-
-            <div class="col-md-3">
-                <a href="manage_services.php" class="quick-btn">
-                    <i class="bi bi-grid"></i>
-                    Manage Services
-                </a>
-            </div>
-
-            <div class="col-md-3">
-                <a href="manage_requests.php" class="quick-btn">
-                    <i class="bi bi-inbox"></i>
-                    View Requests
-                </a>
-            </div>
-
-            <div class="col-md-3">
-                <a href="reports.php" class="quick-btn">
-                    <i class="bi bi-bar-chart-fill"></i>
-                    Reports
-                </a>
-            </div>
-
-        </div>
-
-    </div>
-
-
-
     <div class="row mt-4">
 
         <div class="col-lg-6">
@@ -629,13 +588,7 @@ input::placeholder{
         </div>
 
 
-        <div class="activity-item"
-        onclick="window.location.href='new_user.php'">
-
-            <i class="bi bi-person-plus-fill text-success me-2"></i>
-            New user registered
-
-        </div>
+        
 
     </div>
 

@@ -1,6 +1,31 @@
 <?php
 session_start();
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 include "../db.php";
+if (isset($_GET['action']) && isset($_GET['id'])) {
+
+    $id = (int) $_GET['id'];
+    $action = $_GET['action'];
+
+    if ($action === "approve") {
+        $status = "approved";
+        $message = "Request approved successfully!"; 
+    } elseif ($action === "reject") {
+        $status = "rejected";
+        $message = "Request rejected successfully!";
+        
+    } else {
+        exit();
+    }
+
+    $stmt = $conn->prepare("UPDATE requests SET status=? WHERE id=?");
+    $stmt->bind_param("si", $status, $id);
+    $stmt->execute();
+
+    header("Location: manage_requests.php?msg=" . urlencode($message));
+    exit();
+}
 include "admin_sidebar.php";
 include "../includes/theme.php";
 
@@ -12,28 +37,6 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 
-if (isset($_GET['action']) && isset($_GET['id'])) {
-
-    $id = (int) $_GET['id'];
-    $action = $_GET['action'];
-
-    if ($action === "approve") {
-        $status = "approved";
-        $message = "Request approved successfully!";
-    } elseif ($action === "reject") {
-        $status = "rejected";
-        $message = "Request rejected successfully!";
-    } else {
-        exit();
-    }
-
-    $stmt = $conn->prepare("UPDATE requests SET status=? WHERE id=?");
-    $stmt->bind_param("si", $status, $id);
-    $stmt->execute();
-
-    header("Location: admin_requests.php?msg=" . urlencode($message));
-    exit();
-}
 
 $search = "";
 
@@ -43,24 +46,24 @@ if (!empty($_GET['search'])) {
     $like = "%$search%";
 
     $stmt = $conn->prepare("
-        SELECT r.*, u.name
-        FROM requests r
-        JOIN users u ON r.user_id = u.id
-        WHERE (u.name LIKE ? OR r.email LIKE ?)
-        AND r.status = 'pending'
-        ORDER BY r.id DESC
-    ");
+    SELECT r.*, u.firstName, u.lastName, u.email
+    FROM requests r
+    LEFT JOIN users u ON r.user_id = u.id
+    WHERE LOWER(r.status) = 'pending'
+    AND (LOWER(u.firstName) LIKE ? OR LOWER(u.lastName) LIKE ? OR LOWER(u.email) LIKE ? )
+    ORDER BY r.id DESC
+");
 
-    $stmt->bind_param("ss", $like, $like);
+$stmt->bind_param("sss", $like, $like,$like);
     $stmt->execute();
     $result = $stmt->get_result();
 
 } else {
 
     $result = $conn->query("
-        SELECT r.*, u.name
+        SELECT r.*, u.firstName,u.lastName, u.email
         FROM requests r
-        JOIN users u ON r.user_id = u.id
+        LEFT JOIN users u ON r.user_id = u.id
         WHERE r.status = 'pending'
         ORDER BY r.id DESC
     ");
@@ -153,6 +156,8 @@ if (!empty($_GET['search'])) {
     transition:0.35s ease;
     position:relative;
     overflow:hidden;
+    position:relative;
+    z-index:1;
 }
 
 .dark-theme .request-card{
@@ -179,6 +184,8 @@ if (!empty($_GET['search'])) {
     background:linear-gradient(120deg, transparent, rgba(34,197,94,0.12), transparent);
     opacity:0;
     transition:0.4s;
+    pointer-events:none;
+    z-index:0;
 }
 
 .request-card:hover::after{
@@ -333,8 +340,8 @@ alert("<?= htmlspecialchars($_GET['msg']) ?>");
                             <i class="bi bi-check-circle me-1"></i> Approve
                         </a>
 
-                        <a href="?action=reject&id=<?= $row['id'] ?>"
-                           onclick="return confirm('Reject this request?')"
+                        <a href="?action=reject&id=<?= $row['id'] ?>"                           
+                        onclick="return confirm('Reject this request?')"
                            class="btn-action btn-reject">
                             <i class="bi bi-x-circle me-1"></i> Reject
                         </a>
@@ -353,7 +360,7 @@ alert("<?= htmlspecialchars($_GET['msg']) ?>");
                 <div class="empty-box">
                     <i class="bi bi-inbox fs-1"></i>
                     <h4 class="mt-3">No Pending Requests</h4>
-                    <p>Try different keywords or come back later.</p>
+                    
                 </div>
             </div>
 

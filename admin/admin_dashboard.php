@@ -51,7 +51,7 @@ $count = mysqli_fetch_row(mysqli_query($conn,
 
 
 $recentUsers = mysqli_query($conn,
-"SELECT name,email FROM users ORDER BY id DESC LIMIT 5");
+"SELECT firstName, lastName, email FROM users ORDER BY id DESC LIMIT 5");
 
 $recentRequests = mysqli_query($conn,
 "SELECT * FROM requests ORDER BY id DESC LIMIT 5");
@@ -68,7 +68,6 @@ $recentRequests = mysqli_query($conn,
 <title>Admin Dashboard</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="../includes/theme.css">
 <style>
@@ -87,8 +86,10 @@ body{
     position:sticky;
     top:0;
     z-index:999;
-    backdrop-filter:blur(20px);
-    background:lightgreen;
+
+    backdrop-filter:blur(18px);
+
+    background:rgba(15,23,42,0.75);
 
     border-bottom:1px solid rgba(255,255,255,0.06);
 }
@@ -187,7 +188,7 @@ body{
 .light-theme.stat-title{
     color:black;
 }
-.light-theme.stat-title{
+.dark-theme .stat-title{
     color:white;
 }
 .light-theme.stat-number{
@@ -539,7 +540,7 @@ input::placeholder{
                     <tr class="searchable">
                         <td>
                             <i class="bi bi-person-circle text-success me-2"></i>
-                            <?= $user['name'] ?>
+                            <?= $user['firstName'] . " " . $user['lastName'] ?>
                         </td>
 
                         <td class="text-secondary">

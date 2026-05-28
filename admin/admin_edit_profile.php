@@ -216,7 +216,7 @@ input[type="radio"]{
 
 <body class="<?= $theme ?>">
 
-<a href="admin_profile.php" class="back-btn">
+<a href="admin_profile.php" class="back-btn ms-5 mt-5">
     <i class="bi bi-arrow-left"></i>
 </a>
 

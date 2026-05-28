@@ -10,10 +10,10 @@ if (!isset($_SESSION['user_id'])) {
 
 $admin = mysqli_fetch_assoc(mysqli_query(
     $conn,
-    "SELECT name, email FROM users WHERE role='admin' LIMIT 1"
+    "SELECT firstName, lastName, email FROM users WHERE role='admin' LIMIT 1"
 ));
 
-$adminName = $admin['name'] ?? '';
+$adminName = $admin['firstName'] . " " . $admin['lastName'] ?? '';
 $adminEmail = $admin['email'] ?? '';
 
 function setting($conn, $group, $key) {

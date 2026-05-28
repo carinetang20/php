@@ -4,10 +4,12 @@ session_start();
 include "../db.php";
 include "../includes/theme.php";
 include "../includes/header.php";
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
 }
+
 
 $user_id = $_SESSION['user_id'];
 
@@ -15,15 +17,14 @@ $theme = getTheme($conn, $user_id);
 
 $query = $conn->prepare("
     SELECT 
-        join_requests.created_at,
-        services.title,
-        join_requests.status
-    FROM join_requests
-    JOIN services 
-    ON join_requests.service_id = services.id
-    WHERE join_requests.user_id = ?
-    AND LOWER(join_requests.status) = 'pending'
-    ORDER BY join_requests.created_at DESC
+        r.created_at,
+        r.status,
+        s.title
+    FROM requests r
+    JOIN services s ON r.service_id = s.id
+    WHERE r.user_id = ?
+    AND r.status = 'pending'
+    ORDER BY r.created_at DESC
 ");
 
 $query->bind_param("i", $user_id);
@@ -198,18 +199,6 @@ $result = $query->get_result();
 
 
 
-@keyframes pageIn{
-
-    from{
-        opacity:0;
-        transform:translateY(20px);
-    }
-
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
 
 </style>
 

@@ -3,7 +3,7 @@ session_start();
 
 include "../db.php";
 include "../includes/theme.php";
-
+include "../includes/header.php";
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
@@ -75,13 +75,6 @@ $totalPending = mysqli_fetch_row(mysqli_query(
 
 <title>Pending Requests</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-rel="stylesheet">
-
-<link rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-<link rel="stylesheet" href="../includes/theme.css">
 
 <style>
 
@@ -362,64 +355,48 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
 <a href="admin_dashboard.php" class="back-btn ms-5 mt-5">
     <i class="bi bi-arrow-left"></i>
 </a>
-
-
-    <div class="container d-flex justify-content-between align-items-center">
-
-        <div class="d-flex align-items-center gap-3">
-
-            <i class="bi bi-hourglass-split fs-2 text-warning"></i>
-
-            <h4 class="m-0">
-                Pending Requests
-            </h4>
-
-        </div>
-
-    </div>
+ 
 
 
 <div class="container py-4">
 
-
     <div class="hero-card">
+        <div class="row align-items-center">
 
-        <h1 class="hero-title">
-            Requests Waiting For Approval
-        </h1>
+            <div class="col-md-8">
+                <h1 class="hero-title">
+                    Requests Waiting For Approval
+                </h1>
 
-        <p class="hero-subtitle mb-0">
-            Review all pending community requests submitted by users.
-        </p>
+                <p class="hero-subtitle mb-0">
+                    Review all pending community requests submitted by users.
+                </p>
+            </div>
 
-    </div>
+            <div class="col-md-4 d-flex justify-content-md-end mt-4 mt-md-0">
 
+                <div class="total-card text-center">
 
-    <div class="row mb-4">
+                    <div class="total-icon mx-auto">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
 
-        <div class="col-md-4">
+                    <div class="total-label">
+                        Total Pending Requests
+                    </div>
 
-            <div class="total-card">
+                    <div class="total-number">
+                        <?= $totalPending ?>
+                    </div>
 
-                <div class="total-icon">
-                    <i class="bi bi-hourglass-split"></i>
-                </div>
-
-                <div class="total-label">
-                    Total Pending Requests
-                </div>
-
-                <div class="total-number">
-                    <?= $totalPending ?>
                 </div>
 
             </div>
 
         </div>
-
     </div>
 
-
+</div>
     <form method="GET" class="mb-4">
 
         <div class="search-box">
@@ -530,7 +507,6 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
     </div>
 
 </div>
-<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html"; ?>
 </body>
 </html>

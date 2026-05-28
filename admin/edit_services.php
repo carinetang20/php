@@ -3,7 +3,7 @@ session_start();
 include "../db.php";
 include "config.php";
 include "../includes/theme.php";
-
+include "../includes/header.php";
 $id = isset($_POST['id']) ? $_POST['id'] : $_GET['id'];
 
 if(isset($_POST['submit'])){
@@ -39,10 +39,6 @@ $theme = getTheme($conn, $user_id);
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Edit Service</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<link rel="stylesheet" href="../includes/theme.css">
 
 <style>
     @keyframes pageIn{
@@ -239,8 +235,6 @@ textarea.form-control{
     </div>
 
 </div>
-<script src="../includes/theme-toggle.js"></script>
-
 <?php include "../includes/footer.html"; ?>
 
 </body>

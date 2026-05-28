@@ -2,7 +2,7 @@
 session_start();
 include "../db.php";
 include "../includes/theme.php";
-
+include "../includes/header.php";
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
@@ -17,23 +17,9 @@ $theme = getTheme($conn, $user_id);
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../includes/theme.css">
+
 <style>
 
-@keyframes pageIn{
-    from{
-        opacity:0;
-        transform:translateY(25px);
-    }
-
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
 .hero{
     padding:100px 20px 60px;
     text-align:center;
@@ -148,7 +134,6 @@ h2,h5{
         <i class="bi bi-envelope"> cynthia@gmail.com</i>
     
 </div>
-<script src="../includes/theme-toggle.js"></script>
 <?php
 include "../includes/footer.html"
 ?>

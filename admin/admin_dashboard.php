@@ -4,6 +4,7 @@ session_start();
 include "../db.php";
 include "admin_sidebar.php";
 include "../includes/theme.php";
+include "../includes/header.php";
 
 if (!isset($_SESSION['user_id'])){
     header("Location:../auth/login.php");
@@ -66,24 +67,7 @@ $recentRequests = mysqli_query($conn,
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Admin Dashboard</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link rel="stylesheet" href="../includes/theme.css">
 <style>
-
-
-.top-bar{
-    position:sticky;
-    top:0;
-    z-index:999;
-
-    backdrop-filter:blur(18px);
-
-    background:rgba(15,23,42,0.75);
-
-    border-bottom:1px solid rgba(255,255,255,0.06);
-}
 
 .search-box{
     position:relative;
@@ -132,6 +116,8 @@ $recentRequests = mysqli_query($conn,
 .dashboard-hero h1{
     font-weight:800;
     color:#4ade80;
+    font-family:'Pacifico', cursive;
+
 }
 
 .stat-card{
@@ -226,22 +212,6 @@ $recentRequests = mysqli_query($conn,
     transition:0.3s;    
 }
 
-.dark-theme .quick-btn:hover{
-    transform:translateY(-4px);
-    border-color:#22c55e;
-    background:rgba(34,197,94,0.12);
-    color:white;
-}
-
-.light-theme .quick-btn:hover{
-    transform:translateY(-4px);
-    border-color:#22c55e;
-    background:rgba(34,197,94,0.12);
-    color:#0f172a;
-}
-.quick-btn i{
-    color:#4ade80;
-}
 
 .activity-item{
     padding:15px;
@@ -355,9 +325,7 @@ input::placeholder{
 </style>
 </head>
 
-<body>
-
-<div class="top-bar">
+<body class="<?= $theme ?>-theme">    
     <div class="container py-3 d-flex justify-content-between align-items-center">
 
         <div class="d-flex align-items-center gap-3">
@@ -387,7 +355,6 @@ input::placeholder{
         </div>
 
     </div>
-</div>
 
 
 <div class="container py-4">
@@ -500,6 +467,7 @@ input::placeholder{
                 <div class="stat-title">Pending Requests</div>
                 <div class="stat-number"><?= $pendingRequests ?></div>
             </div>
+                </a>
         </div>
 
     </div>
@@ -643,7 +611,6 @@ searchInput.addEventListener("keyup", function(){
 
 </script>
 
-<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html"; ?>
 </body>
 </html>

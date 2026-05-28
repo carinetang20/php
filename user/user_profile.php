@@ -4,7 +4,7 @@ session_start();
 include "../db.php";
 include "../includes/theme.php";
 include "user_sidebar.php";
-
+include "../includes/header.php";
 $user_id = $_SESSION['user_id'] ?? 0;
 $theme = getTheme($conn, $user_id);
 ?>
@@ -16,36 +16,9 @@ $theme = getTheme($conn, $user_id);
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Profile</title>
 
-<link rel="stylesheet" href="../includes/theme.css">
+
 
 <style>
-
-body{
-    min-height:100vh;
-    overflow-x:hidden;
-    overflow-y:auto; 
-
-    position:relative;
-
-    animation:pageIn 0.8s ease;
-
-    transition:
-        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.75s ease;
-}
-
-@keyframes pageIn{
-    from{
-        opacity:0;
-        transform:translateY(25px);
-    }
-
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
-
 body::before{
     content:"";
     position:fixed;
@@ -254,6 +227,5 @@ function changePage(url){
 </script>
 
 <?php include "../includes/footer.html"; ?>
-<script src="../includes/theme-toggle.js"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@ session_start();
 
 include "../db.php";
 include "../includes/theme.php";
+include "../includes/header.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
@@ -56,21 +57,7 @@ $totalServices = mysqli_fetch_row(mysqli_query($conn,
 
 <title>Total Services</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-<link rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-<link rel="stylesheet" href="../includes/theme.css">
-
 <style>
-
-
-
-
-
-
-
 .hero-card{
     padding:35px;
     border-radius:28px;
@@ -351,36 +338,36 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
 
 <div class="container py-4">
 
-
     <div class="hero-card">
 
-        <h1 class="hero-title">
-            Community Services Overview
-        </h1>
+        <div class="row align-items-center">
 
-        <p class="hero-subtitle mb-0">
-            Manage, monitor and review all community services.
-        </p>
+            <div class="col-md-8">
+                <h1 class="hero-title">
+                    Community Services Overview
+                </h1>
 
-    </div>
+                <p class="hero-subtitle mb-0">
+                    Manage, monitor and review all community services.
+                </p>
+            </div>
 
+            <div class="col-md-4 d-flex justify-content-md-end mt-4 mt-md-0">
 
-    <div class="row mb-4">
+                <div class="total-card text-center">
 
-        <div class="col-md-4">
+                    <div class="total-icon mx-auto">
+                        <i class="bi bi-kanban-fill"></i>
+                    </div>
 
-            <div class="total-card">
+                    <div class="total-label">
+                        Total Services
+                    </div>
 
-                <div class="total-icon">
-                    <i class="bi bi-kanban-fill"></i>
-                </div>
+                    <div class="total-number">
+                        <?= $totalServices ?>
+                    </div>
 
-                <div class="total-label">
-                    Total Services
-                </div>
-
-                <div class="total-number">
-                    <?= $totalServices ?>
                 </div>
 
             </div>
@@ -389,7 +376,7 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
 
     </div>
 
-
+</div>
     <form method="GET" class="mb-4">
 
         <div class="search-box">
@@ -439,15 +426,7 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
 
                         </div>
 
-                        <div class="service-actions">
-
-                            <a href="view_service.php?id=<?= $service['id'] ?>"
-                            class="btn-custom btn-view text-decoration-none">
-
-                                <i class="bi bi-eye-fill me-1"></i>
-                                View
-
-                            </a>
+                        <div class="service-actions"> 
 
                             <a href="delete_service.php?id=<?= $service['id'] ?>"
                             class="btn-custom btn-delete text-decoration-none"
@@ -493,7 +472,6 @@ href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.m
     </div>
 
 </div>
-<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html"; ?>
 
 </body>

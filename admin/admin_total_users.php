@@ -3,7 +3,7 @@
 session_start();
 include "../db.php";
 include "../includes/theme.php";
-
+include "../includes/header.php";
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
@@ -30,10 +30,6 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Total Users Dashboard</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link rel="stylesheet" href="../includes/theme.css">
 
 <style>
 
@@ -238,7 +234,6 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
 
 </div>
 
-<script src="../includes/theme-toggle.js"></script>
 <?php
 include "../includes/footer.html";
 ?>

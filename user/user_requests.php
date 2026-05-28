@@ -4,7 +4,7 @@ session_start();
 include "../db.php";
 include "user_sidebar.php";
 include "../includes/theme.php";
-
+include "../includes/header.php";
 $user_id = $_SESSION['user_id'];
 
 $stmt = $conn->prepare("
@@ -28,21 +28,10 @@ $result = $stmt->get_result();
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Requests</title>
 
-<link rel="stylesheet" href="../includes/theme.css">
 <style>
 
 
-@keyframes pageIn{
-    from{
-        opacity:0;
-        transform:translateY(25px);
-    }
 
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
 
 
 .bg-glow{
@@ -290,7 +279,6 @@ if($status == "rejected"){
 </div>
 
 </div>
-<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html"; ?>
 
 </body>

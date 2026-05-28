@@ -2,7 +2,7 @@
 session_start();
 include "../db.php";
 include "../includes/theme.php";
-
+include "../includes/header.php";
 if (!isset($_SESSION['user_id'])) {
     die("Not logged in");
 }
@@ -45,9 +45,7 @@ if (isset($_POST['submit'])) {
 
 <title>Feedback</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<link rel="stylesheet" href="../includes/theme.css">
+
 <style>
 
 
@@ -57,17 +55,6 @@ if (isset($_POST['submit'])) {
     box-sizing:border-box;
 }
 
-@keyframes pageIn{
-    from{
-        opacity:0;
-        transform:translateY(25px);
-    }
-
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
 
 .feedback-card{
     width:100%;
@@ -281,7 +268,7 @@ We value your experience. Help us improve our services.
     ratingRange.addEventListener("input",updateRating);
     updateRating();
 </script>
-<script src="../includes/theme-toggle.js"></script>
+
 <?php include "../includes/footer.html"; ?>
 
 </body>

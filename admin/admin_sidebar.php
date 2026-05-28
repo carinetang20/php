@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 include "../db.php";
-
+include "../includes/header.php";
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
@@ -18,8 +18,6 @@ if (!isset($_SESSION['user_id'])) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Sidebar</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
 <style>
 
@@ -70,6 +68,8 @@ if (!isset($_SESSION['user_id'])) {
     font-weight:800;
     padding-left:20px;
     color:inherit;
+    font-family:'Pacifico', cursive;
+
 }
 
 .sidebar .navbar-brand span{
@@ -96,6 +96,8 @@ if (!isset($_SESSION['user_id'])) {
 .light-theme .sidebar .nav-link:hover{
     background:rgba(16,185,129,0.10);
     transform:translateX(5px);
+    color: #22c55e;
+
 }
 
 .sidebar .nav-link.active{
@@ -246,8 +248,5 @@ function toggleSidebar(){
     document.getElementById("overlay").classList.toggle("active");
 }
 </script>
-
-<script src="../includes/theme-toggle.js"></script>
-
 </body>
 </html>

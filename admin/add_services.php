@@ -3,6 +3,7 @@ session_start();
 
 include "config.php";
 include "../includes/theme.php";
+include "../includes/header.php";
 
 if (!isset($_SESSION['user_id'])) {
     die("Not logged in");
@@ -45,25 +46,7 @@ if (isset($_POST['submit'])) {
 
 <title>Add Service</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-<link rel="stylesheet" href="../includes/theme.css">
-
 <style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
-@keyframes pageIn{
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
-
 
 .service-card{
     width:100%;
@@ -242,7 +225,7 @@ textarea{
     </div>
 
 </div>
-<script src="../includes/theme-toggle.js"></script>
+
 <?php include "../includes/footer.html"; ?>
 </body>
 </html>

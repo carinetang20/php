@@ -3,6 +3,7 @@ session_start();
 
 include "../db.php";
 include "../includes/theme.php";
+include "../includes/header.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
@@ -73,15 +74,6 @@ $totalApproved = mysqli_fetch_row(mysqli_query(
 content="width=device-width, initial-scale=1.0">
 
 <title>Approved Requests</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-rel="stylesheet">
-
-<link rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-<link rel="stylesheet"
-href="../includes/theme.css">
 
 <style>
 
@@ -355,55 +347,42 @@ href="../includes/theme.css">
     <i class="bi bi-arrow-left"></i>
 </a>
 
-    <div class="container d-flex
-    justify-content-between align-items-center">
-
-        <div class="d-flex align-items-center gap-3">
-
-            <i class="bi bi-check-circle-fill
-            fs-2 text-success"></i>
-
-            <h4 class="m-0">
-                Approved Requests
-            </h4>
-
-        </div>
-
-    </div>
-
+        
 
 <div class="container py-4">
 
-
     <div class="hero-card">
 
-        <h1 class="hero-title">
-            Approved Community Requests
-        </h1>
+        <div class="row align-items-center">
 
-        <p class="hero-subtitle mb-0">
-            Monitor all approved service requests.
-        </p>
+            <div class="col-md-8">
 
-    </div>
+                <h1 class="hero-title">
+                    Approved Requests
+                </h1>
 
+                <p class="hero-subtitle mb-0">
+                    Monitor all approved service requests.
+                </p>
 
-    <div class="row mb-4">
+            </div>
 
-        <div class="col-md-4">
+            <div class="col-md-4 d-flex justify-content-md-end mt-4 mt-md-0">
 
-            <div class="total-card">
+                <div class="total-card text-center">
 
-                <div class="total-icon">
-                    <i class="bi bi-check-circle-fill"></i>
-                </div>
+                    <div class="total-icon mx-auto">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
 
-                <div class="total-label">
-                    Total Approved Requests
-                </div>
+                    <div class="total-label">
+                        Total Approved Requests
+                    </div>
 
-                <div class="total-number">
-                    <?= $totalApproved ?>
+                    <div class="total-number">
+                        <?= $totalApproved ?>
+                    </div>
+
                 </div>
 
             </div>
@@ -411,6 +390,8 @@ href="../includes/theme.css">
         </div>
 
     </div>
+
+</div>
 
 
     <form method="GET" class="mb-4">
@@ -538,7 +519,6 @@ href="../includes/theme.css">
     </div>
 
 </div>
-<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html"; ?>
 
 </body>

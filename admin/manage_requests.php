@@ -3,6 +3,7 @@ session_start();
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 include "../db.php";
+include "../includes/header.php";
 if (isset($_GET['action']) && isset($_GET['id'])) {
 
     $id = (int) $_GET['id'];
@@ -77,23 +78,11 @@ $stmt->bind_param("sss", $like, $like,$like);
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Request Management</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link rel="stylesheet" href="../includes/theme.css">
+
 
 <style>
 
-@keyframes pageIn{
-    from{
-        opacity:0;
-        transform:translateY(25px);
-    }
 
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
 .hero-section{
     border-radius:30px;
     padding:55px;
@@ -379,8 +368,6 @@ alert("<?= htmlspecialchars($_GET['msg']) ?>");
     </div>
 
 </div>
-
-<script src="../includes/theme-toggle.js"></script>
 <?php include "../includes/footer.html";?>
 
 </body>

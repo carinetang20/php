@@ -6,6 +6,7 @@ ini_set('display_errors', 1);
 include "admin_sidebar.php";
 include "../db.php";
 include "../includes/theme.php";
+include "../includes/header.php";
 $feedback = $conn->query("
     SELECT feedback.*, users.firstName, users.lastName
     FROM feedback
@@ -36,17 +37,9 @@ if (isset($_POST['reply_btn'])) {
 <!DOCTYPE html>
 <html>
 <head>
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<link rel="stylesheet" href="../includes/theme.css">
+
 <style>
-@keyframes pageIn{
-    to{
-        opacity:1;
-        transform: translateY(0);
-    }
-}
+
 .bg-glow{
     position:fixed;
     inset:-120px;
@@ -261,7 +254,6 @@ if (isset($_POST['reply_btn'])) {
 
 
 </div>
-<script src="../includes/theme-toggle.js"></script>
 
 <?php
 include "../includes/footer.html";

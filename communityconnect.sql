@@ -12,7 +12,6 @@ CREATE TABLE users (
   email VARCHAR(100),
   password VARCHAR(255),
   role ENUM('user','admin') DEFAULT 'user',
-  name VARCHAR(100) NOT NULL,
   profile_picture VARCHAR(255),
   firstName VARCHAR(100),
   lastName VARCHAR(100),

@@ -265,6 +265,9 @@ $stmt->bind_param("sss", $like, $like,$like);
     border:1px dashed rgba(15,23,42,0.2);
     color:#475569;
 }
+h1{
+    font-family:'Pacifico', cursive;
+}
 
 </style>
 </head>

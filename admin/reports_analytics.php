@@ -160,7 +160,9 @@ canvas{
     width:100% !important;
     height:360px !important;
 }
-
+h2{
+    font-family:'Pacifico', cursive;
+}
 </style>
 </head>
 

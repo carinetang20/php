@@ -36,6 +36,7 @@ if (isset($_POST['reply_btn'])) {
 <!DOCTYPE html>
 <html>
 <head>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link rel="stylesheet" href="../includes/theme.css">
@@ -56,12 +57,23 @@ if (isset($_POST['reply_btn'])) {
         radial-gradient(circle at 50% 80%, rgba(34,197,94,0.18), transparent 40%);
     filter:blur(100px);
 }
-h6{
+.dark-theme.h6{
     color:white;
+}
+.light-theme.h6{
+    color:black;
 }
 .page-title{
     font-weight:800;
     margin-bottom:25px;
+    font-family:'Pacifico', cursive;
+}
+.light-theme.page-title{
+    color:black;
+
+}
+.dark-theme.page-title{
+    color:white;
 }
 
 .card-glass{
@@ -150,12 +162,31 @@ h6{
     min-width:40px;
     text-align:right;
 }
+.btn.btn-outline-light{
+    width:40px;
+    margin-left: auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:10px;
+}
+
+.btn i.bi {
+    transition: 0.2s ease;
+}
+
+.light-theme .btn i.bi {
+    color: #111;
+}
+
+.dark-theme .btn i.bi {
+    color: #fff;
+}
 
 </style>
 </head>
 
-<body>
-
+<body class="<?= htmlspecialchars($theme) ?>-theme">
 <div class="bg-glow"></div>
 
 <div class="container py-5">
@@ -202,18 +233,7 @@ h6{
             <p class="mt-3 mb-0">
                 <?= htmlspecialchars($row['message']) ?>
             </p>
-            <a href="reply_feedback.php?id=<?= $row['id'] ?>" 
-   class="btn btn-success">
-    <i class="bi bi-chat-dots"></i>
-</a>
-        </div>
-
-    <?php endwhile; ?>
-
-<?php else: ?>
-    <p class="text-secondary">No feedback yet.</p>
-<?php endif; ?>
-<?php if (!empty($row['admin_reply'])): ?>
+            <?php if (!empty($row['admin_reply'])): ?>
     <div class="mt-3 p-3 rounded"
          style="background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3);">
 
@@ -227,6 +247,18 @@ h6{
         </small>
     </div>
 <?php endif; ?>
+            <a href="reply_feedback.php?id=<?= $row['id'] ?>" 
+   class="btn btn-outline-light">
+    <i class="bi bi-chat-dots"></i>
+</a>
+        </div>
+
+    <?php endwhile; ?>
+
+<?php else: ?>
+    <p class="text-secondary">No feedback yet.</p>
+<?php endif; ?>
+
 
 </div>
 <script src="../includes/theme-toggle.js"></script>

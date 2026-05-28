@@ -90,6 +90,7 @@ if (!isset($_SESSION['user_id'])) {
 .dark-theme .sidebar .nav-link:hover{
     background:rgba(34,197,94,0.15);
     transform:translateX(5px);
+    color: #22c55e;
 }
 
 .light-theme .sidebar .nav-link:hover{

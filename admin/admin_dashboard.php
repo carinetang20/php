@@ -559,20 +559,14 @@ input::placeholder{
 
         <h5 class="mb-4">Recent Activity</h5>
 
-        <div class="activity-item"
-        onclick="window.location.href='admin_approved_requests.php'">
-
-            <i class="bi bi-check-circle-fill text-success me-2"></i>
-            Approved Request
-
-        </div>
+        
 
 
         <div class="activity-item"
         onclick="window.location.href='recently_deleted.php'">
 
             <i class="bi bi-trash-fill text-danger me-2"></i>
-            Recently deleted services
+            Recently Deleted Services
 
         </div>
 

@@ -137,11 +137,6 @@ $totalRejected = mysqli_fetch_row(mysqli_query(
     font-weight:800;
 }
 
-.search-wrap{
-    max-width:900px;
-    margin:0 auto 25px auto;
-}
-
 .search-box{
     position:relative;
     width:100%;
@@ -149,24 +144,37 @@ $totalRejected = mysqli_fetch_row(mysqli_query(
 
 .search-box input{
     width:100%;
+
     padding:14px 50px 14px 18px;
+
     border:none;
     outline:none;
+
     border-radius:18px;
+
     background:rgba(255,255,255,0.06);
+
     border:1px solid rgba(255,255,255,0.08);
+
     color:white;
+}
+
+.search-box input:focus{
+    border-color:#22c55e;
+
+    box-shadow:0 0 15px rgba(34,197,94,0.2);
 }
 
 .search-box i{
     position:absolute;
+
     right:18px;
     top:50%;
-    transform:translateY(-50%);
-    color:#f87171;
-}
 
-.request-card{
+    transform:translateY(-50%);
+
+    color:#4ade80;
+}.request-card{
     padding:24px;
     border-radius:24px;
     background:rgba(255,255,255,0.05);
@@ -275,7 +283,7 @@ $totalRejected = mysqli_fetch_row(mysqli_query(
 </div>
 
 <div class="container">
-    <div class="search-wrap">
+    
         <form method="GET">
             <div class="search-box">
                 <input type="text"
@@ -285,7 +293,6 @@ $totalRejected = mysqli_fetch_row(mysqli_query(
                 <i class="bi bi-search"></i>
             </div>
         </form>
-    </div>
 </div>
 
 <div class="container pb-5">

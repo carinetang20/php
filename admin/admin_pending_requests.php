@@ -134,12 +134,37 @@ $totalPending = mysqli_fetch_row(mysqli_query(
 
 .search-box input{
     width:100%;
+
     padding:14px 50px 14px 18px;
+
     border:none;
     outline:none;
+
     border-radius:18px;
+
+    background:rgba(255,255,255,0.06);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    color:white;
 }
 
+.search-box input:focus{
+    border-color:#22c55e;
+
+    box-shadow:0 0 15px rgba(34,197,94,0.2);
+}
+
+.search-box i{
+    position:absolute;
+
+    right:18px;
+    top:50%;
+
+    transform:translateY(-50%);
+
+    color:#4ade80;
+}
 .request-card{
     padding:24px;
     border-radius:24px;
@@ -276,15 +301,17 @@ $totalPending = mysqli_fetch_row(mysqli_query(
     </div>
 </div>
 
-<div class="container pb-3">
-    <div class="search-box">
+<div class="container">
+    
         <form method="GET">
-            <input type="text"
-                name="search"
-                placeholder="Search requests..."
-                value="<?= htmlspecialchars($search) ?>">
+            <div class="search-box">
+                <input type="text"
+                       name="search"
+                       placeholder="Search rejected requests..."
+                       value="<?= htmlspecialchars($search) ?>">
+                <i class="bi bi-search"></i>
+            </div>
         </form>
-    </div>
 </div>
 
 <div class="container pb-5">

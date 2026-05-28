@@ -295,11 +295,6 @@ content="width=device-width, initial-scale=1.0">
     color:white;
 }
 
-
-
-
-
-
 .light-theme{
     color:#0f172a;
 }

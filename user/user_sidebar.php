@@ -85,9 +85,8 @@ $theme = getTheme($conn, $user_id);
 
     font-size:1.4rem;
     font-weight:800;
-
-    padding-left:20px;
-
+    padding-left:20px; 
+    font-family:'Pacifico', cursive;
     color:inherit;
 }
 
@@ -148,8 +147,6 @@ $theme = getTheme($conn, $user_id);
 
     color:white;
 }
-
-
 
 .toggle-btn{
 
@@ -223,19 +220,16 @@ $theme = getTheme($conn, $user_id);
     opacity:1;
     visibility:visible;
 }
-
-
-
 .theme-btn{
-
     margin:10px 15px;
 }
+
+
 
 </style>
 </head>
 
-<body class="<?= bodyTheme($theme) ?>">
-
+<body class="<?= $theme ?>-theme">
 <button class="toggle-btn" onclick="toggleSidebar()">
 
     <i class="bi bi-list"></i>
@@ -247,34 +241,11 @@ $theme = getTheme($conn, $user_id);
     id="overlay"
     onclick="toggleSidebar()">
 </div>
-
 <div class="sidebar" id="sidebar">
-
-    <a class="navbar-brand d-block mt-4 mb-4" href="#">
-
-        Community <span>Connect</span>
-
-    </a>
-
-    <div class="theme-btn">
-
-        <a
-            href="#"
-            class="nav-link"
-            onclick="toggleTheme()">
-
-            <i
-                id="themeIcon"
-                class="bi <?= ($theme === 'dark')
-                    ? 'bi-moon-stars-fill'
-                    : 'bi-sun-fill'; ?>">
-            </i>
-
-            Toggle Theme
-
-        </a>
-
-    </div>
+<div class="navbar-brand"> 
+    Community <span>Connect</span>
+</div>
+   
 
     <ul class="nav flex-column">
 
@@ -316,6 +287,27 @@ $theme = getTheme($conn, $user_id);
 
             </a>
         </li>
+
+         <div class="theme-btn">
+
+        <a
+            href="#"
+            class="nav-link"
+            onclick="toggleTheme()">
+
+            <i
+                id="themeIcon"
+                class="bi <?= ($theme === 'dark')
+                    ? 'bi-moon-stars-fill'
+                    : 'bi-sun-fill'; ?>">
+            </i>
+
+            Toggle Theme
+
+        </a>
+
+    </div>
+
 
     </ul>
 

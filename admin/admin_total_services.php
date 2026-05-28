@@ -252,14 +252,7 @@ $totalServices = mysqli_fetch_row(mysqli_query($conn,
     <i class="bi bi-arrow-left"></i>
 </a>
 
-<div class="container d-flex justify-content-between align-items-center">
 
-    <div class="d-flex align-items-center gap-3">
-        <i class="bi bi-kanban-fill fs-2 text-success"></i>
-        <h4 class="m-0">Total Services</h4>
-    </div>
-
-</div>
 
 <div class="container py-4">
 

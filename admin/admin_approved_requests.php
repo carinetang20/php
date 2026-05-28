@@ -295,15 +295,9 @@ content="width=device-width, initial-scale=1.0">
     color:white;
 }
 
-.btn-delete{
-    background:rgba(239,68,68,0.15);
-    color:#f87171;
-}
 
-.btn-delete:hover{
-    background:#ef4444;
-    color:white;
-}
+
+
 
 
 .light-theme{
@@ -394,7 +388,7 @@ content="width=device-width, initial-scale=1.0">
 </div>
 
 
-    <form method="GET" class="mb-4">
+    <form method="GET" class="container py-5">
 
         <div class="search-box">
 
@@ -409,7 +403,7 @@ content="width=device-width, initial-scale=1.0">
 
     </form>
 
-
+<div class="container py-5">
     <div class="row g-4">
 
         <?php if(mysqli_num_rows($requests) > 0): ?>
@@ -431,7 +425,7 @@ content="width=device-width, initial-scale=1.0">
 
                         <div class="request-service">
 
-                            <i class="bi bi-kanban-fill me-2"></i>
+                            <i class="bi bi-kanban me-2"></i>
 
                             <?= htmlspecialchars(
                                 $req['service_title']
@@ -461,37 +455,11 @@ content="width=device-width, initial-scale=1.0">
 
                             Approved
 
-                        </div>
-
-                        <div class="mt-4 d-flex gap-2">
-
-                            <a href="view_request.php?id=<?= $req['id'] ?>"
-                            class="btn-custom btn-view
-                            text-decoration-none">
-
-                                <i class="bi bi-eye-fill me-1"></i>
-                                View
-
-                            </a>
-
-                            <a href="delete_request.php?id=<?= $req['id'] ?>"
-                            class="btn-custom btn-delete
-                            text-decoration-none"
-
-                            onclick="return confirm(
-                            'Delete this request?')">
-
-                                <i class="bi bi-trash-fill me-1"></i>
-                                Delete
-
-                            </a>
-
-                        </div>
-
+                        </div> 
                     </div>
+                            </div>
 
-                </div>
-
+       
             <?php endwhile; ?>
 
         <?php else: ?>

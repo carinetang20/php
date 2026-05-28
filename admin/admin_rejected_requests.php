@@ -1,12 +1,10 @@
 <?php
 session_start();
 
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
 include "../db.php";
 include "../includes/theme.php";
 include "../includes/header.php";
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
@@ -15,26 +13,50 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 $theme = strtolower(trim(getTheme($conn, $user_id)));
 
-$query = "
-    SELECT 
-        r.*,
-        u.firstName,
-        u.lastName,
-        s.title AS service_title
-    FROM requests r
-    LEFT JOIN users u ON r.user_id = u.id
-    LEFT JOIN services s ON r.service_id = s.id
-    WHERE r.status = 'rejected'
-    ORDER BY r.id DESC
-";
+$search = "";
 
-$result = mysqli_query($conn, $query);
-
-if (!$result) {
-    die("Query Failed: " . mysqli_error($conn));
+if (isset($_GET['search'])) {
+    $search = trim($_GET['search']);
 }
 
-$totalRejected = mysqli_num_rows($result);
+if (!empty($search)) {
+
+    $likeSearch = "%$search%";
+
+    $stmt = $conn->prepare("
+        SELECT r.*, u.firstName, u.lastName, s.title AS service_title
+        FROM requests r
+        LEFT JOIN users u ON r.user_id = u.id
+        LEFT JOIN services s ON r.service_id = s.id
+        WHERE r.status='rejected'
+        AND (
+            u.firstName LIKE ?
+            OR u.lastName LIKE ?
+            OR s.title LIKE ?
+        )
+        ORDER BY r.id DESC
+    ");
+
+    $stmt->bind_param("sss", $likeSearch, $likeSearch, $likeSearch);
+    $stmt->execute();
+    $requests = $stmt->get_result();
+
+} else {
+
+    $requests = mysqli_query($conn, "
+        SELECT r.*, u.firstName, u.lastName, s.title AS service_title
+        FROM requests r
+        LEFT JOIN users u ON r.user_id = u.id
+        LEFT JOIN services s ON r.service_id = s.id
+        WHERE r.status='rejected'
+        ORDER BY r.id DESC
+    ");
+}
+
+$totalRejected = mysqli_fetch_row(mysqli_query(
+    $conn,
+    "SELECT COUNT(*) FROM requests WHERE status='rejected'"
+))[0] ?? 0;
 ?>
 
 <!DOCTYPE html>
@@ -42,168 +64,286 @@ $totalRejected = mysqli_num_rows($result);
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Rejected Requests</title>
 
 <style>
 
-
-.hero{
+.hero-card{
     padding:35px;
-    border-radius:25px;
-    margin-bottom:30px;
-}
-
-.dark-theme .hero{
+    border-radius:28px;
+    margin-bottom:25px;
     background:rgba(255,255,255,0.05);
-    border:1px solid rgba(255,255,255,0.08);
-    color:white;
+    border:1px solid rgba(239,68,68,0.14);
+    backdrop-filter:blur(18px);
+    position:relative;
+    overflow:hidden;
 }
 
-.light-theme .hero{
-    background:white;
-    border:1px solid rgba(0,0,0,0.08);
-    color:#0f172a;
+.hero-card::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:3px;
+    background:linear-gradient(90deg, transparent, #ef4444, #f87171, transparent);
 }
 
-.stats{
-    font-size:2.5rem;
+.hero-title{
+    font-size:2.2rem;
     font-weight:800;
-    color:#ef4444;
+    color:#f87171;
 }
 
-.req-card{
-    border-radius:22px;
-    padding:20px;
-    transition:0.3s ease;
+.hero-subtitle{
+    color:#94a3b8;
 }
 
-.dark-theme .req-card{
+.total-card{
+    padding:28px;
+    border-radius:24px;
     background:rgba(255,255,255,0.05);
-    border:1px solid rgba(255,255,255,0.08);
-    color:white;
+    border:1px solid rgba(239,68,68,0.14);
+    backdrop-filter:blur(18px);
+    transition:0.35s ease;
 }
 
-.light-theme .req-card{
-    background:white;
-    border:1px solid rgba(0,0,0,0.08);
-    color:#0f172a;
-}
-
-.req-card:hover{
+.total-card:hover{
     transform:translateY(-6px);
+    box-shadow:0 0 28px rgba(239,68,68,0.18);
     border-color:#ef4444;
 }
 
-.user-name{
-    font-weight:700;
-    font-size:1.1rem;
+.total-icon{
+    width:70px;
+    height:70px;
+    border-radius:20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:18px;
+    font-size:1.8rem;
+    background:rgba(239,68,68,0.15);
+    color:#f87171;
 }
 
-.sub-text{
-    font-size:0.9rem;
-    opacity:0.7;
+.total-label{
+    font-size:1rem;
+    font-weight:600;
+}
+
+.total-number{
+    font-size:2.5rem;
+    font-weight:800;
+}
+
+.search-wrap{
+    max-width:900px;
+    margin:0 auto 25px auto;
+}
+
+.search-box{
+    position:relative;
+    width:100%;
+}
+
+.search-box input{
+    width:100%;
+    padding:14px 50px 14px 18px;
+    border:none;
+    outline:none;
+    border-radius:18px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.08);
+    color:white;
+}
+
+.search-box i{
+    position:absolute;
+    right:18px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#f87171;
+}
+
+.request-card{
+    padding:24px;
+    border-radius:24px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    backdrop-filter:blur(18px);
+    transition:0.35s ease;
+    height:100%;
+}
+
+.request-card:hover{
+    transform:translateY(-6px);
+    border-color:#ef4444;
+    box-shadow:0 0 25px rgba(239,68,68,0.16);
+}
+
+.request-name{
+    font-size:1.2rem;
+    font-weight:700;
     margin-bottom:10px;
 }
 
-.info{
-    font-size:0.9rem;
-    padding:8px 12px;
-    border-radius:12px;
-    margin-top:8px;
+.request-service{
+    color:#94a3b8;
+    margin-bottom:15px;
 }
 
-.dark-theme .info{
-    background:rgba(255,255,255,0.04);
+.request-info{
+    margin-bottom:8px;
+    font-size:0.95rem;
 }
 
-.light-theme .info{
-    background:rgba(0,0,0,0.04);
-}
-
-.badge-rejected{
+.rejected-badge{
     display:inline-block;
-    margin-top:10px;
-    padding:6px 12px;
-    border-radius:20px;
-    font-size:0.8rem;
-    font-weight:600;
-    background:rgba(239,68,68,0.2);
-    color:#ef4444;
+    margin-top:12px;
+    padding:8px 16px;
+    border-radius:50px;
+    background:rgba(239,68,68,0.15);
+    color:#f87171;
+    font-size:0.85rem;
+    font-weight:700;
+}
+
+.empty-box{
+    text-align:center;
+    padding:60px 20px;
+    border-radius:24px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+}
+
+.empty-box i{
+    font-size:4rem;
+    color:#f87171;
+}
+
+.light-theme{
+    color:#0f172a;
+}
+
+.light-theme .request-service,
+.light-theme .hero-subtitle{
+    color:#475569;
+}
+
+.light-theme .search-box input{
+    color:#0f172a;
+    background:rgba(255,255,255,0.85);
 }
 
 </style>
 </head>
 
 <body class="<?= $theme ?>-theme">
+
 <a href="admin_dashboard.php" class="back-btn ms-5 mt-5">
     <i class="bi bi-arrow-left"></i>
 </a>
-<div class="container py-5">
 
-    <div class="hero text-center">
-        <h2 class="mb-2">Rejected Requests</h2>
-        <div class="stats"><?= $totalRejected ?></div>
-        <p class="mb-0">All rejected service requests</p>
+<div class="container py-4">
+
+    <div class="hero-card">
+        <div class="row align-items-center">
+
+            <div class="col-md-8">
+                <h1 class="hero-title">Rejected Requests</h1>
+                <p class="hero-subtitle mb-0">
+                    Monitor all rejected service requests.
+                </p>
+            </div>
+
+            <div class="col-md-4 d-flex justify-content-md-end mt-4 mt-md-0">
+
+                <div class="total-card text-center">
+                    <div class="total-icon mx-auto">
+                        <i class="bi bi-x-circle-fill"></i>
+                    </div>
+                    <div class="total-label">Total Rejected Requests</div>
+                    <div class="total-number"><?= $totalRejected ?></div>
+                </div>
+
+            </div>
+
+        </div>
     </div>
 
+</div>
+
+<div class="container">
+    <div class="search-wrap">
+        <form method="GET">
+            <div class="search-box">
+                <input type="text"
+                       name="search"
+                       placeholder="Search rejected requests..."
+                       value="<?= htmlspecialchars($search) ?>">
+                <i class="bi bi-search"></i>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="container pb-5">
     <div class="row g-4">
 
-        <?php if ($totalRejected > 0): ?>
+        <?php if(mysqli_num_rows($requests) > 0): ?>
 
-            <?php while ($row = mysqli_fetch_assoc($result)) { ?>
+            <?php while($row = mysqli_fetch_assoc($requests)): ?>
 
                 <div class="col-md-6 col-lg-4">
 
-                    <div class="req-card">
+                    <div class="request-card">
 
-                        <div class="user-name">
+                        <div class="request-name">
                             <?= htmlspecialchars($row['firstName'].' '.$row['lastName']) ?>
                         </div>
 
-                        <div class="sub-text">
-                            <i class="bi bi-envelope me-1"></i>
-                            User Request
-                        </div>
-
-                        <div class="info">
-                            <i class="bi bi-briefcase me-1"></i>
+                        <div class="request-service">
+                            <i class="bi bi-kanban-fill me-2"></i>
                             <?= htmlspecialchars($row['service_title'] ?? 'No service') ?>
                         </div>
 
-                        <div class="info">
-                            <i class="bi bi-calendar me-1"></i>
-                            <?php 
-                                if (!empty($row['rejected_at'])) {
-                                    echo date("d M Y h:i A", strtotime($row['rejected_at']));
-                                } else {
-                                    echo "Rejected time not recorded";
-                                }
-                            ?>
+                        <div class="request-info">
+                            <strong>Email:</strong>
+                            <?= htmlspecialchars($row['email']) ?>
                         </div>
 
-                        <span class="badge-rejected">
+                        <div class="request-info">
+                            <strong>Phone:</strong>
+                            <?= htmlspecialchars($row['phone']) ?>
+                        </div>
+
+                        <div class="rejected-badge">
+                            <i class="bi bi-x-circle-fill me-1"></i>
                             Rejected
-                        </span>
+                        </div>
 
                     </div>
 
                 </div>
 
-            <?php } ?>
+            <?php endwhile; ?>
 
         <?php else: ?>
 
-            <div class="col-12 text-center">
-                <h4>No Rejected Requests</h4>
+            <div class="col-12">
+                <div class="empty-box">
+                    <i class="bi bi-folder-x"></i>
+                    <h3 class="mt-3">No Rejected Requests Found</h3>
+                    <p class="text-secondary">No matching rejected requests available.</p>
+                </div>
             </div>
 
         <?php endif; ?>
 
     </div>
-
 </div>
-<?php include "../includes/footer.html"; ?>
 
+<?php include "../includes/footer.html"; ?>
 </body>
 </html>

@@ -15,11 +15,7 @@ $theme = strtolower(trim(getTheme($conn, $user_id)));
 $totalUsersQuery = $conn->query("SELECT COUNT(*) AS total_users FROM users");
 $totalUsers = $totalUsersQuery->fetch_assoc()['total_users'];
 
-$totalAdminsQuery = $conn->query("SELECT COUNT(*) AS total_admins FROM users WHERE role='admin'");
-$totalAdmins = $totalAdminsQuery->fetch_assoc()['total_admins'];
 
-$totalNormalUsersQuery = $conn->query("SELECT COUNT(*) AS total_normal_users FROM users WHERE role='user'");
-$totalNormalUsers = $totalNormalUsersQuery->fetch_assoc()['total_normal_users'];
 
 $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
 ?>
@@ -175,18 +171,6 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="dashboard-card">
-                <div class="stat-icon">
-                    <i class="bi bi-shield-lock-fill"></i>
-                </div>
-
-                <h5 class="title">Admins</h5>
-                <div class="stat-number">
-                    <?= $totalAdmins ?>
-                </div>
-            </div>
-        </div>
 
         
 

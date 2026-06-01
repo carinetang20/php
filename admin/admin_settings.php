@@ -82,7 +82,7 @@ body{
 .light-theme .glass{
     background:rgba(255,255,255,0.92);
     border:1px solid rgba(15,23,42,0.08);
-    color:#0f172a;
+    color: #22c55e;
 }
 
 .glass:hover{
@@ -98,6 +98,7 @@ body{
     display:flex;
     gap:10px;
     align-items:center;
+    
 }
 
 .dark-theme .section-title{
@@ -105,7 +106,7 @@ body{
 }
 
 .light-theme .section-title{
-    color:#0f172a;
+    color: #22c55e;
 }
 
 

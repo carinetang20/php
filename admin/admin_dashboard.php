@@ -71,22 +71,26 @@ $recentRequests = mysqli_query($conn,
 
 .search-box{
     position:relative;
-    width:320px;
+    border-radius:16px;
+    width:500px;
+   
 }
 
 .search-box input{
     width:100%;
     padding:12px 45px 12px 16px;
-
     border:none;
     outline:none;
-
     border-radius:16px;
 
     background:rgba(255,255,255,0.06);
-    color:white;
-
     border:1px solid rgba(255,255,255,0.08);
+}
+.dark-theme.search-box input {
+    color:white;
+}
+.light-theme.search-box input {
+    color:black;
 }
 
 .search-box input:focus{
@@ -243,14 +247,11 @@ $recentRequests = mysqli_query($conn,
     display:flex;
     align-items:center;
     justify-content:center;
-
     border-radius:16px;
-
     text-decoration:none;
-    color:white;
+    color:#22c55e;
 
     background:rgba(255,255,255,0.06);
-
     transition:0.3s;
 }
 
@@ -473,36 +474,7 @@ input::placeholder{
     </div>
 
 
-    <div class="row mt-4">
-
-        <div class="col-lg-6">
-
-            <div class="glass-box">
-
-                <h5 class="mb-4">Recent Users</h5>
-
-                <table class="table-dark-custom">
-
-                    <?php while($user = mysqli_fetch_assoc($recentUsers)): ?>
-
-                    <tr class="searchable">
-                        <td>
-                            <i class="bi bi-person-circle text-success me-2"></i>
-                            <?= $user['firstName'] . " " . $user['lastName'] ?>
-                        </td>
-
-                        <td class="text-secondary">
-                            <?= $user['email'] ?>
-                        </td>
-                    </tr>
-
-                    <?php endwhile; ?>
-
-                </table>
-
-            </div>
-
-        </div>
+    
 
 
         <div class="col-lg-6">

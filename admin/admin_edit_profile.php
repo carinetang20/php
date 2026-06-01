@@ -68,8 +68,6 @@ if (isset($_POST['submit'])) {
 
 <style>
 
-
-
 .card{
     background: rgba(255,255,255,0.06);
     backdrop-filter: blur(18px);

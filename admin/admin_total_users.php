@@ -1,9 +1,9 @@
-
 <?php
 session_start();
 include "../db.php";
 include "../includes/theme.php";
 include "../includes/header.php";
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
@@ -15,13 +15,12 @@ $theme = strtolower(trim(getTheme($conn, $user_id)));
 $totalUsersQuery = $conn->query("SELECT COUNT(*) AS total_users FROM users");
 $totalUsers = $totalUsersQuery->fetch_assoc()['total_users'];
 
-
-
 $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,6 +33,7 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
     z-index:2;
 }
 
+/* CARD */
 .dashboard-card{
     border-radius:24px;
     padding:30px;
@@ -59,16 +59,7 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
     transform: translateY(-5px);
 }
 
-.dashboard-card::before{
-    content:"";
-    position:absolute;
-    top:0;
-    left:0;
-    width:100%;
-    height:3px;
-    background: linear-gradient(90deg,#22c55e,#14b8a6,#06b6d4);
-}
-
+/* ICON */
 .stat-icon{
     width:70px;
     height:70px;
@@ -90,65 +81,78 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
     font-weight:800;
 }
 
-.dark-theme .stat-number,
+/* TEXT */
 .dark-theme .title,
 .dark-theme th,
 .dark-theme td{
     color:white;
-    
 }
 
-.light-theme .stat-number,
 .light-theme .title,
 .light-theme th,
 .light-theme td{
     color:#0f172a;
-    
 }
 
-.table-container{
-    margin-top:40px;
-    border-radius:24px;
-    overflow:hidden;
+/* GRID FOR USER CARDS */
+.user-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:20px;
+    margin-top:20px;
+}
+
+/* USER CARD */
+.user-card{
+    padding:20px;
+    border-radius:18px;
     backdrop-filter: blur(18px);
+    transition:0.3s ease;
 }
 
-.dark-theme .table-container{
+.dark-theme .user-card{
     background: rgba(255,255,255,0.06);
     border:1px solid rgba(255,255,255,0.10);
 }
 
-.light-theme .table-container{
+.light-theme .user-card{
     background: rgba(255,255,255,0.88);
     border:1px solid rgba(15,23,42,0.08);
 }
 
-.table{
-    margin:0;
+.user-card:hover{
+    transform: translateY(-5px);
 }
 
-.table th{
-    font-weight:700;
+/* BADGE */
+.role-badge{
+    display:inline-block;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:600;
+    margin-top:8px;
 }
 
-@keyframes pageIn{
-    from{
-        opacity:0;
-        transform:translateY(20px);
-    }
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
+.dark-theme .role-badge{
+    background: rgba(34,197,94,0.15);
+    color:#86efac;
+}
+
+.light-theme .role-badge{
+    background: rgba(34,197,94,0.12);
+    color:#166534;
 }
 
 </style>
 </head>
 
 <body class="<?= $theme ?>-theme">
+
 <a href="admin_dashboard.php" class="back-btn ms-5 mt-5">
     <i class="bi bi-arrow-left"></i>
 </a>
+
 <div class="container py-5">
 
     <h2 class="title mb-5 fw-bold">
@@ -156,8 +160,8 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
         Total Users
     </h2>
 
+    <!-- TOTAL USERS CARD -->
     <div class="row g-4">
-
         <div class="col-md-4">
             <div class="dashboard-card">
                 <div class="stat-icon">
@@ -165,63 +169,51 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
                 </div>
 
                 <h5 class="title">Total Users</h5>
+
                 <div class="stat-number">
                     <?= $totalUsers ?>
                 </div>
             </div>
         </div>
-
-
-        
-
     </div>
 
-
-    <div class="table-container mt-5 p-4">
+    <!-- LATEST USERS (CARD VIEW) -->
+    <div class="mt-5">
 
         <h4 class="title mb-4">
             <i class="bi bi-clock-history me-2"></i>
             Latest Registered Users
         </h4>
 
-        <div class="table-responsive">
-            <table class="table align-middle">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Role</th>
-                    </tr>
-                </thead>
+        <div class="user-grid">
 
-                <tbody>
+            <?php while($row = $latestUsers->fetch_assoc()): ?>
 
-                <?php while($row = $latestUsers->fetch_assoc()): ?>
+                <div class="user-card">
 
-                    <tr>
-                        <td><?= $row['id'] ?></td>
-                        <td>
-                            <?= htmlspecialchars($row['firstName'] . ' ' . $row['lastName']) ?>
-                        </td>
-                        <td><?= htmlspecialchars($row['email']) ?></td>
-                        <td><?= htmlspecialchars($row['role']) ?></td>
-                    </tr>
+                    <h5 class="title mb-2">
+                        <?= htmlspecialchars($row['firstName'] . ' ' . $row['lastName']) ?>
+                    </h5>
 
-                <?php endwhile; ?>
+                    <div>
+                        📧 <?= htmlspecialchars($row['email']) ?>
+                    </div>
 
-                </tbody>
-            </table>
+                    <div class="role-badge">
+                        <?= htmlspecialchars($row['role']) ?>
+                    </div>
+
+                </div>
+
+            <?php endwhile; ?>
+
         </div>
 
     </div>
 
 </div>
 
-<?php
-include "../includes/footer.html";
-?>
+<?php include "../includes/footer.html"; ?>
+
 </body>
 </html>
-
-

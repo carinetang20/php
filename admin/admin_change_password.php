@@ -135,9 +135,21 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     color:inherit;
 }
 
+.dark-theme .form-control{
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color:white;
+}
+
+.light-theme .form-control{
+    background: rgba(255,255,255,0.90);
+    border: 1px solid rgba(15,23,42,0.15);
+    color:#0f172a;
+}
+
 .form-control:focus{
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.25);
     border-color:#22c55e;
-    box-shadow:0 0 0 3px rgba(34,197,94,0.15);
 }
 
 .icon{

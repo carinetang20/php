@@ -212,7 +212,7 @@ h2{
     </div>
 
     <div class="glass mt-4">
-        <h4><i class="bi bi-table me-2"></i> Summary Table</h4>
+        <h4><i class="bi bi-table me-2"></i> Summary</h4>
 
         <table class="table-dark-custom mt-3">
             <thead>

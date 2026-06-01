@@ -74,14 +74,9 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
 
 <title>Manage Services</title>
 
-<link rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
 
 <style>
-
-body{
-    min-height:100vh;
-}
 
 
 .page-wrapper{
@@ -198,43 +193,31 @@ body{
     font-weight:600;
 }
 
+.hero-top{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
 
-
-.btn-glass{
-
-    border:1px solid rgba(34,197,94,0.4);
-    text-decoration:none;
-
-    padding:8px 16px;   
+.btn-add{
+    border:1.5px solid rgba(34,197,94,0.25);
+    padding:12px 20px;   
+    text-decoration: none;
     border-radius:12px;
-
     font-weight:600;
     font-size:14px;
-
     transition:0.3s ease;
-
-    background:transparent;   
-    color:inherit;
-
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
+    background-color: transparent;
+    color:green;
 }
 
-.btn-glass:hover{
-
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    color:white;
-
-    transform:translateY(-2px);
-    border-color:transparent;
+.btn-add:hover{
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    border-color: transparent;
+    transform: translateY(-2px); 
 }
-.add-btn{
-    
-   
-   margin-left:auto; 
-}
-
 
 
 .cards-grid{
@@ -494,7 +477,7 @@ body{
                 </div>
             </div>
 
-            <a href="add_services.php" class="btn-glass">
+            <a href="add_services.php" class="btn-add">
                 <i class="bi bi-plus-circle"></i>
                 Add Service
             </a>

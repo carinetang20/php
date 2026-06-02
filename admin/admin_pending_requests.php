@@ -89,6 +89,7 @@ $totalPending = mysqli_fetch_row(mysqli_query(
     font-size:2.2rem;
     font-weight:800;
     color:#fb923c;
+    font-family:'Pacifico', cursive;
 }
 
 .hero-subtitle{
@@ -127,10 +128,7 @@ $totalPending = mysqli_fetch_row(mysqli_query(
     font-weight:800;
 }
 
-.search-box{
-    position:relative;
-    width:100%;
-}
+
 
 .search-box input{
     width:100%;

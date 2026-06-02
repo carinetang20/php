@@ -33,7 +33,6 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
     z-index:2;
 }
 
-/* CARD */
 .dashboard-card{
     border-radius:24px;
     padding:30px;
@@ -59,7 +58,7 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
     transform: translateY(-5px);
 }
 
-/* ICON */
+
 .stat-icon{
     width:70px;
     height:70px;
@@ -81,20 +80,11 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
     font-weight:800;
 }
 
-/* TEXT */
-.dark-theme .title,
-.dark-theme th,
-.dark-theme td{
-    color:white;
+.main-title{
+    font-family:'Pacifico', cursive; 
 }
 
-.light-theme .title,
-.light-theme th,
-.light-theme td{
-    color:#0f172a;
-}
 
-/* GRID FOR USER CARDS */
 .user-grid{
     display:grid;
     grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
@@ -102,7 +92,7 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
     margin-top:20px;
 }
 
-/* USER CARD */
+
 .user-card{
     padding:20px;
     border-radius:18px;
@@ -124,7 +114,7 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
     transform: translateY(-5px);
 }
 
-/* BADGE */
+
 .role-badge{
     display:inline-block;
     padding:4px 10px;
@@ -155,12 +145,12 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
 
 <div class="container py-5">
 
-    <h2 class="title mb-5 fw-bold">
+    <h2 class="main-title mb-5 ">
         <i class="bi bi-people me-2"></i>
         Total Users
     </h2>
 
-    <!-- TOTAL USERS CARD -->
+    
     <div class="row g-4">
         <div class="col-md-4">
             <div class="dashboard-card">
@@ -177,7 +167,7 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
         </div>
     </div>
 
-    <!-- LATEST USERS (CARD VIEW) -->
+   
     <div class="mt-5">
 
         <h4 class="title mb-4">
@@ -196,7 +186,7 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
                     </h5>
 
                     <div>
-                        📧 <?= htmlspecialchars($row['email']) ?>
+                        <?= htmlspecialchars($row['email']) ?>
                     </div>
 
                     <div class="role-badge">

@@ -25,9 +25,7 @@ if(isset($_GET['search']) && !empty(trim($_GET['search']))){
     $stmt->execute();
 
     $result = $stmt->get_result();
-} else {
-    $result = $conn->query("SELECT * FROM services ORDER BY event_date ASC");
-}
+} 
 
 $totalUsers = mysqli_fetch_row(mysqli_query($conn,
 "SELECT COUNT(*) FROM users WHERE role='user'"))[0] ?? 0;
@@ -49,10 +47,6 @@ $pendingRequests = mysqli_fetch_row(mysqli_query($conn,
 
 $count = mysqli_fetch_row(mysqli_query($conn,
 "SELECT COUNT(*) FROM admin_notifications WHERE is_read = 0"))[0] ?? 0;
-
-
-$recentUsers = mysqli_query($conn,
-"SELECT firstName, lastName, email FROM users ORDER BY id DESC LIMIT 5");
 
 $recentRequests = mysqli_query($conn,
 "SELECT * FROM requests ORDER BY id DESC LIMIT 5");

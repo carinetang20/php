@@ -28,6 +28,7 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
 }
 ?>
 
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -158,7 +159,7 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
 
 .service-description,
 .service-location,
-.event-date{
+.service-date{
     font-size:0.95rem;
     opacity:0.85;
 }
@@ -284,7 +285,19 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
         <?php if($result->num_rows > 0): ?>
 
             <?php $i=0; foreach($result as $row): $i++; ?>
+            <?php
+$stmt = $conn->prepare("
+    SELECT COUNT(*) AS approved_count
+    FROM requests
+    WHERE service_id = ?
+    AND status = 'Approved'
+");
+$stmt->bind_param("i", $row['id']);
+$stmt->execute();
+$approved = $stmt->get_result()->fetch_assoc();
 
+$remainingSlots = $row['slots_available'] - $approved['approved_count'];
+?>
             <div class="col-md-6 col-lg-4">
 
                 <div class="service-card">
@@ -305,10 +318,21 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
                         <i class="bi bi-geo-alt"></i>
                         <?= htmlspecialchars($row['location']) ?>
                     </div>
+                    
 
-                    <div class="event-date mb-3">
-                        <i class="bi bi-clock me-1"></i>
+                    <div class="service-date mb-3">
+                        <i class="bi bi-calendar-event me-1"></i>
                         <?= $row['event_date'] ?>
+                    </div>
+                    <div class="service-time mb-3">
+                        <i class="bi bi-clock"></i>
+                        <?= date("g:i A", strtotime($row['start_time'])) ?>
+ to
+<?= date("g:i A", strtotime($row['end_time'])) ?>
+                    </div>
+                    <div class="event-date mb-3">
+                        <i class="bi bi-people me-1"></i>
+                        <?= $remainingSlots ?> Slots available
                     </div>
 
                     <a href="user_join.php?id=<?= $row['id'] ?>"

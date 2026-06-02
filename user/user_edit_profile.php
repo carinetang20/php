@@ -88,8 +88,9 @@ if (isset($_POST['submit'])) {
 
 
 
-h3, label{
-    font-weight:600;
+h3{
+    font-family:'Pacifico', cursive; 
+    
 }
 
 .dark-theme h3,

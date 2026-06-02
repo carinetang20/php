@@ -158,10 +158,18 @@ if (!isset($_SESSION['user_id'])) {
     visibility:visible;
 }
 
-.theme-btn{
-    margin:10px 15px;
+.sidebar-divider{
+    margin:15px;
+    border:0;
+    height:1px;
 }
+.dark-theme.sidebar-divider{
+    background:rgba(208, 203, 203, 0.15);
+}
+.light-theme.sidebar-divider{
+    background:rgba(15,23,42,0.12);
 
+}
 </style>
 </head>
 
@@ -223,22 +231,21 @@ if (!isset($_SESSION['user_id'])) {
                class="nav-link <?= basename($_SERVER['PHP_SELF']) == 'admin_profile.php' ? 'active' : '' ?>">
                 <i class="bi bi-person"></i> Profile
             </a>
-        </li>
+        </li> 
 
-        <li class="nav-item">
+    <hr class="sidebar-divider">
+
+    <li class="nav-item">
+        <a href="#" class="nav-link" onclick="toggleTheme()">
+            <i id="themeIcon" class="bi bi-moon-stars"></i>
+            Theme
+        </a>
+    </li>
+    <li class="nav-item">
             <a href="../auth/logout.php" class="nav-link text-danger">
                 <i class="bi bi-box-arrow-right me-2"></i> Logout
             </a>
-        </li>
-
-    </ul>
-
-    <div class="theme-btn">
-        <a href="#" class="nav-link" onclick="toggleTheme()">
-            <i id="themeIcon" class="bi bi-moon-stars-fill"></i>
-            Toggle Theme
-        </a>
-    </div>
+    </li>
 
 </div>
 

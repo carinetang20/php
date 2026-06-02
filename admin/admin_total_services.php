@@ -90,6 +90,7 @@ $totalServices = mysqli_fetch_row(mysqli_query($conn,
     font-size:2.2rem;
     font-weight:800;
     color:#4ade80;
+    font-family:'Pacifico', cursive;
 }
 
 .hero-subtitle{
@@ -166,11 +167,21 @@ $totalServices = mysqli_fetch_row(mysqli_query($conn,
 .service-card{
     padding:24px;
     border-radius:24px;
+    transition:0.35s ease;
+    height:100%;
+}
+
+.dark-theme .service-card{
     background:rgba(255,255,255,0.05);
     border:1px solid rgba(255,255,255,0.08);
     backdrop-filter:blur(18px);
-    transition:0.35s ease;
-    height:100%;
+}
+
+.light-theme .service-card{
+    background:rgba(255,255,255,0.9);
+    border:1px solid rgba(15,23,42,0.08);
+    backdrop-filter:blur(18px);
+    box-shadow:0 8px 25px rgba(15,23,42,0.05);
 }
 
 .service-card:hover{
@@ -262,11 +273,11 @@ $totalServices = mysqli_fetch_row(mysqli_query($conn,
 
             <div class="col-md-8">
                 <h1 class="hero-title">
-                    Community Services Overview
+                    Community Services
                 </h1>
 
                 <p class="hero-subtitle mb-0">
-                    Manage, monitor and review all community services.
+                    Monitor and review all community services.
                 </p>
             </div>
 
@@ -354,7 +365,7 @@ $totalServices = mysqli_fetch_row(mysqli_query($conn,
     <?php endif; ?>
 
 </div>
-
+    </div>
 <?php include "../includes/footer.html"; ?>
 
 </body>

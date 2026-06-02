@@ -13,7 +13,7 @@ $admin = mysqli_fetch_assoc(mysqli_query(
     "SELECT firstName, lastName, email FROM users WHERE role='admin' LIMIT 1"
 ));
 
-$adminName = $admin['firstName'] . " " . $admin['lastName'] ?? '';
+$adminName = ($admin['firstName'] ?? '') . ' ' . ($admin['lastName'] ?? '');
 $adminEmail = $admin['email'] ?? '';
 
 function setting($conn, $group, $key) {
@@ -213,32 +213,7 @@ input[type="text"]{
             <input type="text" value="<?= htmlspecialchars($adminEmail) ?>" disabled>
         </div>
     </div>
-
-    <div class="glass">
-        <div class="section-title">
-            <i class="bi bi-shield-lock"></i> Security
-        </div>
-
-        <div class="setting-row">
-            <span>Session Timeout</span>
-            <input type="text"
-                   id="session_timeout"
-                   value="<?= max(1, setting($conn,'security','session_timeout')) ?>"
-                   readonly>
-
-            <div class="d-flex gap-2">
-                <button class="btn btn-outline-light btn-sm"
-                        onclick="changeValue('security','session_timeout',-1)">
-                    <i class="bi bi-dash"></i>
-                </button>
-
-                <button class="btn btn-outline-light btn-sm"
-                        onclick="changeValue('security','session_timeout',1)">
-                    <i class="bi bi-plus"></i>
-                </button>
-            </div>
-        </div>
-    </div>
+    
 
     <div class="glass">
         <div class="section-title">
@@ -247,8 +222,7 @@ input[type="text"]{
 
         <?php
         $notifs = [
-            "notify_new_user" => "New User",
-            "notify_new_service" => "New Service",
+            "notify_new_user" => "New User", 
             "notify_service_join" => "Join Requests"
         ];
 

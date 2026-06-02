@@ -171,7 +171,7 @@ $result = $query->get_result();
 
     <div class="header">
         <div class="title">
-            <i class="bi bi-bell-fill"></i>
+            <i class="bi bi-bell"></i>
             My Notifications
         </div>
     </div>

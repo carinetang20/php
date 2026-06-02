@@ -114,11 +114,12 @@ content="width=device-width, initial-scale=1.0">
 
 .hero-title{
     font-size:2.2rem;
-    font-weight:800;
     color:#4ade80;
+    font-family:'Pacifico', cursive;
 }
 
 .hero-subtitle{
+    margin-top:20px;
     color:#94a3b8;
 }
 

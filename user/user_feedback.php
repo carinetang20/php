@@ -111,6 +111,7 @@ if (isset($_POST['submit'])) {
 .title{
     font-size:2rem;
     font-weight:700;
+    font-family:'Pacifico', cursive; 
 }
 
 .subtitle{
@@ -248,7 +249,7 @@ We value your experience. Help us improve our services.
     </div>
 
     <button type="submit" name="submit" class="submit-btn">
-        <i class="bi bi-send-fill me-2"></i>
+        <i class="bi bi-send me-2"></i>
         Submit Feedback
     </button>
 

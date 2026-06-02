@@ -16,8 +16,6 @@ $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 
 
-
-
 $result = $conn->query("
     SELECT *
     FROM admin_notifications

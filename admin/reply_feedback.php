@@ -171,7 +171,7 @@ textarea::placeholder{
 <div class="container py-5">
 
     <h2 class="mb-4">
-        <i class="bi bi-chat-dots-fill me-2"></i>
+        <i class="bi bi-chat-dots me-2"></i>
         Feedback Replies
     </h2>
 
@@ -195,18 +195,7 @@ textarea::placeholder{
 
         <?php if (!empty($row['admin_reply'])): ?>
 
-            <div class="reply-box">
 
-                <strong>
-                    <i class="bi bi-reply-fill me-1"></i>
-                    Admin Reply:
-                </strong>
-
-                <br><br>
-
-                <?= htmlspecialchars($row['admin_reply']) ?>
-
-            </div>
 
         <?php endif; ?>
 
@@ -226,7 +215,7 @@ textarea::placeholder{
                     name="reply_btn"
                     class="btn-reply">
 
-                <i class="bi bi-send-fill me-2"></i>
+                <i class="bi bi-send me-2"></i>
                 Reply
 
             </button>

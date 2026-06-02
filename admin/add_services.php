@@ -213,6 +213,29 @@ textarea{
                     <label class="form-label">Date</label>
                     <input type="date" name="date" class="form-control" required>
                 </div>
+                <div class="mb-4">
+                    <label class="form-label">Start Time</label>
+                    <input type="time" name="time" class="form-control" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">End Time</label>
+                    <input type="time" name="time" class="form-control" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Slots Available</label>
+                    <input type="number" name="slots" min="1" class="form-control" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-control" required>
+                        <option value="">Select Category</option>
+                        <option>Cleaning</option>
+                        <option>Education</option>
+                        <option>Health</option>
+                        <option>Workshop</option>
+                        <option>Donation</option>
+                    </select>
+                </div>
 
                 <button type="submit" name="submit" class="submit-btn">
                     <i class="bi bi-plus-circle me-2"></i>

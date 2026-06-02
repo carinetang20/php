@@ -155,7 +155,7 @@ if (isset($_POST['reply_btn'])) {
     min-width:40px;
     text-align:right;
 }
-.btn.btn-outline-light{
+.btn{
     width:40px;
     margin-left: auto;
     display:flex;
@@ -201,13 +201,7 @@ if (isset($_POST['reply_btn'])) {
                 </h6>
 
               <div class="rating-wrapper">
-    <div class="rating-bar">
-        <?php
-            $rating = (float)$row['rating'];
-            $percent = min(100,max(0,($rating/5) * 100));
-        ?>
-        <div class="rating-fill" style="width: <?= $percent?>%"></div>
-    </div>
+    
     <small class="rating-text">
         <?= number_format($row['rating'],1) ?>/5
     </small>
@@ -241,10 +235,10 @@ if (isset($_POST['reply_btn'])) {
     </div>
 <?php endif; ?>
             <a href="reply_feedback.php?id=<?= $row['id'] ?>" 
-   class="btn btn-outline-light">
+   class="btn">
     <i class="bi bi-chat-dots"></i>
 </a>
-        </div>
+</div>
 
     <?php endwhile; ?>
 

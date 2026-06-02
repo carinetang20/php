@@ -688,8 +688,10 @@ if ($totalRequests > 0){
             </p>
 
             <div class="hero-buttons mt-4">
-
-                
+                <a href="community_guidelines.php" class="btn-glass px-4">
+                    <i class="bi bi-chat-dots-fill me-2"></i>
+                    Community Guidelines
+                </a>
 
                 <a href="user_feedback.php" class="btn-glass px-4">
                     <i class="bi bi-chat-dots-fill me-2"></i>
@@ -737,11 +739,6 @@ if ($totalRequests > 0){
             </button>
         </div>
     </form>
-
-    <h4 class="mb-4">
-        <i class="bi bi-speedometer2 me-2"></i>
-        Dashboard Overview
-    </h4>
 
     <div class="stat-card text-center mb-4">
 

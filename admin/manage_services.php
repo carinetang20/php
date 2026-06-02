@@ -553,6 +553,30 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
                 </div>
 
             </div>
+            <div class="info-box">
+
+                <div class="info-icon">
+                    <i class="bi bi-clock"></i>
+                </div>
+
+                <div>
+                    <?= date("g:i A", strtotime($row['start_time'])) ?>
+    to
+    <?= date("g:i A", strtotime($row['end_time'])) ?>
+                </div>
+
+            </div>
+            <div class="info-box">
+
+                <div class="info-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <div>
+                    <?= htmlspecialchars($row['event_date']) ?>
+                </div>
+
+            </div>
 
             <div class="action-buttons">
 

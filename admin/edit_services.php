@@ -1,7 +1,6 @@
 <?php
 session_start();
 include "../db.php";
-include "config.php";
 include "../includes/theme.php";
 include "../includes/header.php";
 $id = isset($_POST['id']) ? $_POST['id'] : $_GET['id'];
@@ -12,12 +11,18 @@ if(isset($_POST['submit'])){
     $desc = $_POST['description'];
     $location = $_POST['location'];
     $date = $_POST['date'];
+    $starttime = $_POST['start_time'];
+    $endtime = $_POST['end_time'];
+    $slots = $_POST['slots_available'];
 
     $conn->query("UPDATE services 
         SET title='$title',
             description='$desc',
             location='$location',
-            event_date='$date' 
+            event_date='$date',
+            start_time = '$starttime',
+            end_time = '$endtime',
+            slots_available = '$slots
         WHERE id='$id'");
 
     $_SESSION['success'] = "Service updated successfully !";
@@ -25,7 +30,7 @@ if(isset($_POST['submit'])){
     exit();
 }
 
-$result = $conn->query("SELECT title,description,location,event_date FROM services WHERE id='$id'");
+$result = $conn->query("SELECT title,description,location,event_date,start_time,end_time,slots_available FROM services WHERE id='$id'");
 $row = $result->fetch_assoc();
 
 $user_id = $_SESSION['user_id'];
@@ -225,6 +230,27 @@ textarea.form-control{
                 <input type="date" name="date" class="form-control"
                        value="<?= $row['event_date'] ?>" required>
             </div>
+            <div class="mb-3">
+                <label>Start Time</label>
+                <input type="time" name="time" class="form-control"
+                       value="<?= $row['start_time'] ?>" required>
+            </div>
+            <div class="mb-3">
+                <label>End Time</label>
+                <input type="time" name="time" class="form-control"
+                       value="<?= $row['end_time'] ?>" required>
+            </div>
+            <div class="mb-3">
+                <label>Available Slots</label>
+                <input type="number" name="slots" min="1" class="form-control"
+                       value="<?= $row['slots_available'] ?>" required>
+            </div>
+            <div class="mb-3">
+                <label>Category</label>
+                <input type="date" name="date" class="form-control"
+                       value="<?= $row['category'] ?>" required>
+            </div>
+            
 
             <button type="submit" name="submit" class="btn-custom">
                 Commit Changes

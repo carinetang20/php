@@ -54,6 +54,8 @@ $result = $query->get_result();
 .title{
     font-size:2rem;
     font-weight:800;
+    font-family:'Pacifico', cursive; 
+    
 }
 
 .title i{
@@ -200,7 +202,7 @@ $result = $query->get_result();
     <div class="page-header">
 
         <div class="title">
-            <i class="bi bi-check-circle-fill"></i>
+            <i class="bi bi-check-circle"></i>
             My Approved Requests
         </div>
 

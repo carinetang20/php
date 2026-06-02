@@ -93,6 +93,7 @@ $totalRejected = mysqli_fetch_row(mysqli_query(
     font-size:2.2rem;
     font-weight:800;
     color:#f87171;
+    font-family:'Pacifico', cursive;
 }
 
 .hero-subtitle{
@@ -135,11 +136,6 @@ $totalRejected = mysqli_fetch_row(mysqli_query(
 .total-number{
     font-size:2.5rem;
     font-weight:800;
-}
-
-.search-box{
-    position:relative;
-    width:100%;
 }
 
 .search-box input{

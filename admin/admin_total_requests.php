@@ -43,6 +43,7 @@ $totalRequests = mysqli_num_rows($result);
     padding:35px;
     border-radius:25px;
     margin-bottom:30px;
+    font-family:'Pacifico', cursive;
 }
 
 .dark-theme .hero{
@@ -136,8 +137,7 @@ $totalRequests = mysqli_num_rows($result);
 
     <div class="hero text-center">
         <h2 class="mb-2">Total Requests</h2>
-        <div class="stats"><?= $totalRequests ?></div>
-        <p class="mb-0">All user service requests in the system</p>
+        <div class="stats"><?= $totalRequests ?></div> 
     </div>
 
     <div class="row g-4">

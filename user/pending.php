@@ -58,6 +58,7 @@ $result = $query->get_result();
 .title{
     font-size:2rem;
     font-weight:800;
+    font-family:'Pacifico', cursive; 
 }
 
 .title i{

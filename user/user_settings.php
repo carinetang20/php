@@ -144,8 +144,8 @@ input[type="text"]{
 </a>
 <div class="container py-5">
 <h2 class="mb-4">
-    <i class="bi bi-gear-fill text-success"></i>
-    User Settings
+    <i class="bi bi-gear text-success"></i>
+    Settings
 </h2>
 
 <div class="glass">
@@ -166,6 +166,7 @@ input[type="text"]{
     </div>
 
 </div>
+
 
 <div class="glass">
 

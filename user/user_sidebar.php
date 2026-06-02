@@ -106,45 +106,29 @@ $theme = getTheme($conn, $user_id);
 
 
 .sidebar .nav-link{
-
     margin:8px 15px;
     padding:12px 16px;
-
     border-radius:14px;
-
     font-weight:600;
-
     color:inherit;
-
     transition:0.25s ease;
 }
 
 .dark-theme .sidebar .nav-link:hover{
-
-    background:
-        rgba(34,197,94,0.15);
-    color: #22c55e;
-
+    background:rgba(34,197,94,0.15);
     transform:translateX(5px);
+    color: #22c55e;
 }
 
 .light-theme .sidebar .nav-link:hover{
-
-    background:
-        rgba(16,185,129,0.10);
-
+    background:rgba(16,185,129,0.10);
     transform:translateX(5px);
+    color: #22c55e;
+
 }
 
 .sidebar .nav-link.active{
-
-    background:
-        linear-gradient(
-            135deg,
-            #22c55e,
-            #14b8a6
-        );
-
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
     color:white;
 }
 
@@ -231,20 +215,17 @@ $theme = getTheme($conn, $user_id);
 
 <body class="<?= $theme ?>-theme">
 <button class="toggle-btn" onclick="toggleSidebar()">
-
     <i class="bi bi-list"></i>
-
 </button>
 
-<div
-    class="overlay"
-    id="overlay"
-    onclick="toggleSidebar()">
-</div>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
 <div class="sidebar" id="sidebar">
-<div class="navbar-brand"> 
-    Community <span>Connect</span>
-</div>
+<div class="position-relative mb-4 py-2">
+        <a class="navbar-brand d-block mt-5 pe-4" href="#">
+            Community <span>Connect</span>
+        </a>
+    </div>
    
 
     <ul class="nav flex-column">
@@ -302,7 +283,7 @@ $theme = getTheme($conn, $user_id);
                     : 'bi-sun-fill'; ?>">
             </i>
 
-            Toggle Theme
+            Theme
 
         </a>
 

@@ -318,14 +318,18 @@ $result = $stmt->get_result();
                     Health
                 </option>
 
-                <option value="Cleanup"
-                    <?= ($_GET['category'] ?? '') == 'Cleanup' ? 'selected' : '' ?>>
-                    Cleanup
+                <option value="Cleaning"
+                    <?= ($_GET['category'] ?? '') == 'Cleaning' ? 'selected' : '' ?>>
+                    Cleaning
                 </option>
 
                 <option value="Donation"
                     <?= ($_GET['category'] ?? '') == 'Donation' ? 'selected' : '' ?>>
                     Donation
+                </option>
+                <option value="Workshop"
+                    <?= ($_GET['category'] ?? '') == 'Workshop' ? 'selected' : '' ?>>
+                    Workshop
                 </option>
 
             </select>
@@ -374,7 +378,7 @@ $remainingSlots = $row['slots_available'] - $approved['approved_count'];
                         <?= htmlspecialchars($row['title']) ?>
                     </div>
                     <div class="category-badge">
-    <i class="bi bi-tag-fill me-1"></i>
+    <i class="bi bi-tag me-1"></i>
     <?= htmlspecialchars($row['category']) ?>
 </div>
 

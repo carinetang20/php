@@ -573,7 +573,7 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
                 </div>
 
                 <div>
-                    <?= htmlspecialchars($row['event_date']) ?>
+                    <?= htmlspecialchars($row['slots_available']) ?> slots available
                 </div>
 
             </div>

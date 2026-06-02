@@ -9,23 +9,37 @@ include "../includes/theme.php";
 include "../includes/header.php";
 $user_id = $_SESSION['user_id'];
 
-$search = "";
-$likeSearch = "%";
+$search = trim($_GET['search'] ?? '');
+$category = trim($_GET['category'] ?? '');
 
-if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
-    $search = trim($_GET['search']);
+$sql = "SELECT * FROM services WHERE 1=1";
+$params = [];
+$types = "";
+
+if (!empty($search)) {
+    $sql .= " AND (title LIKE ? OR description LIKE ?)";
     $likeSearch = "%$search%";
-
-    $stmt = $conn->prepare("
-        SELECT * FROM services 
-        WHERE title LIKE ? OR description LIKE ?
-    ");
-    $stmt->bind_param("ss", $likeSearch, $likeSearch);
-    $stmt->execute();
-    $result = $stmt->get_result();
-} else {
-    $result = $conn->query("SELECT * FROM services ORDER BY event_date ASC");
+    $params[] = $likeSearch;
+    $params[] = $likeSearch;
+    $types .= "ss";
 }
+
+if (!empty($category)) {
+    $sql .= " AND category = ?";
+    $params[] = $category;
+    $types .= "s";
+}
+
+$sql .= " ORDER BY event_date ASC";
+
+$stmt = $conn->prepare($sql);
+
+if (!empty($params)) {
+    $stmt->bind_param($types, ...$params);
+}
+
+$stmt->execute();
+$result = $stmt->get_result();
 ?>
 
 
@@ -243,6 +257,33 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     background:linear-gradient(135deg,#22c55e,#14b8a6);
     color:white;
 }
+.form-select{
+    border-radius:20px;
+    height:100%;
+}
+
+.dark-theme .form-select{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    color:white;
+}
+
+.light-theme .form-select{
+    background:rgba(255,255,255,0.85);
+    border:1px solid rgba(15,23,42,0.08);
+}
+
+.category-badge{
+    display:inline-block;
+    padding:6px 12px;
+    border-radius:999px;
+    font-size:0.8rem;
+    font-weight:600;
+    margin-bottom:12px;
+    background:rgba(34,197,94,0.15);
+    color:#22c55e;
+    border:1px solid rgba(34,197,94,0.25);
+}
 
 </style>
 </head>
@@ -260,23 +301,46 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     </div>
 
     <form method="GET" class="mb-5">
-        <div class="input-group search-box">
 
-            <span class="input-group-text bg-transparent border-0">
-                <i class="bi bi-search"></i>
-            </span>
+    <div class="row g-3"> 
+        <div class="col-md-4">
+            <select name="category" class="form-select">
 
-            <input type="text"
-                   class="form-control"
-                   name="search"
-                   placeholder="Search services..."
-                   value="<?= $search ?>">
+                <option value="">All Categories</option>
 
-            <button class="searchbtn">
-                Search
-            </button>
+                <option value="Education"
+                    <?= ($_GET['category'] ?? '') == 'Education' ? 'selected' : '' ?>>
+                    Education
+                </option>
+
+                <option value="Health"
+                    <?= ($_GET['category'] ?? '') == 'Health' ? 'selected' : '' ?>>
+                    Health
+                </option>
+
+                <option value="Cleanup"
+                    <?= ($_GET['category'] ?? '') == 'Cleanup' ? 'selected' : '' ?>>
+                    Cleanup
+                </option>
+
+                <option value="Donation"
+                    <?= ($_GET['category'] ?? '') == 'Donation' ? 'selected' : '' ?>>
+                    Donation
+                </option>
+
+            </select>
         </div>
-    </form>
+
+        <div class="col-md-2">
+            <button type="submit" class="searchbtn w-100">
+    <i class="bi bi-funnel-fill me-1"></i>
+    Filter
+</button>
+        </div>
+
+    </div>
+
+</form>
 
     <h4 class="mb-4 fw-bold">Available Services</h4>
 
@@ -309,6 +373,10 @@ $remainingSlots = $row['slots_available'] - $approved['approved_count'];
                     <div class="service-title mb-2">
                         <?= htmlspecialchars($row['title']) ?>
                     </div>
+                    <div class="category-badge">
+    <i class="bi bi-tag-fill me-1"></i>
+    <?= htmlspecialchars($row['category']) ?>
+</div>
 
                     <div class="service-description mb-3">
                         <?= htmlspecialchars($row['description']) ?>

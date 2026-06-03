@@ -134,7 +134,27 @@ if ($totalRequests > 0){
     position:relative;
     z-index:2;
 }
+.btn-hero{
+    border:1.5px solid rgba(34,197,94,0.25);
+    padding:12px 20px;
+    text-decoration:none;
+    border-radius:12px;
+    font-weight:600;
+    font-size:14px;
+    transition:0.3s ease;
+    background-color:transparent;
+    color:green;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+}
 
+.btn-hero:hover{
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
+    color:white;
+    border-color:transparent;
+    transform:translateY(-2px);
+}
 .hero-badge{
     display:inline-flex;
     align-items:center;
@@ -688,17 +708,18 @@ if ($totalRequests > 0){
             </p>
 
             <div class="hero-buttons mt-4">
-                <a href="community_guidelines.php" class="btn-glass px-4">
-                    <i class="bi bi-chat-dots-fill me-2"></i>
-                    Community Guidelines
-                </a>
 
-                <a href="user_feedback.php" class="btn-glass px-4">
-                    <i class="bi bi-chat-dots-fill me-2"></i>
-                    Give Feedback
-                </a>
+    <a href="community_guidelines.php" class="btn-hero">
+        <i class="bi bi-book-half"></i>
+        Community Guidelines
+    </a>
 
-            </div>
+    <a href="user_feedback.php" class="btn-hero">
+        <i class="bi bi-chat-dots-fill"></i>
+        Give Feedback
+    </a>
+
+</div>
 
         </div>
 

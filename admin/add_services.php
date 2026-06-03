@@ -108,6 +108,7 @@ if (isset($_POST['submit'])) {
     font-size:2rem;
     font-weight:800;
     margin-bottom:6px;
+    font-family:'Pacifico', cursive;
 }
 
 .subtitle{

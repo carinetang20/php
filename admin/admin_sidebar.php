@@ -158,18 +158,7 @@ if (!isset($_SESSION['user_id'])) {
     visibility:visible;
 }
 
-.sidebar-divider{
-    margin:15px;
-    border:0;
-    height:1px;
-}
-.dark-theme.sidebar-divider{
-    background:rgba(208, 203, 203, 0.15);
-}
-.light-theme.sidebar-divider{
-    background:rgba(15,23,42,0.12);
 
-}
 </style>
 </head>
 
@@ -212,12 +201,7 @@ if (!isset($_SESSION['user_id'])) {
             </a>
         </li>
 
-        <li class="nav-item">
-            <a href="reports_analytics.php"
-               class="nav-link <?= basename($_SERVER['PHP_SELF']) == 'reports_analytics.php' ? 'active' : '' ?>">
-                <i class="bi bi-bar-chart"></i> Reports
-            </a>
-        </li>
+        
 
         <li class="nav-item">
             <a href="view_feedback.php"
@@ -233,7 +217,11 @@ if (!isset($_SESSION['user_id'])) {
             </a>
         </li> 
 
-    <hr class="sidebar-divider">
+    <li class="nav-item">
+            <a href="../auth/logout.php" class="nav-link text-danger">
+                <i class="bi bi-box-arrow-right me-2"></i> Logout
+            </a>
+    </li>
 
     <li class="nav-item">
         <a href="#" class="nav-link" onclick="toggleTheme()">
@@ -241,11 +229,7 @@ if (!isset($_SESSION['user_id'])) {
             Theme
         </a>
     </li>
-    <li class="nav-item">
-            <a href="../auth/logout.php" class="nav-link text-danger">
-                <i class="bi bi-box-arrow-right me-2"></i> Logout
-            </a>
-    </li>
+    
 
 </div>
 

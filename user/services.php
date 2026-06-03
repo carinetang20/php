@@ -50,12 +50,7 @@ $result = $stmt->get_result();
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Community Services</title>
 
-
-
 <style>
-
-
-
 .hero-section{
     border-radius:30px;
     padding:55px;
@@ -263,9 +258,11 @@ $result = $stmt->get_result();
 }
 
 .dark-theme .form-select{
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(255,255,255,0.08);
-    color:white;
+    background-color: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: white;
+
+    filter: brightness(0) invert(1);
 }
 
 .light-theme .form-select{

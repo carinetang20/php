@@ -109,7 +109,7 @@ ORDER BY deleted_at DESC");
 .page-title{
     font-size:32px;
     font-weight:700;
-
+    font-family:'Pacifico', cursive;
     margin-bottom:25px;
 }
 

@@ -65,7 +65,11 @@ $totalPending = mysqli_fetch_row(mysqli_query(
 <title>Pending Requests</title>
 
 <style>
-
+.search-box{
+    position:relative;
+    width:100%;
+    border-radius:20px;
+}
 .hero-card{
     padding:35px;
     border-radius:28px;
@@ -99,12 +103,17 @@ $totalPending = mysqli_fetch_row(mysqli_query(
 .total-card{
     padding:28px;
     border-radius:24px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255, 52, 52, 0.14);
     backdrop-filter:blur(18px);
     transition:0.35s ease;
+    outline:none;
 }
 
 .total-card:hover{
-    transform:translateY(-6px);
+    transform: translateY(-6px);
+    border-color: #fb923c;
+    box-shadow: 0 0 0 2px rgba(251,146,60,0.35), 0 0 28px rgba(251,146,60,0.20);
 }
 
 .total-icon{

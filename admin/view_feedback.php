@@ -4,9 +4,6 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 include "../db.php";
-include "admin_sidebar.php";
-include "../includes/theme.php";
-include "../includes/header.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
@@ -14,7 +11,6 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
-$theme = getTheme($conn, $user_id);
 
 if (isset($_POST['reply_btn'])) {
 
@@ -44,6 +40,11 @@ if (isset($_GET['delete'])) {
     header("Location: view_feedback.php");
     exit();
 }
+include "admin_sidebar.php";
+include "../includes/theme.php";
+include "../includes/header.php";
+$theme = getTheme($conn, $user_id);
+
 $feedback = $conn->query("
     SELECT feedback.*, users.firstName, users.lastName
     FROM feedback
@@ -73,11 +74,6 @@ $feedback = $conn->query("
     filter:blur(100px);
 }
 
-.page-title{
-    font-weight:800;
-    margin-bottom:25px;
-    font-family:'Pacifico', cursive;
-}
 
 .dark-theme .page-title{ color:white; }
 .light-theme .page-title{ color:black; }
@@ -138,17 +134,71 @@ $feedback = $conn->query("
     border:1px solid rgba(255,255,255,0.1);
     transition:0.2s ease;
     margin-top:10px;
-    margin-left:auto;
     text-decoration:none;
 }
-
+.action-buttons{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:10px;
+}
 .btn-icon:hover{
     transform:scale(1.05);
 }
 
 .dark-theme .btn-icon i{ color:white; }
 .light-theme .btn-icon i{ color:#111; }
+.empty-box{
+    padding:60px;
+    border-radius:28px;
+    text-align:center;
+}
+.hero-section{
+    border-radius:30px;
+    padding:55px;
+    margin-bottom:40px;
+    position:relative;
+    overflow:hidden;
+}
 
+.dark-theme .hero-section{
+    background:rgba(255,255,255,0.045);
+    border:1px solid rgba(255,255,255,0.08);
+    color:white;
+}
+
+.light-theme .hero-section{
+    background:rgba(255,255,255,0.9);
+    border:1px solid rgba(15,23,42,0.08);
+    color:#0f172a;
+}
+
+.hero-section::before{
+    content:"";
+    position:absolute;
+    top:-80px;
+    right:-80px;
+    width:220px;
+    height:220px;
+    background:rgba(34,197,94,0.25);
+    filter:blur(90px);
+}
+
+.hero-section::after{
+    content:"";
+    position:absolute;
+    bottom:-100px;
+    left:-100px;
+    width:240px;
+    height:240px;
+    background:rgba(20,184,166,0.18);
+    filter:blur(90px);
+}
+
+.hero-section h1{
+    font-family:'Pacifico', cursive;
+    font-weight:800;
+}
 </style>
 </head>
 
@@ -158,9 +208,14 @@ $feedback = $conn->query("
 
 <div class="container py-5">
 
-    <h2 class="page-title">
-        <i class="bi bi-chat-dots"></i> User Feedback
-    </h2>
+    <div class="hero-section text-center mb-5">
+    <h1>
+        <i class="bi bi-chat-dots me-2"></i> User Feedback
+    </h1>
+    <p class="mt-3 mb-0">
+        View, reply, and manage user feedback submissions
+    </p>
+</div>
 
     <?php if ($feedback && $feedback->num_rows > 0): ?>
 
@@ -206,17 +261,17 @@ $feedback = $conn->query("
                     </div>
                 <?php endif; ?>
 
-                <div class="d-flex justify-content-end gap-2 mt-2">
+                <div class="action-buttons">
 
     <a href="reply_feedback.php?id=<?= (int)$row['id'] ?>" class="btn-icon">
-        <i class="bi bi-chat-dots"></i>
+        <i class="bi bi-chat-dots text-success"></i>
     </a>
 
     <a href="view_feedback.php?delete=<?= (int)$row['id'] ?>"
        class="btn-icon"
        onclick="return confirm('Are you sure you want to delete this feedback?');">
 
-        <i class="bi bi-trash"></i>
+        <i class="bi bi-trash text-danger"></i>
     </a>
 
 </div>
@@ -226,7 +281,13 @@ $feedback = $conn->query("
 
     <?php else: ?>
 
-        <p class="text-secondary">No feedback yet.</p>
+        <div class="col-12">
+                <div class="empty-box">
+                    <i class="bi bi-inbox fs-1"></i>
+                    <h4 class="mt-3">No Feedback yet.</h4>
+                    
+                </div>
+            </div>
 
     <?php endif; ?>
 

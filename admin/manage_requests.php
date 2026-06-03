@@ -127,25 +127,43 @@ $stmt->bind_param("sss", $like, $like,$like);
 
 
 .search-box{
+    position:relative;
+    width:100%;
     border-radius:20px;
-    overflow:hidden;
-    backdrop-filter:blur(14px);
-}
-
-.dark-theme .search-box{
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(255,255,255,0.08);
-}
-
-.light-theme .search-box{
-    background:rgba(255,255,255,0.85);
-    border:1px solid rgba(15,23,42,0.08);
 }
 
 .search-box input{
-    background:transparent !important;
-    border:none !important;
-    color:inherit !important;
+    width:100%;
+
+    padding:14px 50px 14px 18px;
+
+    border:none;
+    outline:none;
+
+    border-radius:18px;
+
+    background:rgba(255,255,255,0.06);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    color:white;
+}
+
+.search-box input:focus{
+    border-color:#22c55e;
+
+    box-shadow:0 0 15px rgba(34,197,94,0.2);
+}
+
+.search-box i{
+    position:absolute;
+
+    right:18px;
+    top:50%;
+
+    transform:translateY(-50%);
+
+    color:#4ade80;
 }
 
 
@@ -287,24 +305,18 @@ alert("<?= htmlspecialchars($_GET['msg']) ?>");
         <p class="mt-3 mb-0">Approve or reject user service applications</p>
     </div>
 
-    <form method="GET" class="mb-5">
-        <div class="input-group search-box">
-            <span class="input-group-text">
+    <div class="container">
+    
+        <form method="GET">
+            <div class="search-box">
+                <input type="text"
+                       name="search"
+                       placeholder="Search requests..."
+                       value="<?= htmlspecialchars($search) ?>">
                 <i class="bi bi-search"></i>
-            </span>
-
-            <input type="text"
-                   class="form-control"
-                   name="search"
-                   placeholder="Search users..."
-                   value="<?= htmlspecialchars($search) ?>">
-
-            <button class="btn btn-success">
-                Search
-            </button>
-        </div>
-    </form>
-
+            </div>
+        </form>
+</div>
     <div class="row g-4">
 
         <?php if($result->num_rows > 0): ?>
@@ -325,7 +337,7 @@ alert("<?= htmlspecialchars($_GET['msg']) ?>");
                     </div>
 
                     <div class="info-box">
-                        <i class="bi bi-people-fill me-2"></i>
+                        <i class="bi bi-people me-2"></i>
                         Pax: <?= $row['pax'] ?>
                     </div>
 

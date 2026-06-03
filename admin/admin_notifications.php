@@ -156,7 +156,9 @@ $result = $conn->query("
     color:white;
     transform:translateY(-2px);
 }
-
+h1{
+    font-family:'Pacifico', cursive;
+}
 </style>
 </head>
 
@@ -168,7 +170,7 @@ $result = $conn->query("
 <div class="container py-5">
 
     <div class="page-header text-center">
-        <h1><i class="bi bi-bell-fill me-2"></i> Admin Notifications</h1>
+        <h1><i class="bi bi-bell me-2"></i> Admin Notifications</h1>
         <p class="mb-0 mt-2">All system alerts and updates appear here</p>
     </div>
 

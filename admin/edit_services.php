@@ -46,6 +46,9 @@ $theme = getTheme($conn, $user_id);
 <title>Edit Service</title>
 
 <style>
+    h3{
+        font-family:'Pacifico', cursive;
+    }
     @keyframes pageIn{
     from{
         opacity:0;

@@ -281,6 +281,25 @@ $result = $stmt->get_result();
     color:#22c55e;
     border:1px solid rgba(34,197,94,0.25);
 }
+.service-image{
+    width:100%;
+    height:160px;
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:18px;
+    position:relative;
+}
+
+.service-image img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:0.4s ease;
+}
+
+.service-card:hover .service-image img{
+    transform:scale(1.08);
+}
 
 </style>
 </head>
@@ -334,7 +353,7 @@ $result = $stmt->get_result();
 
         <div class="col-md-2">
             <button type="submit" class="searchbtn w-100">
-    <i class="bi bi-funnel-fill me-1"></i>
+    <i class="bi bi-funnel me-1"></i>
     Filter
 </button>
         </div>
@@ -362,10 +381,16 @@ $stmt->execute();
 $approved = $stmt->get_result()->fetch_assoc();
 
 $remainingSlots = $row['slots_available'] - $approved['approved_count'];
+$imagePath = !empty($row['image'])
+    ? "../" . $row['image']
+    : "../uploads/default-service.jpg";
 ?>
             <div class="col-md-6 col-lg-4">
 
                 <div class="service-card">
+                   <div class="service-image">
+                        <img src="<?= htmlspecialchars($imagePath) ?>" alt="Service Image">
+                    </div>
 
                     <div class="service-icon">
                         <i class="bi bi-calendar-event"></i>
@@ -417,6 +442,7 @@ $remainingSlots = $row['slots_available'] - $approved['approved_count'];
             <?php endforeach; ?>
 
         <?php else: ?>
+            
 
             <div class="col-12">
                 <div class="empty-box">

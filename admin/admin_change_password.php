@@ -203,27 +203,37 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
                 <div class="form-group">
                     <i class="bi bi-lock icon"></i>
-                    <input type="password" name="current_password"
+                    <input type="password" name="current_password" id="current_password"
                         class="form-control"
                         placeholder="Current Password"
                         required
                         autocomplete="new-password">
+        <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
+       style="cursor:pointer;"
+       onclick="togglePassword('current_password', this)"></i>
                 </div>
 
                 <div class="form-group">
                     <i class="bi bi-key icon"></i>
-                    <input type="password" name="new_password"
+                    <input type="password" name="new_password" id="new_password"
                         class="form-control"
                         placeholder="New Password"
                         required>
+                    <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
+       style="cursor:pointer;"
+       onclick="togglePassword('current_password', this)"></i>
+                        
                 </div>
 
                 <div class="form-group">
                     <i class="bi bi-shield-lock icon"></i>
-                    <input type="password" name="confirm_password"
+                    <input type="password" name="confirm_password" id="confirm-password"
                         class="form-control"
                         placeholder="Confirm Password"
                         required>
+                    <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
+       style="cursor:pointer;"
+       onclick="togglePassword('current_password', this)"></i>
                 </div>
 
                 <button type="submit" class="submit-btn">
@@ -238,6 +248,27 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     </div>
 
 </div>
+<script>
+function togglePassword(inputId, icon){
+
+    const input = document.getElementById(inputId);
+
+    if(input.type === "password"){
+
+        input.type = "text";
+
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
+
+    }else{
+
+        input.type = "password";
+
+        icon.classList.remove("bi-eye-slash");
+        icon.classList.add("bi-eye");
+    }
+}
+</script>
 
 
 <?php include "../includes/footer.html"; ?>

@@ -67,6 +67,7 @@ $totalRejected = mysqli_fetch_row(mysqli_query(
 <title>Rejected Requests</title>
 
 <style>
+    
 
 .hero-card{
     padding:35px;
@@ -115,6 +116,8 @@ $totalRejected = mysqli_fetch_row(mysqli_query(
     border-color:#ef4444;
 }
 
+
+
 .total-icon{
     width:70px;
     height:70px;
@@ -136,6 +139,11 @@ $totalRejected = mysqli_fetch_row(mysqli_query(
 .total-number{
     font-size:2.5rem;
     font-weight:800;
+}
+.search-box{
+    position:relative;
+    width:100%;
+    border-radius:20px;
 }
 
 .search-box input{

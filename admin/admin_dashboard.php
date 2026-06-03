@@ -83,7 +83,52 @@ $recentRequests = mysqli_query($conn,
 
 <title>Admin Dashboard</title>
 <style>
+.hero-section{
+    border-radius:30px;
+    padding:55px;
+    margin-bottom:40px;
+    position:relative;
+    overflow:hidden;
+}
 
+.dark-theme .hero-section{
+    background:rgba(255,255,255,0.045);
+    border:1px solid rgba(255,255,255,0.08);
+    color:white;
+}
+
+.light-theme .hero-section{
+    background:rgba(255,255,255,0.9);
+    border:1px solid rgba(15,23,42,0.08);
+    color:#0f172a;
+}
+
+.hero-section::before{
+    content:"";
+    position:absolute;
+    top:-80px;
+    right:-80px;
+    width:220px;
+    height:220px;
+    background:rgba(34,197,94,0.25);
+    filter:blur(90px);
+}
+
+.hero-section::after{
+    content:"";
+    position:absolute;
+    bottom:-100px;
+    left:-100px;
+    width:240px;
+    height:240px;
+    background:rgba(20,184,166,0.18);
+    filter:blur(90px);
+}
+
+.hero-section h1,h4{
+    font-family:'Pacifico', cursive;
+    font-weight:800;
+}
 .search-box{
     position:relative;
     border-radius:16px;
@@ -121,23 +166,6 @@ $recentRequests = mysqli_query($conn,
     color:#4ade80;
 }
 
-.dashboard-hero{
-    padding:40px;
-    border-radius:26px;
-
-    background:rgba(255,255,255,0.04);
-
-    border:1px solid rgba(255,255,255,0.06);
-
-    margin-bottom:30px;
-}
-
-.dashboard-hero h1,h4{
-    font-weight:800;
-    color:#4ade80;
-    font-family:'Pacifico', cursive;
-
-}
 
 .stat-card{
     position:relative;
@@ -202,7 +230,6 @@ $recentRequests = mysqli_query($conn,
 
 .glass-box{
     margin-top:30px;
-
     padding:25px;
     border-radius:24px;
 
@@ -211,25 +238,13 @@ $recentRequests = mysqli_query($conn,
     border:1px solid rgba(34,197,94,0.12);
 
     backdrop-filter:blur(16px);
+    
 }
 
 
 
 
-.quick-btn{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-    color:white;
-    border:1px solid rgba(255,255,255,0.08);
-    background:rgba(255,255,255,0.05);
-    text-decoration:none;
-    padding:16px;
-    border-radius:18px;
-    text-decoration:none;
-    transition:0.3s;    
-}
+
 
 
 .activity-item{
@@ -389,7 +404,7 @@ input::placeholder{
 
 
 .glass{
-    padding:28px;
+    padding:30px;
     border-radius:28px;
     transition:0.3s ease;
 }
@@ -489,10 +504,10 @@ h2{
 
 <div class="container py-4">
 
-    <div class="dashboard-hero text-center">
+    <div class="hero-section text-center mb-5">
         <h1>Welcome Back Admin !</h1>
 
-        <p class="text-secondary mb-0">
+        <p class="mt-3 mb-0">
             Monitor requests, users, services and system analytics
         </p>
     </div>
@@ -601,66 +616,17 @@ h2{
 
     </div>
 
-        <div class="col-lg-6">
-
-            <div class="glass-box">
-
-                <h5 class="mb-4">Latest Requests</h5>
-
-                <table class="table-dark-custom">
-
-                    <?php while($req = mysqli_fetch_assoc($recentRequests)): ?>
-
-                    <tr class="searchable">
-
-                        <td>#<?= $req['id'] ?></td>
-
-                        <td>
-
-                            <?php if($req['status'] == 'pending'): ?>
-                                <span class="status-badge pending">
-                                    Pending
-                                </span>
-
-                            <?php elseif($req['status'] == 'approved'): ?>
-                                <span class="status-badge approved">
-                                    Approved
-                                </span>
-
-                            <?php else: ?>
-                                <span class="status-badge rejected">
-                                    Rejected
-                                </span>
-
-                            <?php endif; ?>
-                            
-
-                        </td>
-
-                    </tr>
-
-                    <?php endwhile; ?>
-
-                </table>
-
-            </div>
-
-        </div>
-
-    </div>
-
+        
 
 
     <div class="glass-box">
-
         <h5 class="mb-4">Recent Activity</h5>
 
         <div class="activity-item"
         onclick="window.location.href='recently_deleted.php'">
 
-            <i class="bi bi-trash-fill text-danger me-2"></i>
+            <i class="bi bi-trash text-danger me-2"></i>
             Recently Deleted Services
-
         </div> 
     </div>
 </div>
@@ -669,7 +635,7 @@ h2{
 <div class="container py-4">
 
     <div class="header-card text-center">
-        <h2><i class="bi bi-graph-up-arrow me-2"></i> Analytics Dashboard</h2>
+        <h2><i class="bi bi-graph-up-arrow me-2"></i>Reports & Analytics</h2>
         <p class="mb-0">Approved users will automatically appear in the charts.</p>
     </div>
 

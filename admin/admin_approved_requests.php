@@ -178,6 +178,7 @@ content="width=device-width, initial-scale=1.0">
 .search-box{
     position:relative;
     width:100%;
+    border-radius:20px;
 }
 
 .search-box input{

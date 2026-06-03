@@ -25,27 +25,23 @@ if (isset($_POST['submit'])) {
     $email     = trim($_POST['email']);
     $phone     = trim($_POST['phone']);
     $gender    = $_POST['gender'];
-    $age       = intval($_POST['age']);
     $address   = trim($_POST['address']);
-    $occupation = trim($_POST['occupation']);
 
     $update = "
         UPDATE users
-        SET firstName=?, lastName=?, email=?, phone=?, gender=?, age=?, address=?, occupation=?
+        SET firstName=?, lastName=?, email=?, phone=?, gender=?, address=? 
         WHERE id=?
     ";
 
     $stmt = $conn->prepare($update);
     $stmt->bind_param(
-        "sssssissi",
+        "ssssssi",
         $firstName,
         $lastName,
         $email,
         $phone,
         $gender,
-        $age,
         $address,
-        $occupation,
         $user_id
     );
 
@@ -174,20 +170,20 @@ h3, label{
                         <div class="col-md-6 mb-3">
                             <label>First Name</label>
                             <input type="text" name="firstName" class="form-control"
-                            value="<?= htmlspecialchars($user['firstName']) ?>" required>
+                            value="<?= htmlspecialchars($user['firstName']) ?>">
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label>Last Name</label>
                             <input type="text" name="lastName" class="form-control"
-                            value="<?= htmlspecialchars($user['lastName']) ?>" required>
+                            value="<?= htmlspecialchars($user['lastName']) ?>">
                         </div>
                     </div>
 
                     <div class="mb-3">
                         <label>Email</label>
                         <input type="email" name="email" class="form-control"
-                        value="<?= htmlspecialchars($user['email']) ?>" required>
+                        value="<?= htmlspecialchars($user['email']) ?>">
                     </div>
 
                     <div class="row">
@@ -197,11 +193,7 @@ h3, label{
                             value="<?= htmlspecialchars($user['phone']) ?>">
                         </div>
 
-                        <div class="col-md-6 mb-3">
-                            <label>Age</label>
-                            <input type="number" name="age" class="form-control"
-                            value="<?= htmlspecialchars($user['age']) ?>">
-                        </div>
+                      
                     </div>
 
                     <div class="mb-3">
@@ -212,11 +204,7 @@ h3, label{
                         </select>
                     </div>
 
-                    <div class="mb-3">
-                        <label>Occupation</label>
-                        <input type="text" name="occupation" class="form-control"
-                        value="<?= htmlspecialchars($user['occupation']) ?>">
-                    </div>
+                    
 
                     <div class="mb-3">
                         <label>Address</label>

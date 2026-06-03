@@ -8,6 +8,7 @@ include "../db.php";
 include "user_sidebar.php";
 include "../includes/theme.php";
 include "../includes/header.php";
+
 if (!isset($_SESSION['user_id'])){
     header("Location: ../auth/login.php");
     exit();
@@ -16,46 +17,25 @@ if (!isset($_SESSION['user_id'])){
 $user_id = $_SESSION['user_id'];
 $user_name = $_SESSION['name'] ?? 'User';
 
-$user_id = $_SESSION['user_id'] ?? 0;
 $theme = getTheme($conn, $user_id);
 
 
 
-$search = "";
-$likeSearch = "%";
-
-if(isset($_GET['search']) && !empty(trim($_GET['search']))){
-    $search = trim($_GET['search']);
-    $likeSearch = "%$search%";
-
-    $stmt = $conn->prepare("SELECT * FROM services WHERE title LIKE ? OR description LIKE ?");
-    $stmt->bind_param("ss", $likeSearch,$likeSearch);
-    $stmt->execute();
-
-    $result = $stmt->get_result();
-} else {
-    $result = $conn->query("SELECT * FROM services ORDER BY event_date ASC");
-}
-
-// Requests
 $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id=?");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $totalRequests = $stmt->get_result()->fetch_assoc()['total'];
 
-// Approved
 $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id=? AND status='approved'");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $totalApproved = $stmt->get_result()->fetch_assoc()['total'];
 
-// Pending
 $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id=? AND status='pending'");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $totalPending = $stmt->get_result()->fetch_assoc()['total'];
 
-// Rejected
 $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id=? AND status='rejected'");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
@@ -66,18 +46,48 @@ if ($totalRequests > 0){
     $pendingPercent = ($totalPending / $totalRequests) * 100;
     $rejectedPercent = ($totalRejected / $totalRequests) * 100;
 }else{
-    $approvedPercent = 0;
-    $pendingPercent = 0;
-    $rejectedPercent = 0;
+    $approvedPercent = $pendingPercent = $rejectedPercent = 0;
 }
 
+
+
+$stmt = $conn->prepare("
+    SELECT 
+        s.*,
+        r.status
+    FROM requests r
+    INNER JOIN services s ON r.service_id = s.id
+    WHERE r.user_id = ?
+    AND r.status IN ('approved','pending')
+    AND s.event_date >= CURDATE()
+    ORDER BY s.event_date ASC
+    LIMIT 6
+");
+
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$upcomingServices = $stmt->get_result();
+
+
+
+if ($totalApproved >= 20){
+    $level = "Community Hero";
+}elseif($totalApproved >= 10){
+    $level = "Active Volunteer";
+}elseif($totalApproved >= 5){
+    $level = "Rising Helper";
+}else{
+    $level = "New Member";
+}
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>User Dashboard</title>
+
 
 
 <style>
@@ -143,7 +153,8 @@ if ($totalRequests > 0){
     font-size:14px;
     transition:0.3s ease;
     background-color:transparent;
-    color:green;
+    color: #22c55e;
+
     display:inline-flex;
     align-items:center;
     gap:8px;
@@ -233,46 +244,44 @@ if ($totalRequests > 0){
 }
 
 .search-box{
-    display:flex;
-    align-items:center;
-    gap:10px;
-
-    padding:12px 16px;
-
-    border-radius:18px;
-
-    backdrop-filter:blur(16px);
-    -webkit-backdrop-filter:blur(16px);
-
-    transition:0.3s ease;
-}
-
-.search-box:hover{
-    transform:translateY(-2px);
+    position:relative;
+    width:100%;
+    border-radius:20px;
 }
 
 .search-box input{
-    flex:1;
+    width:100%;
 
-    background:transparent;
+    padding:14px 50px 14px 18px;
+
     border:none;
     outline:none;
 
-    color:inherit;
+    border-radius:18px;
+
+    background:rgba(255,255,255,0.06);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    color:white;
 }
 
-.search-box button{
-    border:none;
+.search-box input:focus{
+    border-color:#22c55e;
 
-    padding:8px 14px;
-
-    border-radius:12px;
-
-    font-weight:600;
-
-    transition:0.3s ease;
+    box-shadow:0 0 15px rgba(34,197,94,0.2);
 }
 
+.search-box i{
+    position:absolute;
+
+    right:18px;
+    top:50%;
+
+    transform:translateY(-50%);
+
+    color:#4ade80;
+}
 .stat-card{
     border-radius:28px;
 
@@ -670,96 +679,71 @@ if ($totalRequests > 0){
 </head>
 
 
-<body class="<?= htmlspecialchars(trim(bodyTheme($theme))) ?>"><div class="container py-5">
+<body class="<?= htmlspecialchars(trim(bodyTheme($theme))) ?>">
+
+<div class="container py-5">
 
     <div class="dashboard-top">
         <a href="user_notifications.php" class="notification-btn">
             <i class="bi bi-bell"></i>
-
             <span class="notification-dot"></span>
         </a>
     </div>
+
     <div class="dashboard-top">
         <a href="about.php" class="about-btn">
             <i class="bi bi-info-circle"></i>
         </a>
     </div>
 
-   <div class="dashboard-header">
+    <div class="dashboard-header">
 
-    <div class="row align-items-center">
+        <div class="row align-items-center">
 
-        <div class="col-lg-7 text-lg-start text-center">
+            <div class="col-lg-7 text-lg-start text-center">
 
-            <span class="hero-badge">
-                <i class="bi bi-stars me-2"></i>
-                Community Service 
-            </span>
+                <span class="hero-badge">
+                    <i class="bi bi-stars me-2"></i>
+                    Community Service
+                </span>
 
-            <h1 class="hero-title mt-3">
-                Welcome back,
-                <?= htmlspecialchars($user_name) ?>!
-            </h1>
+                <h1 class="hero-title mt-3">
+                    Welcome back, <?= htmlspecialchars($user_name) ?>!
+                </h1>
 
-            <p class="hero-text mt-4">
-
-                Community Connect is a digital platform designed to help users from all around the world to join community services and stay connected with local programs in a faster and more convenient way.
-
-            </p>
-
-            <div class="hero-buttons mt-4">
-
-    <a href="community_guidelines.php" class="btn-hero">
-        <i class="bi bi-book-half"></i>
-        Community Guidelines
-    </a>
-
-    <a href="user_feedback.php" class="btn-hero">
-        <i class="bi bi-chat-dots-fill"></i>
-        Give Feedback
-    </a>
-
-</div>
-
-        </div>
+                <p class="hero-text mt-4">
+                    Community Connect is a digital platform designed to help users join community services and stay connected with local programs easily.
+                </p>
 
 
-      
-        <div class="col-lg-5 text-center mt-4 mt-lg-0">
+                <div class="hero-buttons mt-4">
 
-            <div class="image-glow-wrapper">
+                    <a href="community_guidelines.php" class="btn-hero">
+                        <i class="bi bi-book-half"></i>
+                        Community Guidelines
+                    </a>
 
-                <div class="glow-circle"></div>
+                    <a href="user_feedback.php" class="btn-hero">
+                        <i class="bi bi-chat-dots-fill"></i>
+                        Give Feedback
+                    </a>
 
-                <img src="../images/dashboard.png"
-                     class="dashboard-img"
-                     alt="Dashboard Image">
+                </div>
+
+            </div>
+
+            <div class="col-lg-5 text-center mt-4 mt-lg-0">
+
+                <div class="image-glow-wrapper">
+                    <div class="glow-circle"></div>
+                    <img src="../images/dashboard.png" class="dashboard-img" alt="Dashboard Image">
+                </div>
 
             </div>
 
         </div>
 
     </div>
-
-</div>
-<form method="GET" class="mb-5">
-        <div class="input-group search-box shadow-lg">
-
-            <span class="input-group-text bg-transparent border-0 text-success">
-                <i class="bi bi-search"></i>
-            </span>
-
-            <input type="text"
-                   class="form-control"
-                   name="search"
-                   placeholder="Search services..."
-                   value="<?= $search ?>">
-
-            <button class="searchbtn px-4">
-                Search
-            </button>
-        </div>
-    </form>
 
     <div class="stat-card text-center mb-4">
 
@@ -769,49 +753,30 @@ if ($totalRequests > 0){
         </h5>
 
         <div class="circle-chart mx-auto mb-3"
-
-<?php if($totalRequests > 0): ?>
-
-style="
-background:
-conic-gradient(
-#22c55e 0% <?= $approvedPercent ?>%,
-#facc15 <?= $approvedPercent ?>% <?= $approvedPercent + $pendingPercent ?>%,
-#ef4444 <?= $approvedPercent + $pendingPercent ?>% 100%
-);
-"
-
-<?php endif; ?>
-
->
+        <?php if($totalRequests > 0): ?>
+        style="
+            background:
+            conic-gradient(
+                #22c55e 0% <?= $approvedPercent ?>%,
+                #facc15 <?= $approvedPercent ?>% <?= $approvedPercent + $pendingPercent ?>%,
+                #ef4444 <?= $approvedPercent + $pendingPercent ?>% 100%
+            );
+        "
+        <?php endif; ?>
+        >
 
             <div class="circle-inner">
                 <div class="card-title counter" data-target="<?= $totalRequests ?>">0</div>
-
-                <small>
-                    <i class="bi bi-clipboard-data me-1"></i>
-                    Total
-                </small>
+                <small>Total</small>
             </div>
 
         </div>
 
         <div class="d-flex justify-content-center gap-2 flex-wrap">
 
-            <span class="badge bg-success">
-                <i class="bi bi-check-circle me-1"></i>
-                Approved <?= round($approvedPercent) ?>%
-            </span>
-
-            <span class="badge bg-warning text-dark">
-                <i class="bi bi-hourglass-split me-1"></i>
-                Pending <?= round($pendingPercent) ?>%
-            </span>
-
-            <span class="badge bg-danger">
-                <i class="bi bi-x-circle me-1"></i>
-                Rejected <?= round($rejectedPercent) ?>%
-            </span>
+            <span class="badge bg-success">Approved <?= round($approvedPercent) ?>%</span>
+            <span class="badge bg-warning text-dark">Pending <?= round($pendingPercent) ?>%</span>
+            <span class="badge bg-danger">Rejected <?= round($rejectedPercent) ?>%</span>
 
         </div>
 
@@ -820,108 +785,155 @@ conic-gradient(
     <div class="row g-2">
 
         <div class="col-md-6">
-
-            <div class="stat-card"
-                onclick="window.location.href='approved.php'">
-
-                <h6>
-                    <i class="bi bi-check-circle me-2 text-success"></i>
-                    Approved
-                </h6>
-
+            <div class="stat-card" onclick="window.location.href='approved.php'">
+                <h6><i class="bi bi-check-circle me-2 text-success"></i>Approved</h6>
                 <div class="card-title counter" data-target="<?= $totalApproved ?>">0</div>
-
             </div>
-
         </div>
 
         <div class="col-md-6">
-
-            <div class="stat-card"
-                 onclick="window.location.href='pending.php'">
-
-                <h6>
-                    <i class="bi bi-hourglass-split me-2 text-success"></i>
-                    Pending
-                </h6>
-
+            <div class="stat-card" onclick="window.location.href='pending.php'">
+                <h6><i class="bi bi-hourglass-split me-2 text-success"></i>Pending</h6>
                 <div class="card-title counter" data-target="<?= $totalPending ?>">0</div>
-
             </div>
-
         </div>
 
         <div class="col-md-6">
-
-            <div class="stat-card"
-                onclick="window.location.href='rejected.php'">
-
-                <h6>
-                    <i class="bi bi-x-circle me-2 text-success"></i>
-                    Rejected
-                </h6>
-
+            <div class="stat-card" onclick="window.location.href='rejected.php'">
+                <h6><i class="bi bi-x-circle me-2 text-success"></i>Rejected</h6>
                 <div class="card-title counter" data-target="<?= $totalRejected ?>">0</div>
-
             </div>
-
         </div>
 
+    </div>
+
+    <div class="row g-3 mt-4">
+
+        <div class="col-md-6">
+            <div class="stat-card text-center h-100">
+                <h5><i class="bi bi-award-fill text-warning"></i> Volunteer Level</h5>
+                <div class="card-title"><?= $level ?></div>
+                <p><?= $totalApproved ?> approved activities completed</p>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="stat-card text-center h-100">
+                <h5><i class="bi bi-trophy-fill text-warning"></i> Achievements</h5>
+
+                <?php if($totalApproved >= 1): ?>
+                    <span class="badge bg-success p-2">First Volunteer</span>
+                <?php endif; ?>
+
+                <?php if($totalApproved >= 5): ?>
+                    <span class="badge bg-primary p-2">Helping Hand</span>
+                <?php endif; ?>
+
+                <?php if($totalApproved >= 10): ?>
+                    <span class="badge bg-warning text-dark p-2">Community Star</span>
+                <?php endif; ?>
+
+                <?php if($totalApproved >= 20): ?>
+                    <span class="badge bg-danger p-2">Community Hero</span>
+                <?php endif; ?>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-5">
+
+        <h3 class="mb-4">
+            <i class="bi bi-calendar-check-fill me-2"></i>
+            My Upcoming Activities
+        </h3>
+
+        <div class="row g-4">
+
+        <?php if($upcomingServices->num_rows > 0): ?>
+
+            <?php while($service = $upcomingServices->fetch_assoc()): ?>
+
+                <div class="col-md-6">
+
+                    <div class="stat-card h-100">
+                         
+
+                        <?php 
+$img = !empty($service['image']) ? $service['image'] : '';
+$imgPath = "uploads/" . $img;
+?>
+
+<?php if(!empty($img)): ?>
+    <img src="<?= htmlspecialchars($imgPath) ?>"
+         style="width:100%;height:220px;object-fit:cover;border-radius:20px;margin-bottom:15px;">
+<?php endif; ?>
+
+                        <h5><?= htmlspecialchars($service['title']) ?></h5>
+
+                        <p><?= htmlspecialchars(substr($service['description'],0,120)) ?>...</p>
+
+                        <p><i class="bi bi-calendar-event"></i> <?= $service['event_date'] ?></p>
+                        <p><i class="bi bi-clock"></i> <?= $service['start_time'] ?> - <?= $service['end_time'] ?></p>
+                        <p><i class="bi bi-geo-alt"></i> <?= htmlspecialchars($service['location']) ?></p>
+
+                        <span class="badge <?= $service['status'] == 'approved' ? 'bg-success' : 'bg-warning text-dark' ?>">
+                            <?= ucfirst($service['status']) ?>
+                        </span>
+
+                    </div>
+
+                </div>
+
+            <?php endwhile; ?>
+
+        <?php else: ?>
+
+            <div class="col-12">
+                <div class="empty-box">
+                    <i class="bi bi-calendar-x display-4"></i>
+                    <h5 class="mt-3">No upcoming activities</h5>
+                    <p>Join a service to see your schedule here.</p>
+                </div>
+            </div>
+
+        <?php endif; ?>
+
+        </div>
     </div>
 
 </div>
 
 <script>
-
 function animateCounters(){
+    document.querySelectorAll(".counter").forEach(counter=>{
+        let target=+counter.dataset.target;
+        let current=0;
+        let step=target/60;
 
-    document.querySelectorAll(".counter").forEach(counter => {
-
-        let target = +counter.dataset.target;
-        let current = 0;
-        let step = target / 60;
-
-        let timer = setInterval(() => {
-
-            current += step;
-
-            if(current >= target){
-
-                counter.innerText = target;
+        let timer=setInterval(()=>{
+            current+=step;
+            if(current>=target){
+                counter.innerText=target;
                 clearInterval(timer);
-
-            } else {
-
-                counter.innerText = Math.floor(current);
+            }else{
+                counter.innerText=Math.floor(current);
             }
-
-        }, 16);
-
+        },16);
     });
-
 }
 
 function revealCards(){
-
-    document.querySelectorAll(".stat-card").forEach((card, i) => {
-
-        setTimeout(() => {
-
-            card.classList.add("show");
-
-        }, i * 120);
-
+    document.querySelectorAll(".stat-card").forEach((card,i)=>{
+        setTimeout(()=>card.classList.add("show"),i*120);
     });
-
 }
 
-window.addEventListener("load", () => {
-
+window.addEventListener("load",()=>{
     animateCounters();
     revealCards();
-
 });
-
 </script>
 
 <?php include "../includes/footer.html"; ?>

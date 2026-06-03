@@ -131,12 +131,6 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     font-family:'Pacifico', cursive;
 }
 
-.manage-subtitle{
-    font-size:15px;
-    opacity:0.75;
-}
-
-
 
 .top-section{
 
@@ -201,7 +195,7 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
 }
 
 .btn-add{
-    border:1.5px solid rgba(34,197,94,0.25);
+    border:1.5px solid rgba(21, 222, 95, 0.25);
     padding:12px 20px;   
     text-decoration: none;
     border-radius:12px;
@@ -209,7 +203,7 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     font-size:14px;
     transition:0.3s ease;
     background-color: transparent;
-    color:green;
+    color:#22c55e;
 }
 
 .btn-add:hover{
@@ -471,10 +465,11 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
         <div class="hero-top">
 
             <div>
-                <div class="manage-title">Community Services</div>
-                <div class="manage-subtitle">
-                    Manage, edit, and organize all community services.
-                </div>
+                
+                <div class="manage-title">
+                    <i class="bi bi-stars"></i>
+                    Community Services</div>
+                
             </div>
 
             <a href="add_services.php" class="btn-add">

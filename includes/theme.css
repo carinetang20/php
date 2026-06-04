@@ -1,6 +1,9 @@
 
 
 
+.main-content{
+    margin-left: 260px;
+}
 body{
     min-height:100vh;
     overflow-x:hidden;

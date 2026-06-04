@@ -27,21 +27,22 @@ if (!isset($_SESSION['user_id'])) {
     position:fixed;
     top:0;
     left:0;
+    transform:translateX(0);
 
-    transform:translateX(-100%);
-    transition: transform 0.35s cubic-bezier(.4,2,.3,1), opacity 0.3s ease;
+    transition:
+        transform 0.35s cubic-bezier(.4,2,.3,1),
+        opacity 0.3s ease;
 
-    z-index:9999;
+    z-index:1000;
+
     padding-top:20px;
 
-    pointer-events:none;
-    visibility:hidden;
-    opacity:0;
+    pointer-events:auto;
+    visibility:visible;
+    opacity:1;
 
     backdrop-filter:blur(22px);
-    -webkit-backdrop-filter:blur(22px);
 }
-
 .sidebar.active{
     transform:translateX(0);
     pointer-events:auto;
@@ -105,41 +106,7 @@ if (!isset($_SESSION['user_id'])) {
     color:white;
 }
 
-.toggle-btn{
-    position:fixed;
-    top:18px;
-    left:18px;
-    z-index:2000;
 
-    width:48px;
-    height:48px;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    border-radius:14px;
-    cursor:pointer;
-
-    backdrop-filter:blur(14px);
-    transition:0.25s ease;
-}
-
-.dark-theme .toggle-btn{
-    background:rgba(15,23,42,0.75);
-    border:1px solid rgba(34,197,94,0.20);
-    color:white;
-}
-
-.light-theme .toggle-btn{
-    background:rgba(255,255,255,0.82);
-    border:1px solid rgba(16,185,129,0.18);
-    color:#0f172a;
-}
-
-.toggle-btn:hover{
-    transform:translateY(-2px);
-}
 
 .overlay{
     position:fixed;
@@ -159,16 +126,14 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 
+
 </style>
 </head>
 
 <body>
 
-<button class="toggle-btn" onclick="toggleSidebar()">
-    <i class="bi bi-list"></i>
-</button>
 
-<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+<div class="main-content">
 
 <div class="sidebar" id="sidebar">
 
@@ -232,12 +197,7 @@ if (!isset($_SESSION['user_id'])) {
     
 
 </div>
+</div>
 
-<script>
-function toggleSidebar(){
-    document.getElementById("sidebar").classList.toggle("active");
-    document.getElementById("overlay").classList.toggle("active");
-}
-</script>
 </body>
 </html>

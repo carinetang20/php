@@ -290,7 +290,7 @@ $result = $stmt->get_result();
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-
+<div class="main-content">
 <div class="bg-glow"></div>
 
 <div class="container py-5 flex-grow-1">
@@ -392,6 +392,7 @@ $result = $stmt->get_result();
     <?php endif; ?>
 
 </div>
+    </div>
 
 <?php include "../includes/footer.html"; ?>
 

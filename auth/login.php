@@ -482,5 +482,3 @@ document.addEventListener("DOMContentLoaded", function(){
 
 </body>
 </html>
-
-<?php include("../includes/footer.html"); ?>

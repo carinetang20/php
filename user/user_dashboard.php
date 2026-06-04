@@ -5,7 +5,6 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 include "../db.php";
-include "user_sidebar.php";
 include "../includes/theme.php";
 include "../includes/header.php";
 
@@ -635,53 +634,18 @@ if ($totalApproved >= 20){
     }
 }
 
-@media(max-width:768px){
 
-    .hero-title{
-        font-size:2.2rem;
-    }
 
-    .hero-buttons{
-        justify-content:center;
-    }
 
-    .dashboard-header{
-        padding:40px 25px;
-    }
 
-    .dashboard-header h1{
-        font-size:2rem;
-    }
-
-    .circle-chart{
-        width:180px;
-        height:180px;
-    }
-
-    .circle-inner{
-        width:120px;
-        height:120px;
-    }
-}
-
-::-webkit-scrollbar{
-    width:10px;
-}
-
-::-webkit-scrollbar-track{
-    background:transparent;
-}
-
-::-webkit-scrollbar-thumb{
-    border-radius:20px;
-}
 </style>
 </head>
 
 
 <body class="<?= htmlspecialchars(trim(bodyTheme($theme))) ?>">
-
-<div class="container py-5">
+<?php include "user_sidebar.php";?>
+<div class="main-content">
+<div class="container py-5 ">
 
     <div class="dashboard-top">
         <a href="user_notifications.php" class="notification-btn">
@@ -744,7 +708,7 @@ if ($totalApproved >= 20){
         </div>
 
     </div>
-
+</div>
     <div class="stat-card text-center mb-4">
 
         <h5 class="mb-3">
@@ -902,8 +866,7 @@ $imgPath = "uploads/" . $img;
 
         </div>
     </div>
-
-</div>
+        </div>
 
 <script>
 function animateCounters(){

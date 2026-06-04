@@ -24,26 +24,24 @@ $theme = getTheme($conn, $user_id);
 .sidebar{
     width:260px;
     height:100vh;
-
     position:fixed;
     top:0;
     left:0;
+    transition:transform .3s ease;
+    padding-top: 50px;
+}
 
+.sidebar.closed{
     transform:translateX(-100%);
+}
 
-    transition:
-        transform 0.35s cubic-bezier(.4,2,.3,1),
-        opacity 0.3s ease;
+.main-content{
+    margin-left:260px;
+    transition:.3s ease;
+}
 
-    z-index:9999;
-
-    padding-top:20px;
-
-    pointer-events:none;
-    visibility:hidden;
-    opacity:0;
-
-    backdrop-filter:blur(22px);
+.main-content.full{
+    margin-left:0;
 }
 
 .dark-theme .sidebar{
@@ -88,6 +86,7 @@ $theme = getTheme($conn, $user_id);
     padding-left:20px; 
     font-family:'Pacifico', cursive;
     color:inherit;
+    
 }
 
 .sidebar .navbar-brand span{
@@ -132,7 +131,7 @@ $theme = getTheme($conn, $user_id);
     color:white;
 }
 
-.toggle-btn{
+.sidebar-toggle{
 
     position:fixed;
 
@@ -157,7 +156,7 @@ $theme = getTheme($conn, $user_id);
     backdrop-filter:blur(14px);
 }
 
-.dark-theme .toggle-btn{
+.dark-theme .sidebar-toggle{
 
     background:
         rgba(15,23,42,0.75);
@@ -168,7 +167,7 @@ $theme = getTheme($conn, $user_id);
     color:white;
 }
 
-.light-theme .toggle-btn{
+.light-theme .sidebar-toggle{
 
     background:
         rgba(255,255,255,0.82);
@@ -179,7 +178,7 @@ $theme = getTheme($conn, $user_id);
     color:#0f172a;
 }
 
-.toggle-btn:hover{
+.sidebar-toggle:hover{
     transform:translateY(-2px);
 }
 
@@ -193,7 +192,7 @@ $theme = getTheme($conn, $user_id);
     background:rgba(0,0,0,0.35);
 
     opacity:0;
-    visibility:hidden;
+    
 
     transition:0.3s ease;
 
@@ -214,11 +213,9 @@ $theme = getTheme($conn, $user_id);
 </head>
 
 <body class="<?= $theme ?>-theme">
-<button class="toggle-btn" onclick="toggleSidebar()">
-    <i class="bi bi-list"></i>
+<button class="sidebar-toggle" onclick="toggleSidebar()">
+   <i class="bi bi-layout-sidebar-inset"></i>
 </button>
-
-<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 
 <div class="sidebar" id="sidebar">
 <div class="position-relative mb-4 py-2">
@@ -227,9 +224,7 @@ $theme = getTheme($conn, $user_id);
         </a>
     </div>
    
-
     <ul class="nav flex-column">
-
         <li>
             <a href="user_dashboard.php" class="nav-link <?= $current_page == 'user_dashboard.php' ? 'active': '' ?>">
                 <i class="bi bi-house"></i>
@@ -295,18 +290,10 @@ $theme = getTheme($conn, $user_id);
 </div>
 
 <script>
-
 function toggleSidebar(){
-
-    document
-        .getElementById("sidebar")
-        .classList.toggle("active");
-
-    document
-        .getElementById("overlay")
-        .classList.toggle("active");
+    document.getElementById("sidebar").classList.toggle("closed");
+    document.querySelector(".main-content").classList.toggle("full");
 }
-
 </script>
 
 </body>

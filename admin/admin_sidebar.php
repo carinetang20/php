@@ -5,10 +5,14 @@ if (session_status() === PHP_SESSION_NONE) {
 
 include "../db.php";
 include "../includes/header.php";
+include "../includes/theme.php";
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
 }
+$current_page = basename($_SERVER['PHP_SELF']);
+$user_id = $_SESSION['user_id'] ?? 0;
+$theme = getTheme($conn, $user_id);
 ?>
 
 <!DOCTYPE html>
@@ -21,63 +25,82 @@ if (!isset($_SESSION['user_id'])) {
 
 <style>
 
+
 .sidebar{
     width:260px;
     height:100vh;
     position:fixed;
     top:0;
     left:0;
-    transform:translateX(0);
-
-    transition:
-        transform 0.35s cubic-bezier(.4,2,.3,1),
-        opacity 0.3s ease;
-
-    z-index:1000;
-
-    padding-top:20px;
-
-    pointer-events:auto;
-    visibility:visible;
-    opacity:1;
-
-    backdrop-filter:blur(22px);
+    transition:transform .3s ease;
+    padding-top: 50px;
 }
-.sidebar.active{
-    transform:translateX(0);
-    pointer-events:auto;
-    visibility:visible;
-    opacity:1;
+
+.sidebar.closed{
+    transform:translateX(-100%);
 }
+
+
 
 .dark-theme .sidebar{
+
     background:rgba(15,23,42,0.72);
-    border-right:1px solid rgba(34,197,94,0.20);
-    box-shadow:10px 0 40px rgba(0,0,0,0.35);
+
+    border-right:
+        1px solid rgba(34,197,94,0.20);
+
+    box-shadow:
+        10px 0 40px rgba(0,0,0,0.35);
+
     color:white;
 }
 
 .light-theme .sidebar{
+
     background:rgba(255,255,255,0.82);
-    border-right:1px solid rgba(16,185,129,0.18);
-    box-shadow:10px 0 40px rgba(0,0,0,0.08);
+
+    border-right:
+        1px solid rgba(16,185,129,0.18);
+
+    box-shadow:
+        10px 0 40px rgba(0,0,0,0.08);
+
     color:#0f172a;
 }
 
+.sidebar.active{
+    transform:translateX(0);
+
+    pointer-events:auto;
+    visibility:visible;
+    opacity:1;
+}
+
+
 .sidebar .navbar-brand{
+
     font-size:1.4rem;
     font-weight:800;
-    padding-left:20px;
-    color:inherit;
+    padding-left:20px; 
     font-family:'Pacifico', cursive;
-
+    color:inherit;
+    
 }
 
 .sidebar .navbar-brand span{
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
+
+    background:
+        linear-gradient(
+            135deg,
+            #22c55e,
+            #14b8a6
+        );
+
     -webkit-background-clip:text;
     color:transparent;
 }
+
+
 
 .sidebar .nav-link{
     margin:8px 15px;
@@ -106,23 +129,85 @@ if (!isset($_SESSION['user_id'])) {
     color:white;
 }
 
+.sidebar-toggle{
+
+    position:fixed;
+
+    top:18px;
+    left:18px;
+
+    z-index:2000;
+
+    width:48px;
+    height:48px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:14px;
+
+    cursor:pointer;
+
+    transition:0.25s ease;
+
+    backdrop-filter:blur(14px);
+}
+
+.dark-theme .sidebar-toggle{
+
+    background:
+        rgba(15,23,42,0.75);
+
+    border:
+        1px solid rgba(34,197,94,0.20);
+
+    color:white;
+}
+
+.light-theme .sidebar-toggle{
+
+    background:
+        rgba(255,255,255,0.82);
+
+    border:
+        1px solid rgba(16,185,129,0.18);
+
+    color:#0f172a;
+}
+
+.sidebar-toggle:hover{
+    transform:translateY(-2px);
+}
+
 
 
 .overlay{
+
     position:fixed;
     inset:0;
+
     background:rgba(0,0,0,0.35);
 
     opacity:0;
-    visibility:hidden;
+    
+
     transition:0.3s ease;
 
     z-index:999;
 }
 
-.overlay.active{
-    opacity:1;
-    visibility:visible;
+
+.theme-btn{
+    margin:10px 15px;
+}
+.main-content{
+    margin-left:260px;
+    transition:.3s ease;
+}
+
+.main-content.full{
+    margin-left:0;
 }
 
 
@@ -130,12 +215,11 @@ if (!isset($_SESSION['user_id'])) {
 </style>
 </head>
 
-<body>
-
-
-<div class="main-content">
-
-<div class="sidebar" id="sidebar">
+<body class="<?= $theme ?>-theme">
+<button class="sidebar-toggle" onclick="toggleSidebar()">
+   <i class="bi bi-layout-sidebar-inset"></i>
+</button>
+<div class="sidebar" id="sidebar"> 
 
     <div class="position-relative mb-4 py-2">
         <a class="navbar-brand d-block mt-5 pe-4" href="#">
@@ -198,6 +282,13 @@ if (!isset($_SESSION['user_id'])) {
 
 </div>
 </div>
+<script>
+function toggleSidebar(){
+    document.getElementById("sidebar").classList.toggle("closed");
+    document.querySelector(".main-content").classList.toggle("full");
+}
+</script>
 
 </body>
+
 </html>

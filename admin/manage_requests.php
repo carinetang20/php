@@ -4,6 +4,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 include "../db.php";
 include "../includes/header.php";
+include "admin_sidebar.php";
 if (isset($_GET['action']) && isset($_GET['id'])) {
 
     $id = (int) $_GET['id'];
@@ -36,6 +37,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
+$user_name = $_SESSION['name'] ?? 'User';
 $theme = getTheme($conn, $user_id);
 
 
@@ -291,7 +293,7 @@ h1{
 </head>
 
 <body class="<?= htmlspecialchars($theme) ?>-theme">
-
+<div class="main-content"> 
 <?php if(isset($_GET['msg'])){ ?>
 <script>
 alert("<?= htmlspecialchars($_GET['msg']) ?>");
@@ -299,6 +301,7 @@ alert("<?= htmlspecialchars($_GET['msg']) ?>");
 <?php } ?>
 
 <div class="container py-5">
+    
 
     <div class="hero-section text-center">
         <h1><i class="bi bi-inboxes me-2"></i> Request Management</h1>
@@ -383,7 +386,6 @@ alert("<?= htmlspecialchars($_GET['msg']) ?>");
     </div>
 
 </div>
-<?php include "../includes/footer.html";?>
-
+</div>
 </body>
 </html>

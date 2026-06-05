@@ -538,8 +538,6 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
         <p>Discover and join meaningful community programs</p>
     </div>
 
-    
-
 
     
     <div class="featured-services-section mb-5">

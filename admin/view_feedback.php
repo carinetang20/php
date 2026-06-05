@@ -4,7 +4,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 include "../db.php";
-
+include "admin_sidebar.php";
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
@@ -203,7 +203,7 @@ $feedback = $conn->query("
 </head>
 
 <body class="<?= htmlspecialchars($theme) ?>-theme">
-
+<div class="main-content">
 <div class="bg-glow"></div>
 
 <div class="container py-5">
@@ -292,8 +292,7 @@ $feedback = $conn->query("
     <?php endif; ?>
 
 </div>
-
-<?php include "../includes/footer.html"; ?>
+</div>
 
 </body>
 </html>

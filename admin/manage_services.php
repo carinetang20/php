@@ -5,10 +5,9 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 include "../db.php";
-include "admin_sidebar.php";
 include "../includes/theme.php";
 include "../includes/header.php";
-
+include "admin_sidebar.php";
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
@@ -457,7 +456,7 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
 </head>
 
 <body class="<?= htmlspecialchars($theme) ?>-theme">
-
+<div class="main-content">
 <div class="page-wrapper">
 
     <div class="manage-card">
@@ -615,8 +614,8 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     <?php } ?>
 
 </div>
+</div>
 
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

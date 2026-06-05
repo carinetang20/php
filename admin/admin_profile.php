@@ -178,7 +178,7 @@ h2{
 </head>
 
 <body class="<?= $theme ?>">
-
+<div class="main-content">
 <div class="container d-flex justify-content-center align-items-center min-vh-100">
 
     <div class="profile-card text-center col-md-5">
@@ -237,6 +237,7 @@ h2{
 
     </div>
 
+</div>
 </div>
 
 <script>

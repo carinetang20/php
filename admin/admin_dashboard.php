@@ -2,7 +2,6 @@
 session_start();
 
 include "../db.php";
-include "admin_sidebar.php";
 include "../includes/theme.php";
 include "../includes/header.php";
 
@@ -470,9 +469,10 @@ h2{
 </style>
 </head>
 
-<body class="<?= $theme ?>-theme">    
+<body class="<?= $theme ?>-theme">
+   <?php include "admin_sidebar.php"; ?>
+    <div class="main-content">   
     <div class="container py-3 d-flex justify-content-between align-items-center">
-
         <div class="d-flex align-items-center gap-3">
             <i class="bi bi-speedometer2 fs-3 text-success"></i>
             <h4 class="m-0">Admin Dashboard</h4>
@@ -712,7 +712,7 @@ h2{
     </div>
 
 </div>
-
+    </div>
 <script>
 const labels = <?= json_encode($labels) ?>;
 const data = <?= json_encode($data) ?>;
@@ -788,7 +788,6 @@ searchInput.addEventListener("keyup", function(){
 });
 
 </script>
-<?php include("../includes/footer.html"); ?>
 
 </body>
 </html>

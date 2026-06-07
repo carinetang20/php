@@ -3,16 +3,15 @@ session_start();
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
-
-include "../db.php";
-include "../includes/theme.php";
-include "../includes/header.php";
-
 if (!isset($_SESSION['user_id'])){
     header("Location: ../auth/login.php");
     exit();
 }
 
+include "../db.php";
+include "../includes/theme.php";
+include "../includes/header.php";
+include "user_sidebar.php";
 $user_id = $_SESSION['user_id'];
 $user_name = $_SESSION['name'] ?? 'User';
 
@@ -80,8 +79,9 @@ $upcomingServices = $stmt->get_result();
 <title>User Dashboard</title>
 
 
-
-<style>
+<link
+rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/><style>
 
 .container{
     position:relative;
@@ -333,7 +333,6 @@ $upcomingServices = $stmt->get_result();
         #ef4444 calc(var(--approved) + var(--pending)) 100%
     );
 
-    /* THIS is what fixes ugly look */
     -webkit-mask: radial-gradient(circle, transparent 58%, black 59%);
             mask: radial-gradient(circle, transparent 58%, black 59%);
 
@@ -653,17 +652,230 @@ $upcomingServices = $stmt->get_result();
         
     }
 }
+.services-slider-wrapper{
+    padding:40px;
+    border-radius:30px;
+
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(15px);
+
+    overflow:hidden;
+}
+
+.servicesSwiper{
+    padding:40px 0;
+}
+
+.servicesSwiper .swiper-slide{
+    width:300px;
+    height:380px;
+
+    border-radius:25px;
+    overflow:hidden;
+
+    transition:0.4s;
+    transform:scale(0.8);
+    opacity:0.5;
+}
+
+.servicesSwiper .swiper-slide-active{
+    transform:scale(1.15);
+    opacity:1;
+}
+
+.servicesSwiper img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.slide-content{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    padding:20px;
+
+    background:linear-gradient(
+        transparent,
+        rgba(0,0,0,0.8)
+    );
+
+    color:white;
+}
+.featured-services-section{
+    margin-bottom:70px;
+}
+
+.section-title{
+    text-align:center;
+    margin-bottom:40px;
+}
+
+.section-title span{
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:2px;
+}
+
+.section-title h2{
+    font-size:2.2rem;
+    font-weight:800;
+    margin-top:10px;
+}
+
+.featuredSwiper{
+    width:100%;
+   
+}
+
+.featuredSwiper .swiper-slide{
+    width:380px;
+    height:500px;
+    border-radius:30px;
+    overflow:hidden;
+}
+
+.featuredSwiper img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.featuredSwiper .swiper-slide-active{
+    transform:scale(1);
+    opacity:1;
+}
 
 
 
+.slide-overlay{
+    position:absolute;
+    inset:0;
 
+    background:
+    linear-gradient(
+        to top,
+        rgba(0,0,0,.92),
+        rgba(0,0,0,.25),
+        transparent
+    );
+}
+.slide-badge{
+    position:absolute;
+    top:20px;
+    right:20px;
 
+    padding:8px 14px;
+
+    border-radius:999px;
+
+    background:rgba(34,197,94,.2);
+
+    border:1px solid rgba(74,222,128,.4);
+
+    color:#4ade80;
+
+    font-size:.8rem;
+    font-weight:700;
+
+    backdrop-filter:blur(10px);
+}
+
+.slide-info{
+    position:absolute;
+    left:25px;
+    right:25px;
+    bottom:25px;
+
+    color:white;
+}
+
+.slide-info small{
+    color:#4ade80;
+    font-weight:600;
+}
+
+.slide-info h3{
+    margin-top:10px;
+    margin-bottom:12px;
+    font-size:1.8rem;
+    font-weight:800;
+}
+
+.slide-info p{
+    opacity:.85;
+    margin-bottom:20px;
+    color:white;
+}
+
+.slide-btn{
+    display:inline-block;
+
+    padding:12px 24px;
+
+    border-radius:15px;
+
+    text-decoration:none;
+
+    background:
+    linear-gradient(
+        135deg,
+        #22c55e,
+        #14b8a6
+    );
+
+    color:white;
+    font-weight:700;
+
+    transition:.3s;
+}
+
+.slide-btn:hover{
+    transform:translateY(-3px);
+    color:white;
+}
+
+.swiper-pagination-bullet{
+    background:#4ade80;
+}
+
+.swiper-pagination{
+    bottom: 10px !important;
+}
+.custom-prev,
+.custom-next{
+    width:60px !important;
+    height:60px !important;
+    border-radius:50%;
+    background:rgba(0,0,0,.4);
+    backdrop-filter:blur(10px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white !important;
+}
+
+.custom-prev{
+    left:20px !important;
+}
+
+.custom-next{
+    right:20px !important;
+}
+
+.custom-prev::after,
+.custom-next::after{
+    display:none;
+}
+
+.custom-prev i,
+.custom-next i{
+    font-size:24px;
+}
 </style>
 </head>
 
-
 <body class="<?= htmlspecialchars(trim(bodyTheme($theme))) ?>">
-<?php include "user_sidebar.php";?>
 <div class="main-content">
 <div class="container py-5 ">
 
@@ -729,6 +941,75 @@ $upcomingServices = $stmt->get_result();
 
     </div>
 </div>
+<div class="featured-services-section">
+
+    <div class="section-title">
+        <span>Featured Programs</span>
+        <h2>Join Upcoming Community Events</h2>
+    </div>
+
+    <div class="swiper featuredSwiper">
+
+        <div class="swiper-wrapper">
+
+            <?php
+            $featured = $conn->query("
+                SELECT *
+                FROM services
+                ORDER BY event_date ASC
+                LIMIT 10
+            ");
+
+            while($service = $featured->fetch_assoc()):
+
+                $img = !empty($service['image'])
+                    ? "../" . $service['image']
+                    : "../uploads/default-service.jpg";
+            ?>
+
+            <div class="swiper-slide">
+
+                <img src="<?= htmlspecialchars($img) ?>" alt="Service Image">
+            
+
+                <div class="slide-overlay"></div>
+
+
+                <div class="slide-info">
+
+                    <small>
+                        <i class="bi bi-calendar-event"></i>
+                        <?= date("d M Y", strtotime($service['event_date'])) ?>
+                    </small>
+
+                    <h3>
+                        <?= htmlspecialchars($service['title']) ?>
+                    </h3>
+
+                    <p>
+                        <?= htmlspecialchars(substr($service['description'], 0, 120)) ?>
+                    </p>
+                </div>
+
+            </div>
+
+            <?php endwhile; ?>
+
+        </div>
+
+        <div class="swiper-pagination"></div>
+
+        <div class="swiper-button-prev custom-prev">
+            <i class="bi bi-arrow-left"></i>
+        </div>
+
+        <div class="swiper-button-next custom-next">
+            <i class="bi bi-arrow-right"></i>
+        </div>
+
+    </div>
+
+</div>
     <div class="stat-card text-center mb-4">
 
         <h5 class="mb-3">
@@ -754,39 +1035,23 @@ $upcomingServices = $stmt->get_result();
         </div>
 
         <div class="d-flex justify-content-center gap-2 flex-wrap">
-
-            <span class="badge bg-success">Approved <?= round($approvedPercent) ?>%</span>
+            <a href="approved.php" class="btn p-0">
+    <span class="badge bg-success">
+        Approved <?= round($approvedPercent) ?>%
+    </span>
+</a>
+         <a href="pending.php" class="btn p-0">
             <span class="badge bg-warning text-dark">Pending <?= round($pendingPercent) ?>%</span>
+        </a>
+         <a href="rejected.php" class="btn p-0">
             <span class="badge bg-danger">Rejected <?= round($rejectedPercent) ?>%</span>
+        </a>
 
         </div>
 
     </div>
 
-    <div class="row g-2">
-
-        <div class="col-md-6">
-            <div class="stat-card" onclick="window.location.href='approved.php'">
-                <h6><i class="bi bi-check-circle me-2 text-success"></i>Approved</h6>
-                <div class="card-title counter" data-target="<?= $totalApproved ?>">0</div>
-            </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="stat-card" onclick="window.location.href='pending.php'">
-                <h6><i class="bi bi-hourglass-split me-2 text-success"></i>Pending</h6>
-                <div class="card-title counter" data-target="<?= $totalPending ?>">0</div>
-            </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="stat-card" onclick="window.location.href='rejected.php'">
-                <h6><i class="bi bi-x-circle me-2 text-success"></i>Rejected</h6>
-                <div class="card-title counter" data-target="<?= $totalRejected ?>">0</div>
-            </div>
-        </div>
-
-    </div>
+    
 
    
     <div class="mt-5">
@@ -808,8 +1073,11 @@ $upcomingServices = $stmt->get_result();
                          
 
                         <?php 
-$img = !empty($service['image']) ? $service['image'] : '';
-$imgPath = "uploads/" . $img;
+$img = trim($service['image'] ?? '');
+
+$imgPath = (!empty($img))
+    ? "../uploads/" . basename($img)
+    : "";
 ?>
 
 <?php if(!empty($img)): ?>
@@ -819,7 +1087,7 @@ $imgPath = "uploads/" . $img;
 
                         <h5><?= htmlspecialchars($service['title']) ?></h5>
 
-                        <p><?= htmlspecialchars(substr($service['description'],0,120)) ?>...</p>
+                        <p><?= htmlspecialchars(substr($service['description'],0,120)) ?></p>
 
                         <p><i class="bi bi-calendar-event"></i> <?= $service['event_date'] ?></p>
                         <p><i class="bi bi-clock"></i> <?= $service['start_time'] ?> - <?= $service['end_time'] ?></p>
@@ -850,7 +1118,7 @@ $imgPath = "uploads/" . $img;
         </div>
     </div>
         </div>
-
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 <script>
 function animateCounters(){
     document.querySelectorAll(".counter").forEach(counter=>{
@@ -881,6 +1149,34 @@ window.addEventListener("load",()=>{
     revealCards();
 });
 </script>
+<script>
+const swiper = new Swiper(".featuredSwiper", {
+    loop: true,
+    slidesPerView: 1,
+    spaceBetween: 20,
+    centeredSlides: true,
+
+    pagination: {
+        el: ".swiper-pagination",
+        clickable: true,
+    },
+
+    navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev",
+    },
+
+    breakpoints: {
+        768: {
+            slidesPerView: 2,
+        },
+        1200: {
+            slidesPerView: 3,
+        }
+    }
+});
+</script>
+
 
 <?php include "../includes/footer.html"; ?>
 

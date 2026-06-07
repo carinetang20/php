@@ -203,7 +203,6 @@ $latestUsers = $conn->query("SELECT * FROM users ORDER BY id DESC LIMIT 5");
 
 </div>
 
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

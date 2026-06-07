@@ -16,6 +16,7 @@ $stmt = $conn->prepare("
         services.start_time,
         services.end_time,
         services.category,
+        services.image,
         requests.status
     FROM requests
     JOIN services ON services.id = requests.service_id
@@ -338,6 +339,20 @@ $result = $stmt->get_result();
         <div class="col-md-6 col-lg-4">
 
             <div class="request-card">
+              <?php 
+$img = trim($row['image'] ?? '');
+
+$imgPath = (!empty($img))
+    ? "../uploads/" . basename($img)
+    : "";
+?>
+
+<?php if(!empty($imgPath)): ?>
+    <img src="<?= htmlspecialchars($imgPath) ?>"
+         style="width:100%;height:220px;object-fit:cover;border-radius:20px;margin-bottom:15px;">
+<?php endif; ?>
+
+
 
                 <div class="request-icon">
                     <i class="bi bi-clipboard-check fs-4"></i>

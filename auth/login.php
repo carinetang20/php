@@ -105,24 +105,54 @@ body{
 
 .main-wrapper{
 
-    width:1100px;
+    width:1200px;
     max-width:100%;
 
     display:grid;
     grid-template-columns:1fr 1fr;
 
-    background:rgba(255,255,255,.65);
-
-    backdrop-filter:blur(25px);
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
 
     border-radius:35px;
 
     overflow:hidden;
 
+    position:relative;
+
+    border: 1px solid rgba(255,255,255,0.35);
+
     box-shadow:
-    0 30px 80px rgba(0,0,0,.08);
+        0 25px 70px rgba(0,0,0,0.10),
+        inset 0 1px 0 rgba(255,255,255,0.4),
+        0 0 35px rgba(34,197,94,0.18);
+
+    animation: floatGlass 6s ease-in-out infinite;
 }
 
+.main-wrapper::after{
+    content:"";
+    position:absolute;
+    inset:0;
+
+    border-radius:35px;
+
+    background: radial-gradient(
+        circle at top left,
+        rgba(34,197,94,0.20),
+        transparent 60%
+    );
+
+    pointer-events:none;
+    opacity:0.6;
+}
+
+@keyframes floatGlass{
+    0%{ transform: translateY(0px); }
+    50%{ transform: translateY(-8px); }
+    100%{ transform: translateY(0px); }
+}
 
 .left-panel{
 
@@ -198,7 +228,7 @@ body{
 
     font-size:2rem;
     font-weight:700;
-
+        font-family:'Pacifico', cursive; 
     color:#0f172a;
 }
 
@@ -220,13 +250,15 @@ body{
     border:none;
 
     border-radius:16px;
+    border: 1px solid #22c55e;
 
-    background:#fff;
+    background:transparent;
 
     box-shadow:
     0 5px 15px rgba(0,0,0,.05);
 
     transition:.3s;
+    color:black;
 
     padding-left:50px;
 }
@@ -472,7 +504,7 @@ body{
                 class="btn-login">
 
                 Login
-                        <i class="bi bi-arrow-right-circle ms-2"></i>
+                <i class="bi bi-arrow-right-circle ms-2"></i>
 
             </button>
 

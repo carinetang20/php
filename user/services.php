@@ -49,9 +49,6 @@ $result = $stmt->get_result();
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Community Services</title>
-<link
-rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
 <style>
 .hero-section{
     border-radius:30px;
@@ -173,6 +170,7 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
 .service-date{
     font-size:0.95rem;
     opacity:0.85;
+    
 }
 
 
@@ -302,226 +300,7 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
 .service-card:hover .service-image img{
     transform:scale(1.08);
 }
-.services-slider-wrapper{
-    padding:40px;
-    border-radius:30px;
 
-    background:rgba(255,255,255,0.05);
-    backdrop-filter:blur(15px);
-
-    overflow:hidden;
-}
-
-.servicesSwiper{
-    padding:40px 0;
-}
-
-.servicesSwiper .swiper-slide{
-    width:300px;
-    height:380px;
-
-    border-radius:25px;
-    overflow:hidden;
-
-    transition:0.4s;
-    transform:scale(0.8);
-    opacity:0.5;
-}
-
-.servicesSwiper .swiper-slide-active{
-    transform:scale(1.15);
-    opacity:1;
-}
-
-.servicesSwiper img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-}
-
-.slide-content{
-    position:absolute;
-    bottom:0;
-    width:100%;
-    padding:20px;
-
-    background:linear-gradient(
-        transparent,
-        rgba(0,0,0,0.8)
-    );
-
-    color:white;
-}
-.featured-services-section{
-    margin-bottom:70px;
-}
-
-.section-title{
-    text-align:center;
-    margin-bottom:40px;
-}
-
-.section-title span{
-    font-weight:600;
-    text-transform:uppercase;
-    letter-spacing:2px;
-}
-
-.section-title h2{
-    font-size:2.2rem;
-    font-weight:800;
-    margin-top:10px;
-}
-
-.featuredSwiper{
-    width:100%;
-    padding:60px 0;
-}
-
-.featuredSwiper .swiper-slide{
-    width:380px;
-    height:500px;
-    border-radius:30px;
-    overflow:hidden;
-}
-
-.featuredSwiper img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-}
-
-.featuredSwiper .swiper-slide-active{
-    transform:scale(1);
-    opacity:1;
-}
-
-
-
-.slide-overlay{
-    position:absolute;
-    inset:0;
-
-    background:
-    linear-gradient(
-        to top,
-        rgba(0,0,0,.92),
-        rgba(0,0,0,.25),
-        transparent
-    );
-}
-
-.slide-badge{
-    position:absolute;
-    top:20px;
-    right:20px;
-
-    padding:8px 14px;
-
-    border-radius:999px;
-
-    background:rgba(34,197,94,.2);
-
-    border:1px solid rgba(74,222,128,.4);
-
-    color:#4ade80;
-
-    font-size:.8rem;
-    font-weight:700;
-
-    backdrop-filter:blur(10px);
-}
-
-.slide-info{
-    position:absolute;
-    left:25px;
-    right:25px;
-    bottom:25px;
-
-    color:white;
-}
-
-.slide-info small{
-    color:#4ade80;
-    font-weight:600;
-}
-
-.slide-info h3{
-    margin-top:10px;
-    margin-bottom:12px;
-    font-size:1.8rem;
-    font-weight:800;
-}
-
-.slide-info p{
-    opacity:.85;
-    margin-bottom:20px;
-}
-
-.slide-btn{
-    display:inline-block;
-
-    padding:12px 24px;
-
-    border-radius:15px;
-
-    text-decoration:none;
-
-    background:
-    linear-gradient(
-        135deg,
-        #22c55e,
-        #14b8a6
-    );
-
-    color:white;
-    font-weight:700;
-
-    transition:.3s;
-}
-
-.slide-btn:hover{
-    transform:translateY(-3px);
-    color:white;
-}
-
-.swiper-pagination-bullet{
-    background:#4ade80;
-}
-
-.swiper-pagination{
-    bottom:0 !important;
-}
-.custom-prev,
-.custom-next{
-    width:60px !important;
-    height:60px !important;
-    border-radius:50%;
-    background:rgba(0,0,0,.4);
-    backdrop-filter:blur(10px);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:white !important;
-}
-
-.custom-prev{
-    left:20px !important;
-}
-
-.custom-next{
-    right:20px !important;
-}
-
-.custom-prev::after,
-.custom-next::after{
-    display:none;
-}
-
-.custom-prev i,
-.custom-next i{
-    font-size:24px;
-}
 </style>
 </head>
 
@@ -536,88 +315,65 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
         </h1>
         <p>Discover and join meaningful community programs</p>
     </div>
+    <div class="search-box p-4 mb-5">
 
+    <form method="GET">
 
-    
-    <div class="featured-services-section mb-5">
+        <div class="row g-3">
 
-    <div class="section-title">
-        <span>Featured Programs</span>
-        <h2>Join Upcoming Community Events</h2>
-    </div>
-
-    <div class="swiper featuredSwiper">
-
-        <div class="swiper-wrapper">
-
-            <?php
-            $featured = $conn->query("
-                SELECT *
-                FROM services
-                ORDER BY event_date ASC
-                LIMIT 10
-            ");
-
-            while($service = $featured->fetch_assoc()):
-
-                $img = !empty($service['image'])
-                    ? "../" . $service['image']
-                    : "../uploads/default-service.jpg";
-            ?>
-
-            <div class="swiper-slide">
-
-                <img src="<?= htmlspecialchars($img) ?>" alt="Service Image">
-
-                <div class="slide-overlay"></div>
-
-                <div class="slide-badge">
-                    <?= htmlspecialchars($service['category']) ?>
-                </div>
-
-                <div class="slide-info">
-
-                    <small>
-                        <i class="bi bi-calendar-event"></i>
-                        <?= date("d M Y", strtotime($service['event_date'])) ?>
-                    </small>
-
-                    <h3>
-                        <?= htmlspecialchars($service['title']) ?>
-                    </h3>
-
-                    <p>
-                        <?= htmlspecialchars(substr($service['description'], 0, 120)) ?>
-                    </p>
-
-                    <a href="user_join.php?id=<?= $service['id'] ?>"
-                       class="slide-btn">
-                        Join Service
-                    </a>
-
-                </div>
-
+            <div class="col-md-7">
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control"
+                    placeholder="Search services..."
+                    value="<?= htmlspecialchars($search) ?>">
             </div>
 
-            <?php endwhile; ?>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+
+                    <option value="">All Categories</option>
+
+                    <option value="Environment"
+                        <?= $category=="Environment" ? "selected" : "" ?>>
+                        Environment
+                    </option>
+
+                    <option value="Charity"
+                        <?= $category=="Charity" ? "selected" : "" ?>>
+                        Charity
+                    </option>
+
+                    <option value="Education"
+                        <?= $category=="Education" ? "selected" : "" ?>>
+                        Education
+                    </option>
+
+                    <option value="Community"
+                        <?= $category=="Community" ? "selected" : "" ?>>
+                        Community
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button class="searchbtn w-100">
+                    <i class="bi bi-search"></i>
+                    Search
+                </button>
+            </div>
 
         </div>
 
-        <div class="swiper-pagination"></div>
-
-        <div class="swiper-button-prev custom-prev">
-            <i class="bi bi-arrow-left"></i>
-        </div>
-
-        <div class="swiper-button-next custom-next">
-            <i class="bi bi-arrow-right"></i>
-        </div>
-
-    </div>
+    </form>
 
 </div>
 
 
+    
+   
 
     <div class="row g-4">
 
@@ -696,14 +452,15 @@ $imagePath = !empty($row['image'])
 
             <?php endforeach; ?>
 
+                      
+
         <?php else: ?>
-            
 
             <div class="col-12">
                 <div class="empty-box">
                     <i class="bi bi-inbox fs-1"></i>
                     <h4 class="mt-3">No Services Found</h4>
-                    <p>Try different keywords.</p>
+                    <p>Try different keywords or categories.</p>
                 </div>
             </div>
 
@@ -711,42 +468,21 @@ $imagePath = !empty($row['image'])
 
     </div>
 
+</div>
+</div>
 
 <?php include "../includes/footer.html"; ?>
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-<script>
-new Swiper(".featuredSwiper",{
 
-    effect:"coverflow",
-    centeredSlides:true,
-    slidesPerView:"auto",
-    loop:true,
-    grabCursor:true,
-
-    autoplay:{
-        delay:3500,
-        disableOnInteraction:false
-    },
-
-    coverflowEffect:{
-        rotate:0,
-        stretch:0,
-        depth:250,
-        modifier:1.5,
-        scale:0.9,
-        slideShadows:false
-    },
-
-    pagination:{
-        el:".swiper-pagination",
-        clickable:true
-    },
-
-    navigation:{
-        nextEl:".custom-next",
-        prevEl:".custom-prev"
-    }
-});
-</script>
 </body>
 </html>
+
+       
+            
+
+            
+
+       
+
+
+
+

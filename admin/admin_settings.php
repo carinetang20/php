@@ -276,7 +276,6 @@ function changeValue(group, key, delta){
 
 </script>
 
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

@@ -276,7 +276,6 @@ $result = $query->get_result();
 
 </div>
 
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

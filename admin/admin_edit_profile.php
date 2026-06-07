@@ -224,7 +224,6 @@ h3, label{
     </div>
 </div>
 
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

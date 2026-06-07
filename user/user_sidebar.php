@@ -21,29 +21,30 @@ $theme = getTheme($conn, $user_id);
 
 
 <style>
-.sidebar{
-    width:260px;
-    height:100vh;
-    position:fixed;
-    top:0;
-    left:0;
-    transition:transform .3s ease;
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    transition: transform .3s ease;
     padding-top: 50px;
 }
 
-.sidebar.closed{
-    transform:translateX(-100%);
+.sidebar.closed {
+    transform: translateX(-100%);
 }
 
-.main-content{
-    margin-left:260px;
-    transition:.3s ease;
+.main-content {
+    margin-left: 260px;
+    transition: margin-left .3s ease;
+    width: calc(100% - 260px);
 }
 
-.main-content.full{
-    margin-left:0;
+.main-content.full {
+    margin-left: 0;
+    width: 100%;
 }
-
 .dark-theme .sidebar{
 
     background:rgba(15,23,42,0.72);

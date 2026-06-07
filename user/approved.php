@@ -255,7 +255,6 @@ $result = $query->get_result();
     </div>
 
 </div>
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

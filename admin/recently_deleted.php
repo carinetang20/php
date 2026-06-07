@@ -299,7 +299,6 @@ ORDER BY deleted_at DESC");
     </div>
 
 </div>
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

@@ -69,15 +69,7 @@ $upcomingServices = $stmt->get_result();
 
 
 
-if ($totalApproved >= 20){
-    $level = "Community Hero";
-}elseif($totalApproved >= 10){
-    $level = "Active Volunteer";
-}elseif($totalApproved >= 5){
-    $level = "Rising Helper";
-}else{
-    $level = "New Member";
-}
+
 ?>
 
 <!DOCTYPE html>
@@ -316,19 +308,59 @@ if ($totalApproved >= 20){
 
     margin-top:8px;
 }
-
-.circle-chart{
+.circle{
     width:180px;
     height:180px;
     border-radius:50%;
-
     display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:auto;
+    position:relative;
+
+    background: radial-gradient(circle, rgba(255,255,255,0.06), transparent 70%);
+}
+
+.circle::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+
+    background: conic-gradient(
+        #22c55e 0% var(--approved),
+        #facc15 var(--approved) calc(var(--approved) + var(--pending)),
+        #ef4444 calc(var(--approved) + var(--pending)) 100%
+    );
+
+    /* THIS is what fixes ugly look */
+    -webkit-mask: radial-gradient(circle, transparent 58%, black 59%);
+            mask: radial-gradient(circle, transparent 58%, black 59%);
+
+    filter: drop-shadow(0 0 8px rgba(34,197,94,0.15));
+}
+
+.circle-inner{
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    display:flex;
+    flex-direction:column;
     align-items:center;
     justify-content:center;
 
     position:relative;
+    z-index:2;
 
-    border:10px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(12px);
+}
+
+.circle-inner::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    background: rgba(255,255,255,0.04);
 }
 .light-theme .circle-chart{
     border:10px solid rgba(15,23,42,0.08);
@@ -337,19 +369,7 @@ if ($totalApproved >= 20){
 .dark-theme .circle-chart{
     border:10px solid rgba(255,255,255,0.12);
 }
-.circle-inner{
-    width:135px;
-    height:135px;
 
-    border-radius:50%;
-
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-
-    transition:0.35s ease;
-}
 
 .notification-btn{
     width:55px;
@@ -712,22 +732,19 @@ if ($totalApproved >= 20){
     <div class="stat-card text-center mb-4">
 
         <h5 class="mb-3">
-            <i class="bi bi-pie-chart-fill me-2"></i>
+            <i class="bi bi-pie-chart me-2"></i>
             Total Requests
         </h5>
 
-        <div class="circle-chart mx-auto mb-3"
+        <div class="circle mx-auto mb-3" style="
+        --approved: <?= $approvedPercent ?>%;
+        --pending: <?= $pendingPercent ?>%;
+        --rejected: <?= $rejectedPercent ?>%;
+     ">
         <?php if($totalRequests > 0): ?>
-        style="
-            background:
-            conic-gradient(
-                #22c55e 0% <?= $approvedPercent ?>%,
-                #facc15 <?= $approvedPercent ?>% <?= $approvedPercent + $pendingPercent ?>%,
-                #ef4444 <?= $approvedPercent + $pendingPercent ?>% 100%
-            );
-        "
+        
         <?php endif; ?>
-        >
+        
 
             <div class="circle-inner">
                 <div class="card-title counter" data-target="<?= $totalRequests ?>">0</div>
@@ -771,41 +788,7 @@ if ($totalApproved >= 20){
 
     </div>
 
-    <div class="row g-3 mt-4">
-
-        <div class="col-md-6">
-            <div class="stat-card text-center h-100">
-                <h5><i class="bi bi-award-fill text-warning"></i> Volunteer Level</h5>
-                <div class="card-title"><?= $level ?></div>
-                <p><?= $totalApproved ?> approved activities completed</p>
-            </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="stat-card text-center h-100">
-                <h5><i class="bi bi-trophy-fill text-warning"></i> Achievements</h5>
-
-                <?php if($totalApproved >= 1): ?>
-                    <span class="badge bg-success p-2">First Volunteer</span>
-                <?php endif; ?>
-
-                <?php if($totalApproved >= 5): ?>
-                    <span class="badge bg-primary p-2">Helping Hand</span>
-                <?php endif; ?>
-
-                <?php if($totalApproved >= 10): ?>
-                    <span class="badge bg-warning text-dark p-2">Community Star</span>
-                <?php endif; ?>
-
-                <?php if($totalApproved >= 20): ?>
-                    <span class="badge bg-danger p-2">Community Hero</span>
-                <?php endif; ?>
-
-            </div>
-        </div>
-
-    </div>
-
+   
     <div class="mt-5">
 
         <h3 class="mb-4">

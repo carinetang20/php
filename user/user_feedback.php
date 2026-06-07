@@ -270,7 +270,6 @@ We value your experience. Help us improve our services.
     updateRating();
 </script>
 
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

@@ -247,7 +247,6 @@ h1{
 
 </div>
 
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

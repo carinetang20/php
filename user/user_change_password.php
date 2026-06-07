@@ -280,8 +280,6 @@ function togglePassword(inputId, icon){
     }
 }
 </script>
-<?php
-include "../includes/footer.html";
-?>
+
 </body>
 </html>

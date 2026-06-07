@@ -1,6 +1,7 @@
 <?php
 session_start();
 include "../db.php";
+
 $error = "";
 $success = "";
 
@@ -8,42 +9,42 @@ if(isset($_GET['registered'])){
     $success = "Account created successfully! Please login.";
 }
 
-if (isset($_POST['login'])) {
+if(isset($_POST['login'])){
 
-    $email = $_POST['email'];
+    $email = trim($_POST['email']);
     $password = $_POST['password'];
 
-    if (empty($email) || empty($password)) {
+    if(empty($email) || empty($password)){
 
-        $error = "Please fill out all fields !";
+        $error = "Please fill out all fields!";
 
-    } else {
+    }else{
 
         $stmt = $conn->prepare("SELECT * FROM users WHERE email=?");
-        $stmt->bind_param("s", $email);
+        $stmt->bind_param("s",$email);
         $stmt->execute();
 
         $result = $stmt->get_result();
         $user = $result->fetch_assoc();
 
-        if ($user && password_verify($password, $user['password'])) {
+        if($user && password_verify($password,$user['password'])){
 
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['role'] = $user['role'];
-            $_SESSION['name'] = $user['firstName'] . " " . $user['lastName'];
+            $_SESSION['name'] = $user['firstName']." ".$user['lastName'];
             $_SESSION['email'] = $user['email'];
 
-            if ($user['role'] == 'admin') {
+            if($user['role'] == 'admin'){
                 header("Location: ../admin/admin_dashboard.php");
-            } else {
+            }else{
                 header("Location: ../user/user_dashboard.php");
             }
 
             exit();
 
-        } else {
+        }else{
 
-            $error = "Invalid email or password !";
+            $error = "Invalid email or password!";
 
         }
     }
@@ -53,18 +54,24 @@ if (isset($_POST['login'])) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Login - Community Connect</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <style>
 
+:root{
+    --primary:#22c55e;
+    --secondary:#14b8a6;
+    --dark:#0f172a;
+}
 
 *{
     margin:0;
@@ -73,369 +80,417 @@ if (isset($_POST['login'])) {
 }
 
 body{
+
     min-height:100vh;
+
     display:flex;
     justify-content:center;
     align-items:center;
 
     background:
-        linear-gradient(
-            135deg,
-            rgba(236,253,245,0.70),
-            rgba(220,252,231,0.60)
-        ),
-        url(../images/welcome.png);
+    linear-gradient(
+        135deg,
+        rgba(236,253,245,0.70),
+        rgba(220,252,231,0.60)
+    ),
+    url('../images/welcome.png');
 
     background-size:cover;
     background-position:center;
     background-repeat:no-repeat;
 
+    padding:20px;
+}
+
+
+.main-wrapper{
+
+    width:1100px;
+    max-width:100%;
+
+    display:grid;
+    grid-template-columns:1fr 1fr;
+
+    background:rgba(255,255,255,.65);
+
+    backdrop-filter:blur(25px);
+
+    border-radius:35px;
+
     overflow:hidden;
+
+    box-shadow:
+    0 30px 80px rgba(0,0,0,.08);
+}
+
+
+.left-panel{
+
+    background:
+    linear-gradient(
+    135deg,
+    #22c55e,
+    #14b8a6);
+
+    color:white;
+
+    padding:70px 60px;
+
     position:relative;
 
-
-    animation:pageIn 0.8s ease;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
 }
 
+.left-panel::before{
 
-body::before,
-body::after{
-    content:"";
+    content:'';
+
     position:absolute;
-    border-radius:50%;
-    filter:blur(120px);
-    z-index:0;
-}
 
-body::before{
     width:320px;
     height:320px;
-    background:rgba(34,197,94,0.18);
 
-    top:-100px;
-    left:-100px;
-}
+    border-radius:50%;
 
-body::after{
-    width:340px;
-    height:340px;
-    background:rgba(20,184,166,0.14);
+    background:rgba(255,255,255,.1);
 
-    bottom:-120px;
+    top:-120px;
     right:-120px;
 }
 
-@keyframes pageIn{
-    from{
-        opacity:0;
-        transform:translateY(20px);
-        filter:blur(10px);
-    }
+.brand{
 
-    to{
-        opacity:1;
-        transform:translateY(0);
-        filter:blur(0);
-    }
+    font-size:3rem;
+    font-weight:700;
+    margin-bottom:15px;
+    font-family:'Pacifico', cursive; 
+
 }
 
+.tagline{
 
-.card{
-
-    width:100%;
-    max-width:420px;
-
-    padding:40px 30px;
-
-    border-radius:34px;
-
-    background:rgba(255,255,255,0.55);
-
-    backdrop-filter:blur(26px) saturate(180%);
-    -webkit-backdrop-filter:blur(26px) saturate(180%);
-
-    border:1px solid rgba(34,197,94,0.18);
-
-    box-shadow:
-        0 20px 60px rgba(0,0,0,0.12),
-        0 0 0 1px rgba(255,255,255,0.25);
-
-    position:relative;
-    overflow:hidden;
-
-    z-index:2;
-
-    animation:floating 5s ease-in-out infinite;
+    font-size:1.1rem;
+    opacity:.95;
+    margin-bottom:50px;
 }
 
-@keyframes floating{
-    0%{
-        transform:translateY(0);
-    }
+.feature{
 
-    50%{
-        transform:translateY(-8px);
-    }
+    display:flex;
+    align-items:center;
+    gap:15px;
 
-    100%{
-        transform:translateY(0);
-    }
-}
-
-
-.card::before{
-    content:"";
-    position:absolute;
-
-    width:200%;
-    height:200%;
-
-    top:-120%;
-    left:-120%;
-
-    background:linear-gradient(
-        120deg,
-        transparent,
-        rgba(255,255,255,0.35),
-        transparent
-    );
-
-    transform:rotate(25deg);
-
-    animation:shine 8s linear infinite;
-}
-
-@keyframes shine{
-    100%{
-        top:120%;
-        left:120%;
-    }
-}
-
-
-h3{
-    text-align:center;
     margin-bottom:25px;
-    color:#0f172a;
-    font-family:'Pacifico', cursive;
-
 }
 
+.feature i{
+    font-size:1.3rem;
+}
+
+
+.form-section{
+    padding:60px;
+}
+
+.form-title{
+
+    font-size:2rem;
+    font-weight:700;
+
+    color:#0f172a;
+}
+
+.form-subtitle{
+
+    color:#64748b;
+    margin-bottom:30px;
+}
+
+.input-group-custom{
+    position:relative;
+    margin-bottom:20px;
+}
 
 .form-control{
 
-    height:52px;
+    height:58px;
+
+    border:none;
 
     border-radius:16px;
 
-    background:rgba(255,255,255,0.7) !important;
+    background:#fff;
 
-    border:1px solid rgba(34,197,94,0.25);
+    box-shadow:
+    0 5px 15px rgba(0,0,0,.05);
 
-    color:#0f172a !important;
+    transition:.3s;
 
-    padding-left:45px;
-
-    transition:0.3s ease;
-}
-
-.form-control::placeholder{
-    color:#64748b;
+    padding-left:50px;
 }
 
 .form-control:focus{
 
-    border-color:#22c55e;
-
     box-shadow:
-        0 0 0 3px rgba(34,197,94,0.15),
-        0 8px 20px rgba(34,197,94,0.10);
+    0 0 0 4px rgba(34,197,94,.15);
 
-    transform:translateY(-1px);
+    transform:translateY(-2px);
 }
 
-.form-floating i{
-    color:#16a34a;
+.input-icon{
+
+    position:absolute;
+
+    left:18px;
+    top:50%;
+
+    transform:translateY(-50%);
+
+    color:#22c55e;
+
+    z-index:5;
 }
 
+.toggle-password{
 
-.btn-primary{
+    position:absolute;
 
-    height:52px;
+    right:18px;
+    top:50%;
+
+    transform:translateY(-50%);
+
+    cursor:pointer;
+
+    color:lightgreen;
+}
+
+.btn-login{
+
+    width:100%;
+    height:60px;
 
     border:none;
-    border-radius:16px;
 
-    background:linear-gradient(
-        135deg,
-        #22c55e,
-        #14b8a6
-    );
+    border-radius:18px;
+
+    background:
+    linear-gradient(
+    135deg,
+    #22c55e,
+    #14b8a6);
+
+    color:white;
 
     font-weight:700;
 
-    box-shadow:
-        0 10px 25px rgba(34,197,94,0.25);
-
-    transition:0.3s ease;
-
-    position:relative;
-    overflow:hidden;
+    transition:.3s;
 }
 
-.btn-primary:hover{
+.btn-login:hover{
 
     transform:translateY(-3px);
 
     box-shadow:
-        0 15px 35px rgba(34,197,94,0.35);
+    0 15px 30px rgba(34,197,94,.3);
 }
 
-.btn-primary::before{
-    content:"";
-    position:absolute;
+.login-link{
 
-    top:0;
-    left:-100%;
-
-    width:100%;
-    height:100%;
-
-    background:linear-gradient(
-        120deg,
-        transparent,
-        rgba(255,255,255,0.35),
-        transparent
-    );
-
-    transition:0.5s;
+    text-align:center;
+    margin-top:20px;
 }
 
-.btn-primary:hover::before{
-    left:100%;
-}
+.login-link a{
 
-
-a{
     color:#22c55e;
-    font-weight:500;
     text-decoration:none;
+    font-weight:600;
 }
 
-a:hover{
+.login-link a:hover{
+    text-decoration:underline;
+}
+
+.alert{
+    border-radius:14px;
+}
+
+.remember-row{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    margin-bottom:25px;
+}
+
+.remember-row a{
+
+    color:#22c55e;
+    text-decoration:none;
+    font-weight:500;
+}
+
+.remember-row a:hover{
     text-decoration:underline;
 }
 
 
-label{
-    color:#334155;
-    font-size:14px;
-}
+@media(max-width:992px){
 
+    .main-wrapper{
+        grid-template-columns:1fr;
+    }
 
-.toast{
-    border-radius:14px;
+    .left-panel{
+        display:none;
+    }
+
+    .form-section{
+        padding:30px;
+    }
 }
 
 </style>
 </head>
-
 <body>
 
-<div class="card">
-<?php if(!empty($success)): ?>
+<div class="main-wrapper">
 
-<div class="alert alert-success text-center">
-    <?= $success ?>
-</div>
 
-<?php endif; ?>
-    <h3>Login</h3>
+    <div class="left-panel">
 
-    <form method="POST">
-
-        <!-- EMAIL -->
-        <div class="mb-3 position-relative">
-
-            <input type="email"
-                   name="email"
-                   class="form-control ps-5"
-                   placeholder="Email" required>
-
-            <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3"></i>
-
+        <div class="brand">
+            Community Connect
         </div>
 
-        <!-- PASSWORD -->
-        <div class="mb-3 position-relative">
-
-            <input type="password"
-                   id="password"
-                   name="password"
-                   class="form-control ps-5 pe-5"
-                   placeholder="Password" required
-                   autocomplete="new-password">
-
-            <i class="bi bi-lock position-absolute top-50 start-0 translate-middle-y ms-3"></i>
-
-            <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
-               style="cursor:pointer;color:#16a34a;"
-               onclick="togglePassword(event)"></i>
-
+        <div class="tagline">
+            Building stronger communities through
+            volunteering, events and meaningful engagement.
         </div>
 
-        <!-- REMEMBER -->
-        <div class="d-flex justify-content-between align-items-center mb-3">
-
-            <div>
-                <input type="checkbox" name="rememberme">
-                <label>Remember Me</label>
-            </div>
-
-            <a href="forgot_password.php">
-                Forgot password?
-            </a>
-
+        <div class="feature">
+            <i class="bi bi-calendar-event"></i>
+            Community Events
         </div>
 
-        <!-- BUTTON -->
-        <button type="submit" name="login" class="btn btn-primary w-100">
-            Login
-        </button>
+        <div class="feature">
+            <i class="bi bi-people"></i>
+            Volunteer Activities
+        </div>
 
-        <p class="text-center mt-3">
-            Don't have an account?
-            <a href="register.php">Register</a>
-        </p>
+        <div class="feature">
+            <i class="bi bi-heart"></i>
+            Charity & Donations
+        </div>
 
-    </form>
-
-</div>
-
-<!-- TOAST -->
-<?php if(!empty($error)): ?>
-
-<div class="toast-container position-fixed top-0 end-0 p-3">
-
-    <div class="toast show align-items-center text-bg-danger border-0 shadow">
-
-        <div class="d-flex">
-
-            <div class="toast-body">
-                <?= $error ?>
-            </div>
-
-            <button type="button"
-                    class="btn-close btn-close-white me-2 m-auto"
-                    data-bs-dismiss="toast"></button>
-
+        <div class="feature">
+            <i class="bi bi-tree"></i>
+            Environmental Programs
         </div>
 
     </div>
 
-</div>
 
-<?php endif; ?>
+    <div class="form-section">
+
+        <div class="form-title">
+            Welcome Back
+        </div>
+
+        <div class="form-subtitle">
+            Login to continue your Community Connect journey.
+        </div>
+
+        <?php if(!empty($success)): ?>
+            <div class="alert alert-success">
+                <?= $success ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if(!empty($error)): ?>
+            <div class="alert alert-danger">
+                <?= $error ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST">
+
+
+            <div class="input-group-custom">
+
+                <i class="bi bi-envelope input-icon"></i>
+
+                <input
+                    type="email"
+                    name="email"
+                    class="form-control"
+                    placeholder="Email Address"
+                    required>
+
+            </div>
+
+
+            <div class="input-group-custom">
+
+                <i class="bi bi-lock input-icon"></i>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="form-control pe-5"
+                    placeholder="Password"
+                    autocomplete="new-password"
+                    required>
+
+                <i class="bi bi-eye-fill toggle-password"
+                   onclick="togglePassword(event)">
+                </i>
+
+            </div>
+
+            <div class="remember-row">
+
+                <div>
+                    <input type="checkbox" name="rememberme">
+                    Remember Me
+                </div>
+
+                <a href="forgot_password.php">
+                    Forgot Password?
+                </a>
+
+            </div>
+
+            <button
+                type="submit"
+                name="login"
+                class="btn-login">
+
+                Login
+                        <i class="bi bi-arrow-right-circle ms-2"></i>
+
+            </button>
+
+            <div class="login-link">
+
+                Don't have an account?
+
+                <a href="register.php">
+                    Register
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
 
 <script>
 
@@ -448,37 +503,21 @@ function togglePassword(event){
 
         input.type = "text";
 
-        icon.classList.remove("bi-eye");
-        icon.classList.add("bi-eye-slash");
+        icon.classList.remove("bi-eye-fill");
+        icon.classList.add("bi-eye-slash-fill");
 
     }else{
 
         input.type = "password";
 
-        icon.classList.remove("bi-eye-slash");
-        icon.classList.add("bi-eye");
+        icon.classList.remove("bi-eye-slash-fill");
+        icon.classList.add("bi-eye-fill");
     }
 }
 
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-document.addEventListener("DOMContentLoaded", function(){
-
-    var toastEl = document.querySelector('.toast');
-
-    if(toastEl){
-
-        var toast = new bootstrap.Toast(toastEl,{
-            delay:3000
-        });
-
-        toast.show();
-    }
-});
-</script>
 
 </body>
 </html>

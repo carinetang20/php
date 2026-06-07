@@ -1,204 +1,224 @@
 <style>
 
 
-.footer{
-    background:#16293b;
-    padding:80px 0 30px;
-    margin-top:80px;
-    color:#d6e3f0;
+:root {
+    --footer-bg: #16293b;
+    --footer-text: #d6e3f0;
+    --footer-muted: #b9c8d8;
+    --footer-heading: #ffffff;
+    --footer-border: rgba(255,255,255,.1);
+    --footer-hover: #4ade80;
 }
 
-.footer-grid{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:60px;
+.dark-theme {
+    --footer-bg: #16293b;
+    --footer-text: #d6e3f0;
+    --footer-muted: #b9c8d8;
+    --footer-heading: #ffffff;
+    --footer-border: rgba(255,255,255,.1);
+    --footer-hover: #4ade80;
 }
 
-.footer-column h5{
-    color:white;
-    margin-bottom:20px;
-    font-weight:700;
+.light-theme {
+    --footer-bg: #f8fafc;
+    --footer-text: #0f172a;
+    --footer-muted: #475569;
+    --footer-heading: #0f172a;
+    --footer-border: rgba(15,23,42,.1);
+    --footer-hover: #16a34a;
 }
 
-.footer-column a{
-    display:block;
-    text-decoration:none;
-    color:#b9c8d8;
-    margin-bottom:12px;
-    transition:.3s;
+.footer {
+    background: var(--footer-bg);
+    padding: 80px 0 30px;
+    margin-top: 80px;
+    color: var(--footer-text);
 }
 
-.footer-column a:hover{
-    color:#4ade80;
-    transform:translateX(5px);
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 60px;
 }
 
-.footer-social{
-    display:flex;
-    align-items:center;
-    gap:30px;
-    margin:60px 0 40px;
+.footer-column h5 {
+    color: var(--footer-heading);
+    margin-bottom: 20px;
+    font-weight: 700;
 }
 
-.footer-social .line{
-    flex:1;
-    height:1px;
-    background:rgba(255,255,255,.15);
+.footer-column a {
+    display: block;
+    text-decoration: none;
+    color: var(--footer-muted);
+    margin-bottom: 12px;
+    transition: 0.3s;
 }
 
-.social-icons{
-    display:flex;
-    gap:25px;
+.footer-column a:hover {
+    color: var(--footer-hover);
+    transform: translateX(5px);
 }
 
-.social-icons a{
-    color:#d6e3f0;
-    font-size:1.5rem;
-    transition:.3s;
+.footer-social {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin: 60px 0 40px;
 }
 
-.social-icons a:hover{
-    color:#4ade80;
-    transform:translateY(-3px);
+.footer-social .line {
+    flex: 1;
+    height: 1px;
+    background: var(--footer-border);
 }
 
-.footer-logo{
-    text-align:center;
-    margin-bottom:40px;
+.social-icons {
+    display: flex;
+    gap: 25px;
 }
 
-.footer-logo i{
-    font-size:2rem;
-    color:#4ade80;
+.social-icons a {
+    color: var(--footer-text);
+    font-size: 1.5rem;
+    transition: 0.3s;
 }
 
-.footer-logo h3{
-    margin-top:10px;
-    color:white;
-    font-weight:800;
+.social-icons a:hover {
+    color: var(--footer-hover);
+    transform: translateY(-3px);
 }
 
-.footer-logo p{
-    max-width:550px;
-    margin:auto;
-    color:#aab7c5;
+.footer-logo {
+    text-align: center;
+    margin-bottom: 40px;
 }
 
-.footer-bottom{
-    border-top:1px solid rgba(255,255,255,.1);
-    padding-top:25px;
-
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:20px;
+.footer-logo i {
+    font-size: 2rem;
+    color: var(--footer-hover);
 }
 
-.footer-links{
-    display:flex;
-    gap:20px;
-    flex-wrap:wrap;
+.footer-logo h3 {
+    margin-top: 10px;
+    color: var(--footer-heading);
+    font-weight: 800;
 }
 
-.footer-links a{
-    color:#b9c8d8;
-    text-decoration:none;
+.footer-logo p {
+    max-width: 550px;
+    margin: auto;
+    color: var(--footer-muted);
 }
 
-.footer-links a:hover{
-    color:#4ade80;
+.footer-bottom {
+    border-top: 1px solid var(--footer-border);
+    padding-top: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.footer-links {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.footer-links a {
+    color: var(--footer-muted);
+    text-decoration: none;
+}
+
+.footer-links a:hover {
+    color: var(--footer-hover);
+}
+
+.main-content {
+    margin-left: 260px;
 }
 </style>
 <div class="main-content">
-<footer class="footer">
+    <footer class="footer">
 
-    <div class="container">
+        <div class="container">
 
-        <div class="footer-grid">
+            <div class="footer-grid">
 
-            <div class="footer-column">
-                <h5>Services</h5>
-                <a href="#">Community Events</a>
-                <a href="#">Volunteer Programs</a>
-                <a href="#">Workshops</a>
-                <a href="#">Donation Drives</a>
-                <a href="#">Health Campaigns</a>
+                <div class="footer-column">
+                    <h5>Services</h5>
+                    <a href="#">Community Events</a>
+                    <a href="#">Volunteer Programs</a>
+                    <a href="#">Workshops</a>
+                    <a href="#">Donation Drives</a>
+                    <a href="#">Health Campaigns</a>
+                </div>
+
+                <div class="footer-column">
+                    <h5>Resources</h5>
+                    <a href="#">Announcements</a>
+                    <a href="#">Community News</a>
+                    <a href="#">Support Centre</a>
+                    <a href="#">FAQs</a>
+                    <a href="../user/community_guidelines.php">Guidelines</a>
+                </div>
+
+                <div class="footer-column">
+                    <h5>Company</h5>
+                    <a href="../user/about.php">About Us</a>
+                    <a href="#">Our Team</a>
+                    <a href="#">Careers</a>
+                    <a href="#">Contact Us</a>
+                </div>
+
+                <div class="footer-column">
+                    <h5>Community</h5>
+                    <a href="#">Volunteer Hub</a>
+                    <a href="#">Local Groups</a>
+                    <a href="#">Community Leaders</a>
+                    <a href="#">Events Calendar</a>
+                </div>
+
             </div>
 
-            <div class="footer-column">
-                <h5>Resources</h5>
-                <a href="#">Announcements</a>
-                <a href="#">Community News</a>
-                <a href="#">Support Centre</a>
-                <a href="#">FAQs</a>
-                <a href="../user/community_guidelines.php">Guidelines</a>
+            <div class="footer-social">
+                <div class="line"></div>
+
+                <div class="social-icons">
+                    <a href="https://www.facebook.com/communityconnect" target="_blank"><i class="bi bi-facebook"></i></a>
+                    <a href="https://www.instagram.com/communityconnect" target="_blank"><i class="bi bi-instagram"></i></a>
+                    <a href="https://www.youtube.com/@communityconnect" target="_blank"><i class="bi bi-youtube"></i></a>
+                    <a href="https://twitter.com/communityconnect" target="_blank"><i class="bi bi-twitter-x"></i></a>
+                    <a href="https://www.linkedin.com/company/communityconnect" target="_blank"><i class="bi bi-linkedin"></i></a>
+                    <a href="https://www.tiktok.com/@communityconnect" target="_blank"><i class="bi bi-tiktok"></i></a>
+                </div>
+
+                <div class="line"></div>
             </div>
 
-            <div class="footer-column">
-                <h5>Company</h5>
-                <a href="../user/about.php">About Us</a>
-                <a href="#">Our Team</a>
-                <a href="#">Careers</a>
-                <a href="#">Contact Us</a>
+            <div class="footer-logo">
+                <i class="bi bi-people"></i>
+                <h3>Community Connect</h3>
+                <p>
+                    Building stronger communities through services,
+                    volunteering and local engagement.
+                </p>
             </div>
 
-            <div class="footer-column">
-                <h5>Community</h5>
-                <a href="#">Volunteer Hub</a>
-                <a href="#">Local Groups</a>
-                <a href="#">Community Leaders</a>
-                <a href="#">Events Calendar</a>
-            </div>
+            <div class="footer-bottom">
+                <span>© <?php echo date('Y'); ?> Community Connect</span>
 
-        </div>
-
-        <div class="footer-social">
-
-            <div class="line"></div>
-
-            <div class="social-icons">
-                <a href="https://www.facebook.com/communityconnect" target="_blank"><i class="bi bi-facebook"></i></a>
-                <a href="https://www.instagram.com/communityconnect" target="_blank"><i class="bi bi-instagram"></i></a>
-                <a href="https://www.youtube.com/@communityconnect" target="_blank"><i class="bi bi-youtube"></i></a>
-                <a href="https://twitter.com/communityconnect" target="_blank"><i class="bi bi-twitter-x"></i></a>
-                <a href="https://www.linkedin.com/company/communityconnect" target="_blank"><i class="bi bi-linkedin"></i></a>
-                <a href="https://www.tiktok.com/@communityconnect" target="_blank"><i class="bi bi-tiktok"></i></a>
-            </div>
-
-            <div class="line"></div>
-
-        </div>
-
-        <div class="footer-logo">
-
-            <i class="bi bi-people"></i>
-            <h3>Community Connect</h3>
-
-            <p>
-                Building stronger communities through services,
-                volunteering and local engagement.
-            </p>
-
-        </div>
-
-        <div class="footer-bottom">
-
-            <span>
-                © <?php echo date('Y'); ?> Community Connect
-            </span>
-
-            <div class="footer-links">
-                <a href="#">Privacy Policy</a>
-                <a href="#">Terms & Conditions</a>
-                <a href="#">Accessibility</a>
-                <a href="#">Cookies</a>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms & Conditions</a>
+                    <a href="#">Accessibility</a>
+                    <a href="#">Cookies</a>
+                </div>
             </div>
 
         </div>
 
-    </div>
     </footer>
-    </div>
-
-</footer>
+</div>

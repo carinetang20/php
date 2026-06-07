@@ -355,6 +355,5 @@ $totalRejected = mysqli_fetch_row(mysqli_query(
     </div>
 </div>
 
-<?php include "../includes/footer.html"; ?>
 </body>
 </html>

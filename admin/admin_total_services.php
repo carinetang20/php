@@ -366,7 +366,6 @@ $totalServices = mysqli_fetch_row(mysqli_query($conn,
 
 </div>
     </div>
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

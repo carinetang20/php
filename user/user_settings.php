@@ -215,8 +215,5 @@ function saveSetting(group,key,value){
     .then(() => console.log("saved"));
 }
 </script>
-<?php
-include "../includes/footer.html";
-?>
 </body>
 </html>

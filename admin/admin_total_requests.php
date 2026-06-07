@@ -201,7 +201,6 @@ $totalRequests = mysqli_num_rows($result);
     </div>
 
 </div>
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

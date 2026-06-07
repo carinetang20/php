@@ -99,6 +99,12 @@ if (isset($_POST['register'])) {
 
 <style>
 
+:root{
+    --primary:#22c55e;
+    --secondary:#14b8a6;
+    --dark:#0f172a;
+}
+
 *{
     margin:0;
     padding:0;
@@ -110,383 +116,438 @@ body{
     display:flex;
     justify-content:center;
     align-items:center;
+
     background:
-        linear-gradient(135deg, rgba(236,253,245,0.70), rgba(220,252,231,0.60)),
+        linear-gradient(
+            135deg,
+            rgba(236,253,245,0.70),
+            rgba(220,252,231,0.60)
+        ),
         url(../images/welcome.png);
 
     background-size:cover;
     background-position:center;
     background-repeat:no-repeat;
 
-    position:relative;
     overflow:hidden;
-    transition: transform 0.8s cubic-bezier(0.22,1,0.36,1),
-            opacity 0.8s cubic-bezier(0.22,1,0.36,1),
-            filter 0.8s ease;
+    position:relative;
+
+
     animation:pageIn 0.8s ease;
-    color:#0f172a;
-    opacity: 0;
-    transform: translateX(60px);
-    animation: slideIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.page-in{
-    animation: slideIn 0.8s cubic-bezier(0.22,1,0.36,1) forwards;
 }
 
-@keyframes slideIn{
-    from{
-        opacity:0;
-        transform:translateX(60px);
-    }
-    to{
-        opacity:1;
-        transform:translateX(0);
-    }
+.main-wrapper{
+
+    width:1200px;
+    max-width:100%;
+
+    display:grid;
+    grid-template-columns:1fr 1fr;
+
+    background:rgba(255,255,255,.65);
+
+    backdrop-filter:blur(25px);
+
+    border-radius:35px;
+
+    overflow:hidden;
+
+    box-shadow:
+    0 30px 80px rgba(0,0,0,.08);
 }
 
-.page-out{
-    transform: translate3d(120%,0,0);
-    opacity:0;
-    filter:blur(6px);
+
+.left-panel{
+
+    background:
+    linear-gradient(
+    135deg,
+    #22c55e,
+    #14b8a6);
+
+    color:white;
+
+    padding:70px 60px;
+
+    position:relative;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
 }
-body::before,
-body::after{
-    content:"";
+
+.left-panel::before{
+
+    content:'';
+
     position:absolute;
-    border-radius:50%;
-    filter:blur(120px);
-    z-index:0;
-}
 
-body::before{
     width:320px;
     height:320px;
-    background:rgba(34,197,94,0.18);
-    top:-100px;
-    left:-100px;
-}
 
-body::after{
-    width:340px;
-    height:340px;
-    background:rgba(20,184,166,0.14);
-    bottom:-120px;
+    border-radius:50%;
+
+    background:rgba(255,255,255,.1);
+
+    top:-120px;
     right:-120px;
 }
 
-
-
-.card{
-    width:100%;
-    max-width:650px;
-
-    padding:40px 30px;
-
-    border-radius:34px;
-
-    background:rgba(255,255,255,0.55);
-
-    backdrop-filter:blur(26px) saturate(180%);
-    -webkit-backdrop-filter:blur(26px) saturate(180%);
-
-    border:1px solid rgba(34,197,94,0.18);
-
-    box-shadow:
-        0 20px 60px rgba(0,0,0,0.12),
-        0 0 0 1px rgba(255,255,255,0.25);
-
-    position:relative;
-    overflow:hidden;
-
-    animation:floating 5s ease-in-out infinite;
+.brand{
+    font-size:3rem;
+    font-weight:700;
+    margin-bottom:15px;
+    font-family:'Pacifico', cursive; 
 }
 
-@keyframes floating{
-    0%{ transform:translateY(0); }
-    50%{ transform:translateY(-8px); }
-    100%{ transform:translateY(0); }
+.tagline{
+    font-size:1.1rem;
+    opacity:.95;
+    margin-bottom:50px;
 }
 
-.card::before{
-    content:"";
-    position:absolute;
-    width:200%;
-    height:200%;
-    top:-120%;
-    left:-120%;
-
-    background:linear-gradient(
-        120deg,
-        transparent,
-        rgba(255,255,255,0.35),
-        transparent
-    );
-
-    transform:rotate(25deg);
-    animation:shine 8s linear infinite;
-}
-
-@keyframes shine{
-    100%{
-        top:120%;
-        left:120%;
-    }
-}
-
-
-h3{
-    
-    text-align:center;
+.feature{
+    display:flex;
+    align-items:center;
+    gap:15px;
     margin-bottom:25px;
-    font-family:'Pacifico', cursive;
+    font-size:1rem;
+}
 
+.feature i{
+    font-size:1.3rem;
+}
+
+
+.form-section{
+    padding:50px;
+}
+
+.form-title{
+    font-size:2rem;
+    font-weight:700;
     color:#0f172a;
 }
 
+.form-subtitle{
+    color:#64748b;
+    margin-bottom:30px;
+}
 
 .form-control{
-    height:40px;
+
+    height:58px;
+
+    border:none;
 
     border-radius:16px;
 
-    background:rgba(255,255,255,0.7) !important;
+    background:#fff;
 
-    border:1px solid rgba(34,197,94,0.25);
+    box-shadow:
+    0 5px 15px rgba(0,0,0,.05);
 
-    color:#0f172a !important;
-
-    padding-left:45px;
-
-    transition:0.3s ease;
-}
-
-.form-control::placeholder{
-    color:#64748b;
+    transition:.3s;
 }
 
 .form-control:focus{
-    border-color:#22c55e;
+
     box-shadow:
-        0 0 0 3px rgba(34,197,94,0.15),
-        0 8px 20px rgba(34,197,94,0.10);
+    0 0 0 4px rgba(34,197,94,.15);
 
-    transform:translateY(-1px);
+    transform:translateY(-2px);
 }
 
-.form-floating i{
-    color:#16a34a;
+textarea.form-control{
+    height:100px;
 }
 
+.gender-title{
+    font-weight:600;
+    margin-bottom:10px;
+}
 
-.btn-primary{
-    height:52px;
+.gender-box{
+    display:flex;
+    gap:15px;
+}
 
-    border:none;
+.gender-card{
+
+    flex:1;
+
+    border:2px solid #e2e8f0;
+
     border-radius:16px;
 
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
+    padding:15px;
+
+    text-align:center;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+.gender-card:hover{
+    border-color:var(--primary);
+    transform:translateY(-2px);
+}
+
+.gender-card input{
+    margin-right:6px;
+}
+
+.btn-register{
+
+    width:100%;
+    height:60px;
+
+    border:none;
+
+    border-radius:18px;
+
+    background:
+    linear-gradient(
+    135deg,
+    #22c55e,
+    #14b8a6);
+
+    color:white;
 
     font-weight:700;
 
-    box-shadow:0 10px 25px rgba(34,197,94,0.25);
+    margin-top:15px;
 
-    transition:0.3s ease;
-
-    position:relative;
-    overflow:hidden;
+    transition:.3s;
 }
 
-.btn-primary:hover{
+.btn-register:hover{
+
     transform:translateY(-3px);
-    box-shadow:0 15px 35px rgba(34,197,94,0.35);
+
+    box-shadow:
+    0 15px 30px rgba(34,197,94,.3);
 }
 
-.btn-primary::before{
-    content:"";
-    position:absolute;
-    top:0;
-    left:-100%;
-    width:100%;
-    height:100%;
+.login-link{
 
-    background:linear-gradient(
-        120deg,
-        transparent,
-        rgba(255,255,255,0.35),
-        transparent
-    );
+    text-align:center;
 
-    transition:0.5s;
+    margin-top:20px;
 }
 
-.btn-primary:hover::before{
-    left:100%;
-}
+.login-link a{
 
+    color:var(--primary);
 
-a{
-    color:#22c55e;
-    font-weight:500;
     text-decoration:none;
+
+    font-weight:600;
 }
 
-a:hover{
-    text-decoration:underline;
-}
-
-
-.toast{
+.alert{
     border-radius:14px;
+}
+
+@media(max-width:992px){
+
+    body{
+        padding:20px;
+    }
+
+    .main-wrapper{
+        grid-template-columns:1fr;
+    }
+
+    .left-panel{
+        display:none;
+    }
+
+    .form-section{
+        padding:30px;
+    }
 }
 
 </style>
 </head>
-
 <body>
 
-<div class="card">
+<div class="main-wrapper">
 
-    <h3>Create Account</h3>
-    <?php if(!empty($error)): ?>
-    <div class="alert alert-danger">
-        <?= $error ?>
-    </div>
-<?php endif; ?>
+    <div class="left-panel">
 
-    <form method="POST">
-
-    <!-- First Name -->
-    <div class="mb-3 position-relative">
-        <i class="bi bi-person position-absolute top-50 start-0 translate-middle-y ms-3"></i>
-        <input type="text" name="firstName" class="form-control ps-5" placeholder="First Name" required>
-    </div>
-
-    <!-- Last Name -->
-    <div class="mb-3 position-relative">
-        <i class="bi bi-person position-absolute top-50 start-0 translate-middle-y ms-3"></i>
-        <input type="text" name="lastName" class="form-control ps-5" placeholder="Last Name" required>
-    </div>
-
-    <!-- Phone -->
-    <div class="mb-3 position-relative">
-        <i class="bi bi-telephone position-absolute top-50 start-0 translate-middle-y ms-3"></i>
-        <input type="tel" name="phone" class="form-control ps-5" placeholder="Phone Number" required>
-    </div>
-
-    <!-- Email -->
-    <div class="mb-3 position-relative">
-        <i class="bi bi-envelope position-absolute top-50 start-0 translate-middle-y ms-3"></i>
-        <input type="email" name="email" class="form-control ps-5" placeholder="Email" required>
-    </div>
-
-    <!-- Date of Birth -->
-    <div class="mb-3 position-relative">
-        <i class="bi bi-calendar position-absolute top-50 start-0 translate-middle-y ms-3"></i>
-        <input type="date" name="dateOfBirth" class="form-control ps-5" required>
-    </div>
-
-    <!-- Gender -->
-    <div class="mb-3">
-        <label class="form-label fw-semibold mb-2">Gender</label>
-
-        <div class="d-flex gap-3">
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="gender" value="Male" required>
-                <label class="form-check-label">Male</label>
-            </div>
-
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="gender" value="Female">
-                <label class="form-check-label">Female</label>
-            </div>
+        <div class="brand">
+            Community Connect
         </div>
-    </div>
 
-    <!-- Address -->
-    <div class="mb-3 position-relative">
-        <i class="bi bi-geo-alt position-absolute top-50 start-0 translate-middle-y ms-3"></i>
-        <input type="text" name="address" class="form-control ps-5" placeholder="Address" required>
-    </div>
+        <div class="tagline">
+            Building stronger communities through
+            volunteering, events and meaningful engagement.
+        </div>
 
-    <!-- Occupation -->
-    <div class="mb-3 position-relative">
-        <i class="bi bi-briefcase position-absolute top-50 start-0 translate-middle-y ms-3"></i>
-        <input type="text" name="occupation" class="form-control ps-5" placeholder="Occupation" required>
-    </div>
+        <div class="feature">
+            <i class="bi bi-calendar-event"></i>
+            Community Events
+        </div>
 
-    
+        <div class="feature">
+            <i class="bi bi-people"></i>
+            Volunteer Activities
+        </div>
 
-    <button type="submit" name="register" class="btn btn-primary w-100">
-        Register
-    </button>
+        <div class="feature">
+            <i class="bi bi-heart"></i>
+            Charity & Donations
+        </div>
 
-    <p class="text-center mt-3">
-        Already have an account? <a href="login.php">Login</a>
-    </p>
-
-</form>
-
-</div>
-<?php if(isset($_GET['registered'])): ?>
-
-<div class="toast-container position-fixed top-0 end-0 p-3">
-
-    <div class="toast show align-items-center text-bg-success border-0 shadow">
-
-        <div class="d-flex">
-
-            <div class="toast-body">
-                Account created successfully! Please login.
-            </div>
-
-            <button type="button"
-                    class="btn-close btn-close-white me-2 m-auto"
-                    data-bs-dismiss="toast"></button>
-
+        <div class="feature">
+            <i class="bi bi-tree"></i>
+            Environmental Programs
         </div>
 
     </div>
 
+    <div class="form-section">
+
+        <div class="form-title">
+            Create Account
+        </div>
+
+        <div class="form-subtitle">
+            Join Community Connect and start making a difference.
+        </div>
+
+        <?php if(!empty($error)): ?>
+        <div class="alert alert-danger">
+            <?= $error ?>
+        </div>
+        <?php endif; ?>
+
+        <form method="POST">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <input
+                        type="text"
+                        name="firstName"
+                        class="form-control"
+                        placeholder="First Name"
+                        required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <input
+                        type="text"
+                        name="lastName"
+                        class="form-control"
+                        placeholder="Last Name"
+                        required>
+                </div>
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <input
+                        type="email"
+                        name="email"
+                        class="form-control"
+                        placeholder="Email"
+                        required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <input
+                        type="tel"
+                        name="phone"
+                        class="form-control"
+                        placeholder="Phone Number"
+                        required>
+                </div>
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <input
+                        type="date"
+                        name="dateOfBirth"
+                        class="form-control"
+                        required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <input
+                        type="text"
+                        name="occupation"
+                        class="form-control"
+                        placeholder="Occupation"
+                        required>
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+                <input
+                    type="text"
+                    name="address"
+                    class="form-control"
+                    placeholder="Address"
+                    required>
+            </div>
+
+            <div class="mb-3">
+
+                <div class="gender-title">
+                    Gender
+                </div>
+
+                <div class="gender-box">
+
+                    <label class="gender-card">
+                        <input type="radio"
+                               name="gender"
+                               value="Male"
+                               required>
+                        Male
+                    </label>
+
+                    <label class="gender-card">
+                        <input type="radio"
+                               name="gender"
+                               value="Female">
+                        Female
+                    </label>
+
+                </div>
+
+            </div>
+
+            <button
+                type="submit"
+                name="register"
+                class="btn-register">
+
+                Create Account 
+                        <i class="bi bi-arrow-right-circle ms-2"></i>
+            </button>
+
+            <div class="login-link">
+                Already have an account?
+                <a href="login.php">Login</a>
+            </div>
+
+        </form>
+
+    </div>
+
 </div>
 
-<?php endif; ?>
-<script>
-
-function togglePassword(event){
-
-    const input = document.getElementById("password");
-    const icon = event.currentTarget;
-
-    if(input.type === "password"){
-
-        input.type = "text";
-
-        icon.classList.remove("bi-eye");
-        icon.classList.add("bi-eye-slash");
-
-    }else{
-
-        input.type = "password";
-
-        icon.classList.remove("bi-eye-slash");
-        icon.classList.add("bi-eye");
-    }
-}
-
-</script>
-<script>
-window.addEventListener("load", () => {
-    document.body.classList.add("page-in");
-});
-</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<script>
-document.addEventListener("DOMContentLoaded", function(){
-    document.querySelectorAll('.toast').forEach(function(toastEl){
-        new bootstrap.Toast(toastEl, { delay: 3000 }).show();
-    });
-});
-</script>
 </body>
 </html>

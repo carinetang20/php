@@ -80,6 +80,7 @@ $result = $stmt->get_result();
 .hero-section h1{
     font-size:2.5rem;
     font-weight:700;
+    font-family:'Pacifico', cursive;
     background:linear-gradient(90deg,#22c55e,#14b8a6,#3b82f6);
     -webkit-background-clip:text;
     -webkit-text-fill-color:transparent;

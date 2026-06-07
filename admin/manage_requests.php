@@ -5,6 +5,7 @@ ini_set('display_errors', 1);
 include "../db.php";
 include "../includes/header.php";
 include "admin_sidebar.php";
+include "../includes/theme.php";
 if (isset($_GET['action']) && isset($_GET['id'])) {
 
     $id = (int) $_GET['id'];
@@ -28,8 +29,7 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
     header("Location: manage_requests.php?msg=" . urlencode($message));
     exit();
 }
-include "admin_sidebar.php";
-include "../includes/theme.php";
+
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");

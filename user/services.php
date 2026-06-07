@@ -362,7 +362,6 @@ href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
 }
 
 .section-title span{
-    color:#4ade80;
     font-weight:600;
     text-transform:uppercase;
     letter-spacing:2px;

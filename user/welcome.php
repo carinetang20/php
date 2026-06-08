@@ -8,7 +8,6 @@
 <title>Community Connect</title>
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
 <style>
@@ -220,7 +219,6 @@ background:rgba(255,255,255,0.18);
 <div class="welcome-card">
 
     <span class="hero-badge">
-        <i class="bi bi-leaf-fill"></i>
         SDG 11 • Sustainable Cities and Communities
     </span>
 
@@ -236,7 +234,7 @@ background:rgba(255,255,255,0.18);
 
     <button class="next-btn" onclick="goTo('intro.php')">
         Next
-        <i class="bi bi-arrow-right-circle-fill ms-2"></i>
+        <i class="bi bi-arrow-right-circle ms-2"></i>
     </button>
 
     <div class="small-text">

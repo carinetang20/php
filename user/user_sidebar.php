@@ -37,8 +37,10 @@ $theme = getTheme($conn, $user_id);
 
 .main-content {
     margin-left: 260px;
-    transition: margin-left .3s ease;
     width: calc(100% - 260px);
+    padding: 0 25px;
+     overflow-x:hidden; 
+    
 }
 
 .main-content.full {

@@ -270,7 +270,6 @@ body{
 
     height:58px;
 
-    border:none;
 
     border-radius:16px;
 
@@ -280,7 +279,7 @@ body{
     box-shadow:
     0 5px 15px rgba(0,0,0,.05);
 
-    transition:.3s;
+
 }
 
 .form-control:focus{

@@ -408,9 +408,10 @@ $imgPath = (!empty($img))
     <?php endif; ?>
 
 </div>
+    <?php include "../includes/footer.html"; ?>
+
     </div>
 
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

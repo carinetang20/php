@@ -77,20 +77,49 @@ $result = $stmt->get_result();
     color:#4ade80;
 
 }
-.search-box{
-    border-radius:20px;
-    overflow:hidden;
-    transition:0.3s;
+.search-box {
+    position: relative;
+    width: 100%;
+    border-radius: 20px;
 }
 
-.search-box input{
-    background:transparent;
-    border:none;
-    color:inherit;
+.search-box input {
+    width: 100%;
+    padding: 14px 50px 14px 18px;
+    border: none;
+    outline: none;
+    border-radius: 18px;
+    color: inherit;
 }
 
-.search-box input:focus{
-    box-shadow:none;
+.dark-theme .search-box input {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: white;
+}
+
+.light-theme .search-box input {
+    background: rgba(255,255,255,0.85);
+    border: 1px solid rgba(15,23,42,0.08);
+    color: #0f172a;
+}
+
+.search-box input::placeholder {
+    color: #94a3b8;
+}
+
+.search-box input:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 15px rgba(34,197,94,0.2);
+}
+
+.search-box i {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #4ade80;
+    pointer-events: none;
 }
 
 .searchbtn{
@@ -315,62 +344,41 @@ $result = $stmt->get_result();
         </h1>
         <p>Discover and join meaningful community programs</p>
     </div>
-    <div class="search-box p-4 mb-5">
-
+    <div class="mb-5">
     <form method="GET">
-
         <div class="row g-3">
 
             <div class="col-md-7">
-                <input
-                    type="text"
-                    name="search"
-                    class="form-control"
-                    placeholder="Search services..."
-                    value="<?= htmlspecialchars($search) ?>">
+                <div class="search-box">
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search services..."
+                        value="<?= htmlspecialchars($search) ?>">
+                    <i class="bi bi-search"></i>
+                </div>
             </div>
 
             <div class="col-md-3">
-                <select name="category" class="form-select">
-
+                <select name="category" class="form-select h-100">
                     <option value="">All Categories</option>
-
-                    <option value="Environment"
-                        <?= $category=="Environment" ? "selected" : "" ?>>
-                        Environment
-                    </option>
-
-                    <option value="Charity"
-                        <?= $category=="Charity" ? "selected" : "" ?>>
-                        Charity
-                    </option>
-
-                    <option value="Education"
-                        <?= $category=="Education" ? "selected" : "" ?>>
-                        Education
-                    </option>
-
-                    <option value="Community"
-                        <?= $category=="Community" ? "selected" : "" ?>>
-                        Community
-                    </option>
-
+                    <option value="Environment" <?= $category=="Environment" ? "selected" : "" ?>>Environment</option>
+                    <option value="Charity"     <?= $category=="Charity"     ? "selected" : "" ?>>Charity</option>
+                    <option value="Education"   <?= $category=="Education"   ? "selected" : "" ?>>Education</option>
+                    <option value="Community"   <?= $category=="Community"   ? "selected" : "" ?>>Community</option>
                 </select>
             </div>
 
             <div class="col-md-2">
-                <button class="searchbtn w-100">
+                <button class="searchbtn w-100 h-100">
                     <i class="bi bi-search"></i>
                     Search
                 </button>
             </div>
 
         </div>
-
     </form>
-
 </div>
-
 
     
    
@@ -469,9 +477,10 @@ $imagePath = !empty($row['image'])
     </div>
 
 </div>
+    <?php include "../includes/footer.html"; ?>
+
 </div>
 
-<?php include "../includes/footer.html"; ?>
 
 </body>
 </html>

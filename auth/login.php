@@ -296,7 +296,7 @@ body{
 
     cursor:pointer;
 
-    color:lightgreen;
+color: #22c55e;
 }
 
 .btn-login{
@@ -479,7 +479,7 @@ body{
                     autocomplete="new-password"
                     required>
 
-                <i class="bi bi-eye-fill toggle-password"
+                <i class="bi bi-eye toggle-password"
                    onclick="togglePassword(event)">
                 </i>
 
@@ -535,15 +535,15 @@ function togglePassword(event){
 
         input.type = "text";
 
-        icon.classList.remove("bi-eye-fill");
-        icon.classList.add("bi-eye-slash-fill");
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
 
     }else{
 
         input.type = "password";
 
-        icon.classList.remove("bi-eye-slash-fill");
-        icon.classList.add("bi-eye-fill");
+        icon.classList.remove("bi-eye-slash");
+        icon.classList.add("bi-eye");
     }
 }
 

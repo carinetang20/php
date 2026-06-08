@@ -253,7 +253,7 @@ body::before{
 <div class="welcome-card">
 
     <span class="hero-badge">
-        <i class="bi bi-leaf-fill"></i>
+        <i class="bi bi-leaf"></i>
         SDG 11 • Sustainable Cities and Communities
     </span>
 
@@ -267,7 +267,7 @@ body::before{
 
     <button class="next-btn" onclick="goTo('../auth/register.php')">
         Get Started
-        <i class="bi bi-arrow-right-circle-fill ms-2"></i>
+        <i class="bi bi-arrow-right-circle ms-2"></i>
     </button>
 
     <div class="small-text">

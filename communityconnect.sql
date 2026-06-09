@@ -29,12 +29,17 @@ CREATE TABLE users (
 -- 2. SERVICES
 -- =========================================
 CREATE TABLE services (
-  id INT(11) NOT NULL AUTO_INCREMENT,
-  title VARCHAR(100),
-  description TEXT,
-  event_date DATE,
-  location VARCHAR(100),
-  participants INT DEFAULT 0,
+  id            INT(11)      NOT NULL AUTO_INCREMENT,
+  title         VARCHAR(100) NOT NULL,
+  description   TEXT,
+  event_date    DATE,
+  location      VARCHAR(100),
+  participants  INT          DEFAULT 0,
+  start_time    TIME,
+  end_time      TIME,
+  slots_available   INT          DEFAULT 0,
+  category      VARCHAR(50),
+  image         VARCHAR(255),
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

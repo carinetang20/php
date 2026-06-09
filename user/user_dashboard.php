@@ -193,6 +193,7 @@ try {
             border-radius: 50px;
             font-size: 0.9rem;
             font-weight: 600;
+            font-family:'Pacifico', cursive;
         }
         .hero-badge i { margin-right: 8px; }
 

@@ -20,7 +20,7 @@ $team_members = [
         "role"    => "Project Lead",
         "bio"     => "Oversees community outreach and coordinates all service programs across the platform.",
         "avatar"  => "../images/team/amirah.jpg",
-        "socials" => ["linkedin" => "#", "twitter" => "#", "envelope" => "mailto:amirah@example.com"],
+        "socials" => ["linkedin" => "carine tang", "twitter" => "#", "envelope" => "mailto:carinetang20@gmail.com"],
         "badge"   => "Leadership",
         "badge_color" => "#22c55e",
     ],
@@ -29,7 +29,7 @@ $team_members = [
         "role"    => "Backend Developer",
         "bio"     => "Builds and maintains the server infrastructure powering Community Connect.",
         "avatar"  => "../images/team/daniel.jpg",
-        "socials" => ["github" => "#", "linkedin" => "#", "envelope" => "mailto:daniel@example.com"],
+        "socials" => ["github" => "#", "linkedin" => "#", "envelope" => "mailto:chongjay@gmail.com"],
         "badge"   => "Engineering",
         "badge_color" => "#3b82f6",
     ],
@@ -38,7 +38,7 @@ $team_members = [
         "role"    => "UI/UX Designer",
         "bio"     => "Crafts beautiful, accessible interfaces that make community services easy to navigate.",
         "avatar"  => "../images/team/priya.jpg",
-        "socials" => ["dribbble" => "#", "linkedin" => "#", "envelope" => "mailto:priya@example.com"],
+        "socials" => ["dribbble" => "#", "linkedin" => "#", "envelope" => "mailto:leemarcus@gmail.com"],
         "badge"   => "Design",
         "badge_color" => "#a855f7",
     ],
@@ -47,7 +47,7 @@ $team_members = [
         "role"    => "Community Manager",
         "bio"     => "Engages volunteers, moderates programs, and ensures every member feels welcome.",
         "avatar"  => "../images/team/hassan.jpg",
-        "socials" => ["twitter" => "#", "linkedin" => "#", "envelope" => "mailto:hassan@example.com"],
+        "socials" => ["twitter" => "#", "linkedin" => "#", "envelope" => "mailto:elishalim@gmail.com"],
         "badge"   => "Community",
         "badge_color" => "#f59e0b",
     ],
@@ -56,7 +56,7 @@ $team_members = [
         "role"    => "Frontend Developer",
         "bio"     => "Translates designs into pixel-perfect, responsive experiences for all devices.",
         "avatar"  => "../images/team/mei.jpg",
-        "socials" => ["github" => "#", "linkedin" => "#", "envelope" => "mailto:mei@example.com"],
+        "socials" => ["github" => "#", "linkedin" => "#", "envelope" => "mailto:jerrychoi@gmail.com"],
         "badge"   => "Engineering",
         "badge_color" => "#3b82f6",
     ],
@@ -65,7 +65,7 @@ $team_members = [
         "role"    => "Data Analyst",
         "bio"     => "Turns service participation data into actionable insights that improve our programs.",
         "avatar"  => "../images/team/raj.jpg",
-        "socials" => ["linkedin" => "#", "envelope" => "mailto:raj@example.com"],
+        "socials" => ["linkedin" => "#", "envelope" => "mailto:ngyiejie@gmail.com"],
         "badge"   => "Analytics",
         "badge_color" => "#14b8a6",
     ],
@@ -223,7 +223,7 @@ $team_members = [
             color: #22c55e;
             font-size: 0.85rem;
         }
-        .section-label h2 { font-size: 2rem; font-weight: 800; margin-top: 8px; }
+        .section-label h2 { font-size: 2rem; font-weight: 800; margin-top: 8px;  font-family: 'Pacifico', cursive;}
 
         /* ── Team Cards ── */
         .team-card {
@@ -531,14 +531,7 @@ $team_members = [
 <div class="container-fluid py-4">
 
     <!-- Top Buttons -->
-    <div class="dashboard-top">
-        <a href="user_notifications.php" class="top-btn" title="Notifications">
-            <i class="bi bi-bell"></i>
-        </a>
-        <a href="user_dashboard.php" class="top-btn" title="Back to Dashboard">
-            <i class="bi bi-house"></i>
-        </a>
-    </div>
+    
 
     <!-- Hero Header -->
     <div class="team-header">

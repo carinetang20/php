@@ -348,7 +348,7 @@ $result = $stmt->get_result();
     <form method="GET">
         <div class="row g-3">
 
-            <div class="col-md-7">
+            <div class="col-md-10">
                 <div class="search-box">
                     <input
                         type="text"
@@ -369,12 +369,7 @@ $result = $stmt->get_result();
                 </select>
             </div>
 
-            <div class="col-md-2">
-                <button class="searchbtn w-100 h-100">
-                    <i class="bi bi-search"></i>
-                    Search
-                </button>
-            </div>
+            
 
         </div>
     </form>
@@ -411,9 +406,7 @@ $imagePath = !empty($row['image'])
                         <img src="<?= htmlspecialchars($imagePath) ?>" alt="Service Image">
                     </div>
 
-                    <div class="service-icon">
-                        <i class="bi bi-calendar-event"></i>
-                    </div>
+                    
 
                     <div class="service-title mb-2">
                         <?= htmlspecialchars($row['title']) ?>

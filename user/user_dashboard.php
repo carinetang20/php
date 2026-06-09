@@ -244,7 +244,6 @@ try {
             filter: drop-shadow(0 25px 45px rgba(34,197,94,0.35));
         }
 
-        /* ── Stat Cards ── */
         .stat-card {
             border-radius: 28px;
             padding: 28px;
@@ -260,7 +259,6 @@ try {
         .stat-card i { font-size: 1.2rem; }
         .card-title { font-size: 2rem; font-weight: 800; margin-top: 8px; }
 
-        /* ── Circle Chart ── */
         .circle {
             width: 180px; height: 180px;
             border-radius: 50%;
@@ -298,7 +296,6 @@ try {
         .light-theme .circle-inner { background: white; }
         .dark-theme .circle-inner  { background: #0f172a; }
 
-        /* ── Top Buttons ── */
         .dashboard-top {
             display: flex;
             justify-content: flex-end;
@@ -342,7 +339,6 @@ try {
             background: #22c55e;
         }
 
-        /* ── Featured Swiper ── */
         .featured-services-section { margin: 60px 0; }
 
         .section-title { text-align: center; margin-bottom: 30px; }
@@ -354,7 +350,6 @@ try {
         }
         .section-title h2 { font-size: 2.2rem; font-weight: 800; margin-top: 10px; }
 
-        /* KEY FIX: remove overflow:hidden, add padding-bottom for pagination */
         .services-slider-wrapper {
             padding: 30px 30px 60px 30px;
             border-radius: 30px;
@@ -365,7 +360,7 @@ try {
 
         .featuredSwiper {
             width: 100%;
-            padding-bottom: 50px !important; /* space for pagination dots */
+            
         }
 
         .featuredSwiper .swiper-slide {

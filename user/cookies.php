@@ -22,25 +22,6 @@ body{
     padding:0 20px;
 }
 
-.back-btn{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    text-decoration:none;
-    background:white;
-    color:#0f172a;
-    padding:12px 18px;
-    border-radius:12px;
-    font-weight:600;
-    box-shadow:0 8px 20px rgba(0,0,0,0.08);
-    transition:0.3s;
-}
-
-.back-btn:hover{
-    transform:translateY(-2px);
-    color:#16a34a;
-}
-
 .policy-card{
     background:white;
     border-radius:30px;
@@ -143,7 +124,6 @@ body{
 
     <a href="javascript:history.back()" class="back-btn">
         <i class="bi bi-arrow-left"></i>
-        Back
     </a>
 
     <div class="policy-card">

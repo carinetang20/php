@@ -8,7 +8,6 @@ if (!isset($_SESSION['user_id'])){
 include "../db.php";
 include "../includes/theme.php";
 include "../includes/header.php";
-include "user_sidebar.php";
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
@@ -90,16 +89,7 @@ $team_members = [
 
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
 
-        .main-content {
-            margin-left: 260px;
-            width: calc(100vw - 260px);
-            min-height: 100vh;
-            padding: 30px;
-            box-sizing: border-box;
-            overflow-x: hidden;
-            transition: all 0.3s ease;
-        }
-        .main-content.full { margin-left: 0; width: 100vw; }
+        
 
         /* ── Themes ── */
         .dark-theme {
@@ -505,32 +495,23 @@ $team_members = [
             color: #0f172a;
             box-shadow: 0 10px 25px rgba(15,23,42,0.06);
         }
+        .main-content {
+    width: 100%;
+    margin: 0 auto;
+    padding: 40px;
+}
 
-        /* ── Responsive ── */
-        @media (max-width: 1024px) {
-            .main-content { margin-left: 0; width: 100vw; padding: 20px; }
-            .team-header { padding: 35px; }
-            .team-header h1 { font-size: 2rem; }
-        }
-        @media (max-width: 768px) {
-            .team-header { padding: 25px; }
-            .team-header h1 { font-size: 1.6rem; }
-            .cta-section { padding: 35px 20px; }
-        }
-        @media (max-width: 576px) {
-            .main-content { padding: 15px; }
-            .stats-strip { gap: 10px; }
-            .cta-section h2 { font-size: 1.5rem; }
-        }
+        
     </style>
 </head>
 
 <body class="<?= htmlspecialchars(trim(bodyTheme($theme))) ?>">
-
+<a href="user_dashboard.php" class="back-btn ms-5 mt-5">
+            <i class="bi bi-arrow-left"></i>
+        </a>
 <div class="main-content">
 <div class="container-fluid py-4">
 
-    <!-- Top Buttons -->
     
 
     <!-- Hero Header -->

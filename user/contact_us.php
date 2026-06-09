@@ -206,20 +206,18 @@ textarea.form-control{
 }
 </style>
 </head>
-<body>
-
-<div class="page-wrapper">
-
-    <!-- Back Button -->
-    <a href="user_dashboard.php" class="back-btn">
+<body class="<?= $theme ?>-theme">
+<a href="user_dashboard.php" class="back-btn ms-5 mt-5">
         <i class="bi bi-arrow-left"></i>
     </a>
+<div class="page-wrapper">
 
+   
     <!-- Hero Section -->
     <div class="hero-card">
 
         <span class="hero-badge">
-            <i class="bi bi-chat-dots-fill"></i>
+            <i class="bi bi-chat-dots"></i>
             Get In Touch
         </span>
 
@@ -244,7 +242,7 @@ textarea.form-control{
 
                 <div class="info-box">
                     <div class="info-icon">
-                        <i class="bi bi-envelope-fill"></i>
+                        <i class="bi bi-envelope"></i>
                     </div>
                     <div>
                         <h5>Email</h5>
@@ -254,7 +252,7 @@ textarea.form-control{
 
                 <div class="info-box">
                     <div class="info-icon">
-                        <i class="bi bi-telephone-fill"></i>
+                        <i class="bi bi-telephone"></i>
                     </div>
                     <div>
                         <h5>Phone</h5>
@@ -264,7 +262,7 @@ textarea.form-control{
 
                 <div class="info-box">
                     <div class="info-icon">
-                        <i class="bi bi-geo-alt-fill"></i>
+                        <i class="bi bi-geo-alt"></i>
                     </div>
                     <div>
                         <h5>Address</h5>
@@ -278,7 +276,7 @@ textarea.form-control{
 
                 <div class="info-box">
                     <div class="info-icon">
-                        <i class="bi bi-clock-fill"></i>
+                        <i class="bi bi-clock"></i>
                     </div>
                     <div>
                         <h5>Office Hours</h5>
@@ -337,7 +335,7 @@ textarea.form-control{
                     </div>
 
                     <button type="submit" class="btn-send">
-                        <i class="bi bi-send-fill me-2"></i>
+                        <i class="bi bi-send me-2"></i>
                         Send Message
                     </button>
 
@@ -345,7 +343,7 @@ textarea.form-control{
 
                 <div class="quick-help">
                     <h5>
-                        <i class="bi bi-question-circle-fill me-2"></i>
+                        <i class="bi bi-question-circle me-2"></i>
                         Need Quick Help?
                     </h5>
 

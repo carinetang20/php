@@ -470,7 +470,7 @@ $imagePath = !empty($row['image'])
     </div>
 
 </div>
-    <?php include "../includes/footer.html"; ?>
+    <?php include "../includes/footer.php"; ?>
 
 </div>
 

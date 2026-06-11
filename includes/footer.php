@@ -3,21 +3,28 @@
 
 .footer{
     margin-top:80px;
-    padding:60px 0 30px;
-    
-
+    padding:60px 0 30px; 
     position:relative;
     overflow:hidden;
-
+    margin-left: 260px;
+    width: 100%;
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    transition: .3s ease;
     backdrop-filter:blur(20px);
     -webkit-backdrop-filter:blur(20px);
-
     border-top:1px solid rgba(255,255,255,0.08);
 }
-.main-content.full + .footer,
-.sidebar-collapsed .footer{
+.main-content.full + .footer{
     margin-left:0;
     width:100vw;
+}
+@media (max-width: 768px) {
+    .footer {
+        margin-left: 0;
+        width: 100%;
+    }
 }
 
 
@@ -65,9 +72,14 @@
     filter:blur(80px);
 }
 
+.footer-container{
+     width:100%;
+    padding:40px 30px;
+    box-sizing:border-box;
+}
 .footer .container{
-    position:relative;
-    z-index:2;
+    max-width:none;
+    width:100%;
 }
 
 
@@ -321,73 +333,71 @@ h3{
 
     <footer class="footer">
 
-        <div class="container">
+    <div class="footer-container">
 
-            <div class="footer-grid">
+        <div class="footer-grid">
 
-                <div class="footer-column">
-                    <h5>Services</h5>
-                    <a href="#">Community Events</a>
-                    <a href="#">Volunteer Programs</a>
-                    <a href="#">Workshops</a>
-                    <a href="#">Donation Drives</a>
-                    <a href="#">Health Campaigns</a>
-                </div>
-
-                <div class="footer-column">
-                    <h5>Resources</h5>
-                    <a href="#">Community News</a>
-                    <a href="#">Support Centre</a>
-                    <a href="../user/faq.php">FAQs</a>
-                    <a href="../user/community_guidelines.php">Guidelines</a>
-                </div>
-
-                <div class="footer-column">
-                    <h5>Company</h5>
-                    <a href="../user/about.php">About Us</a>
-                    <a href="../user/our_team.php">Our Team</a> 
-                    <a href="../user/contact_us.php">Contact Us</a>
-                </div>
-
-                
-
+            <div class="footer-column">
+                <h5>Services</h5>
+                <a href="#">Community Events</a>
+                <a href="#">Volunteer Programs</a>
+                <a href="#">Workshops</a>
+                <a href="#">Donation Drives</a>
+                <a href="#">Health Campaigns</a>
             </div>
 
-            <div class="footer-social">
-                <div class="line"></div>
-
-                <div class="social-icons">
-                    <a href="https://www.facebook.com/communityconnect" target="_blank"><i class="bi bi-facebook"></i></a>
-                    <a href="https://www.instagram.com/communityconnect" target="_blank"><i class="bi bi-instagram"></i></a>
-                    <a href="https://www.youtube.com/@communityconnect" target="_blank"><i class="bi bi-youtube"></i></a>
-                    <a href="https://twitter.com/communityconnect" target="_blank"><i class="bi bi-twitter-x"></i></a>
-                    <a href="https://www.linkedin.com/company/communityconnect" target="_blank"><i class="bi bi-linkedin"></i></a>
-                    <a href="https://www.tiktok.com/@communityconnect" target="_blank"><i class="bi bi-tiktok"></i></a>
-                </div>
-
-                <div class="line"></div>
+            <div class="footer-column">
+                <h5>Resources</h5>
+                <a href="#">Community News</a>
+                <a href="#">Support Centre</a>
+                <a href="../user/faq.php">FAQs</a>
+                <a href="../user/community_guidelines.php">Guidelines</a>
             </div>
 
-            <div class="footer-logo">
-                <i class="bi bi-people"></i>
-                <h3>Community Connect</h3>
-                <p>
-                    Building stronger communities through services,
-                    volunteering and local engagement.
-                </p>
-            </div>
-
-            <div class="footer-bottom">
-                <span>© <?php echo date('Y'); ?> Community Connect</span>
-
-                <div class="footer-links">
-                    <a href="../user/privacy_policy.php">Privacy Policy</a>
-                    <a href="../user/terms_conditions.php">Terms & Conditions</a>
-                    <a href="../user/accessibility.php">Accessibility</a>
-                    <a href="../user/cookies.php">Cookies</a>
-                </div>
+            <div class="footer-column">
+                <h5>Company</h5>
+                <a href="../user/about.php">About Us</a>
+                <a href="../user/our_team.php">Our Team</a>
+                <a href="../user/contact_us.php">Contact Us</a>
             </div>
 
         </div>
 
-    </footer>
+        <div class="footer-social">
+            <div class="line"></div>
+
+            <div class="social-icons">
+                <a href="#"><i class="bi bi-facebook"></i></a>
+                <a href="#"><i class="bi bi-instagram"></i></a>
+                <a href="#"><i class="bi bi-youtube"></i></a>
+                <a href="#"><i class="bi bi-twitter-x"></i></a>
+                <a href="#"><i class="bi bi-linkedin"></i></a>
+                <a href="#"><i class="bi bi-tiktok"></i></a>
+            </div>
+
+            <div class="line"></div>
+        </div>
+
+        <div class="footer-logo">
+            <i class="bi bi-people"></i>
+            <h3>Community Connect</h3>
+            <p>
+                Building stronger communities through services,
+                volunteering and local engagement.
+            </p>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© <?php echo date('Y'); ?> Community Connect</span>
+
+            <div class="footer-links">
+                <a href="../user/privacy_policy.php">Privacy Policy</a>
+                <a href="../user/terms_conditions.php">Terms & Conditions</a>
+                <a href="../user/accessibility.php">Accessibility</a>
+                <a href="../user/cookies.php">Cookies</a>
+            </div>
+        </div>
+
+    </div>
+
+</footer>

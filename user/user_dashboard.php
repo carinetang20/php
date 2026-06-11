@@ -89,9 +89,9 @@ try {
 
         .main-content {
             margin-left: 260px;
-            width: calc(100vw - 260px);
-            min-height: 100vh;
-            padding: 30px;
+    width: calc(100vw - 260px);
+    min-height: 100vh;
+    padding: 0;
             box-sizing: border-box;
             overflow-x: hidden;
             transition: all 0.3s ease;
@@ -521,12 +521,16 @@ try {
             .hero-buttons { flex-direction: column; }
             .btn-hero { width: 100%; justify-content: center; }
         }
+        .content-wrapper{
+            padding:30px;
+        }
     </style>
 </head>
 
 <body class="<?= htmlspecialchars(trim(bodyTheme($theme))) ?>">
 
 <div class="main-content">
+    <div class="content-wrapper">
     <div class="container-fluid py-5">
 
         <!-- Top Navigation Buttons -->
@@ -706,9 +710,10 @@ try {
                 <?php endif; ?>
             </div>
         </div>
+    </div>
 
     </div>
-    <?php include "../includes/footer.html"; ?>
+    <?php include "../includes/footer.php"; ?>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

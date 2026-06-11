@@ -27,20 +27,35 @@ $theme = getTheme($conn, $user_id);
     position: fixed;
     top: 0;
     left: 0;
-    transition: transform .3s ease;
     padding-top: 50px;
+    z-index: 1000;
+
+    display: flex;
+    flex-direction: column;
+
+    transition: transform .3s ease;
 }
 
 .sidebar.closed {
     transform: translateX(-100%);
 }
 
+.sidebar-menu {
+    flex: 1;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-bottom: 20px;
+}
+
 .main-content {
     margin-left: 260px;
     width: calc(100% - 260px);
+    min-height: 100vh;
     padding: 0 25px;
-     overflow-x:hidden; 
-    
+    overflow-x: hidden;
+    transition: .3s ease;
 }
 
 .main-content.full {
@@ -221,76 +236,80 @@ $theme = getTheme($conn, $user_id);
 </button>
 
 <div class="sidebar" id="sidebar">
-<div class="position-relative mb-4 py-2">
+
+    <div class="position-relative mb-4 py-2">
         <a class="navbar-brand d-block mt-5 pe-4" href="#">
             Community <span>Connect</span>
         </a>
     </div>
-   
-    <ul class="nav flex-column">
+
+    <ul class="nav flex-column sidebar-menu">
+
         <li>
-            <a href="user_dashboard.php" class="nav-link <?= $current_page == 'user_dashboard.php' ? 'active': '' ?>">
+            <a href="user_dashboard.php"
+               class="nav-link <?= $current_page == 'user_dashboard.php' ? 'active' : '' ?>">
                 <i class="bi bi-house"></i>
                 Dashboard
             </a>
         </li>
 
         <li>
-            <a href="services.php" class="nav-link <?= $current_page == 'services.php' ? 'active' : '' ?>">
+            <a href="services.php"
+               class="nav-link <?= $current_page == 'services.php' ? 'active' : '' ?>">
                 <i class="bi bi-grid"></i>
                 Services
             </a>
         </li>
 
         <li>
-            <a href="user_requests.php" class="nav-link <?= $current_page == 'user_requests.php' ? 'active' : ''?>">
+            <a href="user_requests.php"
+               class="nav-link <?= $current_page == 'user_requests.php' ? 'active' : '' ?>">
                 <i class="bi bi-list-check"></i>
                 My Requests
             </a>
         </li>
 
         <li>
-            <a href="user_profile.php" class="nav-link <?=  $current_page == 'user_profile.php' ? 'active' : '' ?>">
+            <a href="user_profile.php"
+               class="nav-link <?= $current_page == 'user_profile.php' ? 'active' : '' ?>">
                 <i class="bi bi-person"></i>
                 Profile
             </a>
         </li>
 
-        <li>
-            <a
-                href="../auth/logout.php"
-                class="nav-link text-danger">
+    </ul>
 
-                <i class="bi bi-box-arrow-right"></i>
-                Logout
+    <div class="sidebar-bottom">
 
+        
+            <a href="#"
+               class="nav-link"
+               onclick="toggleTheme()">
+
+                <i id="themeIcon"
+                   class="bi <?= ($theme === 'dark')
+                        ? 'bi-moon-stars-fill'
+                        : 'bi-sun-fill'; ?>">
+                </i>
+
+                Theme
             </a>
-        </li>
+      
 
-         <div class="theme-btn">
-
-        <a
-            href="#"
-            class="nav-link"
-            onclick="toggleTheme()">
-
-            <i
-                id="themeIcon"
-                class="bi <?= ($theme === 'dark')
-                    ? 'bi-moon-stars-fill'
-                    : 'bi-sun-fill'; ?>">
-            </i>
-
-            Theme
-
+        <a href="../auth/logout.php"
+           class="nav-link text-danger">
+            <i class="bi bi-box-arrow-right"></i>
+            Logout
         </a>
 
     </div>
 
-
-    </ul>
-
 </div>
+
+
+
+
+
 
 <script>
 function toggleSidebar(){

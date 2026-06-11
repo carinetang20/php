@@ -1,3 +1,7 @@
+<?php
+include "../includes/theme.php";
+include "../includes/header.php";
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,179 +34,280 @@ body{
 
 
 
+/* =========================
+   HERO SECTION
+========================= */
+
 .hero-card{
-    background:rgba(255,255,255,0.88);
-    backdrop-filter:blur(20px);
     border-radius:30px;
-    border:1px solid rgba(15,23,42,.05);
-    box-shadow:0 20px 50px rgba(15,23,42,.08);
-    padding:50px;
-    margin-bottom:30px;
-    overflow:hidden;
+    padding:55px;
+    margin-bottom:40px;
+    text-align:center;
+
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+
     position:relative;
+    overflow:hidden;
 }
 
-.hero-card::before{
-    content:'';
-    position:absolute;
-    top:-100px;
-    right:-100px;
-    width:300px;
-    height:300px;
-    border-radius:50%;
-    background:rgba(34,197,94,.2);
-    filter:blur(80px);
+.hero-card h1{
+    font-weight:800;
+    font-family:'Pacifico', cursive;
+    margin-top:15px;
+}
+
+.hero-card p{
+    max-width:700px;
+    margin:15px auto 0;
+    opacity:0.85;
 }
 
 .hero-badge{
     display:inline-flex;
     align-items:center;
     gap:8px;
-    padding:10px 18px;
+
+    padding:8px 18px;
     border-radius:999px;
-    background:rgba(34,197,94,.12);
-    color:#15803d;
-    font-size:.85rem;
-    font-weight:700;
+
+    font-size:0.85rem;
+    font-weight:600;
 }
 
-.hero-card h1{
-    font-size:3rem;
-    font-weight:800;
-    margin-top:15px;
-}
-
-.hero-card p{
-    color:#64748b;
-    margin-top:15px;
-    max-width:700px;
-    line-height:1.8;
-}
+/* =========================
+   CONTACT CARD
+========================= */
 
 .contact-card{
-    background:rgba(255,255,255,.9);
-    backdrop-filter:blur(20px);
-    border-radius:30px;
-    border:1px solid rgba(15,23,42,.05);
-    box-shadow:0 15px 40px rgba(15,23,42,.06);
-    padding:40px;
+    border-radius:28px;
+    padding:30px;
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
     height:100%;
+    transition:0.3s ease;
 }
+
+.contact-card:hover{
+    transform:translateY(-4px);
+}
+
+/* =========================
+   INFO BOX
+========================= */
 
 .info-box{
     display:flex;
+    align-items:flex-start;
     gap:18px;
-    margin-bottom:30px;
+
+    margin-bottom:25px;
 }
 
 .info-icon{
-    width:60px;
-    height:60px;
+    width:55px;
+    height:55px;
+
     border-radius:18px;
-    background:rgba(34,197,94,.12);
-    color:#16a34a;
+
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size:1.4rem;
+
     flex-shrink:0;
 }
 
+.info-icon i{
+    font-size:1.2rem;
+}
+
 .info-box h5{
+    margin-bottom:5px;
     font-weight:700;
-    margin-bottom:6px;
 }
 
 .info-box p{
-    color:#64748b;
     margin:0;
-    line-height:1.7;
+    opacity:0.85;
 }
 
+/* =========================
+   FORM
+========================= */
+
 .form-title{
-    font-size:1.8rem;
-    font-weight:800;
-    margin-bottom:10px;
+    font-size:1.5rem;
+    font-weight:700;
+    margin-bottom:8px;
 }
 
 .form-subtitle{
-    color:#64748b;
-    margin-bottom:30px;
+    opacity:0.75;
+    margin-bottom:25px;
 }
 
 .form-control{
-    border-radius:14px;
+    border-radius:16px;
     padding:12px 15px;
-    border:1px solid #dbe4ea;
+    transition:0.3s ease;
 }
 
 .form-control:focus{
+    box-shadow:0 0 0 4px rgba(34,197,94,0.15);
     border-color:#22c55e;
-    box-shadow:0 0 0 0.15rem rgba(34,197,94,.15);
 }
 
-textarea.form-control{
-    resize:none;
-}
+/* =========================
+   BUTTON
+========================= */
 
 .btn-send{
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    color:white;
     border:none;
-    border-radius:14px;
-    padding:12px 30px;
-    font-weight:700;
-    transition:.3s;
+
+    padding:14px 28px;
+    border-radius:18px;
+
+    font-weight:600;
+
+    transition:0.3s ease;
 }
 
 .btn-send:hover{
     transform:translateY(-2px);
-    box-shadow:0 10px 25px rgba(34,197,94,.25);
 }
 
+/* =========================
+   QUICK HELP
+========================= */
+
 .quick-help{
-    margin-top:30px;
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    color:white;
-    border-radius:25px;
-    padding:25px;
+    margin-top:35px;
+    padding:22px;
+    border-radius:20px;
 }
 
 .quick-help h5{
     font-weight:700;
-    margin-bottom:10px;
+}
+
+.quick-help ul{
+    padding-left:18px;
+}
+
+.quick-help li{
+    margin-bottom:8px;
 }
 
 .quick-help a{
-    color:white;
     text-decoration:none;
+    transition:0.3s;
 }
 
 .quick-help a:hover{
-    text-decoration:underline;
+    color:#22c55e;
 }
+
+/* =========================
+   FOOTER NOTE
+========================= */
 
 .footer-note{
     text-align:center;
-    color:#64748b;
-    margin-top:30px;
-    font-size:.9rem;
+    margin-top:40px;
+    opacity:0.75;
 }
 
-@media(max-width:768px){
+/* =========================
+   DARK THEME
+========================= */
 
-.hero-card{
-    padding:30px;
+.dark-theme .hero-card{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
 }
 
-.hero-card h1{
-    font-size:2.2rem;
+.dark-theme .hero-badge{
+    background:rgba(34,197,94,0.15);
+    color:#4ade80;
+    border:1px solid rgba(34,197,94,0.25);
 }
 
-.contact-card{
-    padding:25px;
+.dark-theme .contact-card{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
 }
 
+.dark-theme .info-icon{
+    background:rgba(34,197,94,0.12);
+    border:1px solid rgba(34,197,94,0.25);
+    color:#4ade80;
+}
+
+.dark-theme .form-control{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    color:white;
+}
+
+.dark-theme .form-control::placeholder{
+    color:#94a3b8;
+}
+
+.dark-theme .form-control:focus{
+    background:rgba(255,255,255,0.08);
+    color:white;
+}
+
+.dark-theme .quick-help{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.08);
+}
+
+.dark-theme .quick-help a{
+    color:#4ade80;
+}
+
+/* =========================
+   LIGHT THEME
+========================= */
+
+.light-theme .hero-card{
+    background:rgba(255,255,255,0.88);
+    border:1px solid rgba(15,23,42,0.08);
+}
+
+.light-theme .hero-badge{
+    background:rgba(34,197,94,0.12);
+    color:#15803d;
+    border:1px solid rgba(34,197,94,0.18);
+}
+
+.light-theme .contact-card{
+    background:rgba(255,255,255,0.92);
+    border:1px solid rgba(15,23,42,0.08);
+}
+
+.light-theme .info-icon{
+    background:rgba(34,197,94,0.10);
+    border:1px solid rgba(34,197,94,0.18);
+    color:#16a34a;
+}
+
+.light-theme .form-control{
+    background:white;
+    border:1px solid rgba(15,23,42,0.08);
+    color:#0f172a;
+}
+
+.light-theme .quick-help{
+    background:rgba(34,197,94,0.05);
+    border:1px solid rgba(34,197,94,0.12);
+}
+
+.light-theme .quick-help a{
+    color:#15803d;
 }
 </style>
 </head>

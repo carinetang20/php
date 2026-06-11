@@ -1,3 +1,7 @@
+<?php
+include "../includes/theme.php";
+include "../includes/header.php";
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,174 +13,329 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
-body{
-    font-family:'Segoe UI',sans-serif;
-    background:linear-gradient(135deg,#ecfdf5,#f0fdf4);
+/* =========================
+   Main Content
+========================= */
+.main-content{
+    margin-left:260px;
+    width:calc(100% - 260px);
     min-height:100vh;
-    color:#0f172a;
 }
 
-.page-wrapper{
-    max-width:1100px;
-    margin:50px auto;
-    padding:20px;
+.content-wrapper{
+    padding:30px;
 }
 
-
-
-.hero-card{
-    background:rgba(255,255,255,0.85);
-    backdrop-filter:blur(18px);
-    border:1px solid rgba(15,23,42,.05);
-    border-radius:30px;
-    padding:50px;
-    box-shadow:0 20px 50px rgba(15,23,42,.08);
-    margin-bottom:30px;
-    position:relative;
-    overflow:hidden;
-}
-
-.hero-card::before{
-    content:'';
-    position:absolute;
-    top:-100px;
-    right:-100px;
-    width:300px;
-    height:300px;
-    background:rgba(34,197,94,.18);
-    border-radius:50%;
-    filter:blur(80px);
-}
-
-.hero-card h1{
-    font-size:3rem;
-    font-weight:800;
-    margin-top:15px;
-}
-
-.hero-card p{
-    color:#64748b;
-    max-width:700px;
-    margin-top:15px;
-}
-
-.hero-badge{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    background:rgba(34,197,94,.12);
-    color:#15803d;
-    padding:10px 18px;
-    border-radius:999px;
-    font-size:.85rem;
-    font-weight:700;
-}
-
-.policy-card{
-    background:rgba(255,255,255,0.9);
-    backdrop-filter:blur(18px);
-    border-radius:30px;
-    padding:40px;
-    border:1px solid rgba(15,23,42,.05);
-    box-shadow:0 15px 40px rgba(15,23,42,.06);
-}
-
-.policy-section{
-    margin-bottom:35px;
-}
-
-.policy-section:last-child{
-    margin-bottom:0;
-}
-
-.policy-icon{
+/* =========================
+   Back Button
+========================= */
+.back-btn{
     width:55px;
     height:55px;
     border-radius:18px;
     display:flex;
     align-items:center;
     justify-content:center;
-    background:rgba(34,197,94,.12);
-    color:#16a34a;
-    font-size:1.4rem;
-    margin-bottom:15px;
+    text-decoration:none;
+    margin-bottom:25px;
+    transition:.3s ease;
+}
+
+.back-btn:hover{
+    transform:translateY(-4px);
+}
+
+.dark-theme .back-btn{
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.08);
+    color:white;
+}
+
+.light-theme .back-btn{
+    background:white;
+    border:1px solid rgba(15,23,42,0.08);
+    color:#0f172a;
+}
+
+/* =========================
+   Hero Section
+========================= */
+.hero-card{
+    border-radius:30px;
+    padding:55px;
+    margin-bottom:40px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+}
+
+.hero-card::before{
+    content:"";
+    position:absolute;
+    top:-80px;
+    right:-80px;
+    width:240px;
+    height:240px;
+    background:rgba(34,197,94,0.25);
+    border-radius:50%;
+    filter:blur(100px);
+}
+
+.hero-card h1{
+    font-size:2.5rem;
+    font-weight:800;
+    margin-top:18px;
+    margin-bottom:18px;
+    font-family:'Pacifico', cursive;
+}
+
+.hero-card p{
+    max-width:800px;
+    margin:auto;
+    opacity:.85;
+    line-height:1.8;
+}
+
+.dark-theme .hero-card{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+}
+
+.light-theme .hero-card{
+    background:rgba(255,255,255,0.88);
+    border:1px solid rgba(15,23,42,0.08);
+}
+
+.hero-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 18px;
+    border-radius:999px;
+    font-size:.9rem;
+    font-weight:600;
+}
+
+.dark-theme .hero-badge{
+    background:rgba(34,197,94,0.15);
+    border:1px solid rgba(34,197,94,0.25);
+    color:#bbf7d0;
+}
+
+.light-theme .hero-badge{
+    background:rgba(34,197,94,0.12);
+    border:1px solid rgba(34,197,94,0.20);
+    color:#15803d;
+}
+
+/* =========================
+   Policy Card
+========================= */
+.policy-card{
+    border-radius:30px;
+    padding:40px;
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+
+.dark-theme .policy-card{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+}
+
+.light-theme .policy-card{
+    background:rgba(255,255,255,0.9);
+    border:1px solid rgba(15,23,42,0.08);
+}
+
+/* =========================
+   Policy Sections
+========================= */
+.policy-section{
+    padding:25px;
+    border-radius:24px;
+    margin-bottom:25px;
+    transition:.3s ease;
+}
+
+.policy-section:hover{
+    transform:translateY(-4px);
+}
+
+.dark-theme .policy-section{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.06);
+}
+
+.light-theme .policy-section{
+    background:rgba(255,255,255,0.8);
+    border:1px solid rgba(15,23,42,0.06);
 }
 
 .policy-section h4{
     font-weight:700;
-    margin-bottom:12px;
+    margin-bottom:15px;
 }
 
 .policy-section p{
-    color:#475569;
     line-height:1.8;
-    margin-bottom:10px;
+    opacity:.9;
 }
 
 .policy-section ul{
+    margin-top:10px;
     padding-left:20px;
-    color:#475569;
 }
 
 .policy-section li{
-    margin-bottom:8px;
+    margin-bottom:10px;
 }
 
+/* =========================
+   Policy Icon
+========================= */
+.policy-icon{
+    width:60px;
+    height:60px;
+    border-radius:18px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:1.4rem;
+    margin-bottom:20px;
+}
+
+.dark-theme .policy-icon{
+    background:rgba(34,197,94,0.15);
+    border:1px solid rgba(34,197,94,0.25);
+    color:#4ade80;
+}
+
+.light-theme .policy-icon{
+    background:rgba(34,197,94,0.10);
+    border:1px solid rgba(34,197,94,0.20);
+    color:#16a34a;
+}
+
+/* =========================
+   Contact Box
+========================= */
 .contact-box{
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    color:white;
+    margin-top:35px;
     padding:30px;
-    border-radius:25px;
-    margin-top:30px;
+    border-radius:24px;
+    text-align:center;
+}
+
+.dark-theme .contact-box{
+    background:rgba(34,197,94,0.08);
+    border:1px solid rgba(34,197,94,0.18);
+}
+
+.light-theme .contact-box{
+    background:rgba(34,197,94,0.06);
+    border:1px solid rgba(34,197,94,0.15);
 }
 
 .contact-box h5{
     font-weight:700;
-    margin-bottom:10px;
+    margin-bottom:15px;
 }
 
 .contact-box p{
-    margin:0;
-    opacity:.95;
+    margin-bottom:20px;
+    opacity:.85;
 }
 
+.contact-box button{
+    border:none;
+    padding:12px 24px;
+    border-radius:14px;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+
+    background:linear-gradient(
+        135deg,
+        #22c55e,
+        #14b8a6
+    );
+
+    transition:.3s ease;
+}
+
+.contact-box button:hover{
+    transform:translateY(-3px);
+}
+
+/* =========================
+   Footer Note
+========================= */
 .footer-note{
     text-align:center;
-    color:#64748b;
     margin-top:30px;
-    font-size:.9rem;
+    margin-bottom:20px;
+    opacity:.7;
+    font-size:.95rem;
 }
 
-@media(max-width:768px){
+/* =========================
+   Responsive
+========================= */
+@media(max-width:992px){
 
-.hero-card{
-    padding:30px;
+    .main-content{
+        margin-left:0;
+        width:100%;
+    }
+
+    .hero-card{
+        padding:35px;
+    }
+
+    .policy-card{
+        padding:25px;
+    }
+
+    .hero-card h1{
+        font-size:2rem;
+    }
 }
 
-.hero-card h1{
-    font-size:2.2rem;
+@media(max-width:576px){
+
+    .content-wrapper{
+        padding:15px;
+    }
+
+    .hero-card{
+        padding:25px;
+    }
+
+    .hero-card h1{
+        font-size:1.7rem;
+    }
+
+    .policy-section{
+        padding:20px;
+    }
 }
 
-.policy-card{
-    padding:25px;
-}
-
-}
 </style>
+
+
 </head>
-<body>
-
-<div class="page-wrapper">
-
-    <a href="user_dashboard.php" class="back-btn">
+<body class="<?= $theme ?>-theme">
+    <a href="user_dashboard.php" class="back-btn ms-5 mt-5">
         <i class="bi bi-arrow-left"></i>
     </a>
+<div class="page-wrapper">
 
     <!-- Hero Section -->
     <div class="hero-card">

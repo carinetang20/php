@@ -330,11 +330,22 @@ $result = $stmt->get_result();
     transform:scale(1.08);
 }
 
+    .main-content {
+    margin-left: 260px;
+    width: calc(100vw - 260px);
+    padding: 0;
+}
+
+.content-wrapper{
+    padding:30px;
+}
+
 </style>
 </head>
 
 <body class="dark-theme">
 <div class="main-content">
+    <div class="content-wrapper">
 <div class="container py-5">
 
     <div class="hero-section">
@@ -468,6 +479,7 @@ $imagePath = !empty($row['image'])
         <?php endif; ?>
 
     </div>
+        </div>
 
 </div>
     <?php include "../includes/footer.php"; ?>

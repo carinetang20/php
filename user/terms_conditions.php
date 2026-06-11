@@ -1,5 +1,8 @@
 <?php
-?><!DOCTYPE html>
+include "../includes/theme.php";
+include "../includes/header.php";
+?>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -79,34 +82,36 @@ body{
     line-height:1.8;
 }
 
+/* ==========================
+   TERMS & CONDITIONS PAGE
+========================== */
+
 .terms-card{
-    background:rgba(255,255,255,.9);
-    backdrop-filter:blur(20px);
-    border-radius:30px;
-    border:1px solid rgba(15,23,42,.05);
-    box-shadow:0 15px 40px rgba(15,23,42,.06);
     padding:40px;
+    border-radius:30px;
+    transition:0.3s ease;
 }
 
 .terms-section{
-    margin-bottom:40px;
+    padding:28px;
+    border-radius:24px;
+    margin-bottom:20px;
+    transition:0.3s ease;
 }
 
-.terms-section:last-child{
-    margin-bottom:0;
+.terms-section:hover{
+    transform:translateY(-5px);
 }
 
 .section-icon{
-    width:55px;
-    height:55px;
+    width:60px;
+    height:60px;
     border-radius:18px;
     display:flex;
     align-items:center;
     justify-content:center;
-    background:rgba(34,197,94,.12);
-    color:#16a34a;
-    font-size:1.3rem;
-    margin-bottom:15px;
+    font-size:1.4rem;
+    margin-bottom:18px;
 }
 
 .terms-section h4{
@@ -115,68 +120,179 @@ body{
 }
 
 .terms-section p{
-    color:#475569;
-    line-height:1.9;
+    line-height:1.8;
     margin-bottom:12px;
 }
 
 .terms-section ul{
+    margin-top:12px;
     padding-left:20px;
-    color:#475569;
 }
 
 .terms-section li{
-    margin-bottom:10px;
-    line-height:1.8;
+    margin-bottom:8px;
 }
 
 .notice-box{
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    color:white;
-    padding:30px;
-    border-radius:25px;
-    margin-top:25px;
+    padding:28px;
+    border-radius:24px;
+    margin-top:30px;
 }
 
 .notice-box h5{
     font-weight:700;
-    margin-bottom:10px;
+    margin-bottom:12px;
 }
 
 .footer-note{
     text-align:center;
-    color:#64748b;
     margin-top:30px;
-    font-size:.9rem;
+    font-size:0.95rem;
 }
+
+/* ==========================
+   DARK THEME
+========================== */
+
+.dark-theme .terms-card{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+}
+
+.dark-theme .terms-section{
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.06);
+}
+
+.dark-theme .terms-section:hover{
+    border-color:rgba(34,197,94,0.35);
+    box-shadow:
+        0 15px 35px rgba(34,197,94,0.15),
+        0 0 20px rgba(34,197,94,0.08);
+}
+
+.dark-theme .section-icon{
+    background:rgba(34,197,94,0.12);
+    border:1px solid rgba(34,197,94,0.25);
+    color:#4ade80;
+}
+
+.dark-theme .terms-section h4{
+    color:white;
+}
+
+.dark-theme .terms-section p,
+.dark-theme .terms-section li{
+    color:rgba(255,255,255,0.8);
+}
+
+.dark-theme .notice-box{
+    background:rgba(34,197,94,0.08);
+    border:1px solid rgba(34,197,94,0.18);
+}
+
+.dark-theme .notice-box h5{
+    color:#4ade80;
+}
+
+.dark-theme .notice-box p{
+    color:rgba(255,255,255,0.8);
+}
+
+.dark-theme .footer-note{
+    color:rgba(255,255,255,0.7);
+}
+
+/* ==========================
+   LIGHT THEME
+========================== */
+
+.light-theme .terms-card{
+    background:rgba(255,255,255,0.92);
+    border:1px solid rgba(15,23,42,0.08);
+    box-shadow:0 20px 40px rgba(15,23,42,0.08);
+}
+
+.light-theme .terms-section{
+    background:rgba(248,250,252,0.9);
+    border:1px solid rgba(15,23,42,0.06);
+}
+
+.light-theme .terms-section:hover{
+    border-color:rgba(34,197,94,0.25);
+    box-shadow:
+        0 15px 35px rgba(34,197,94,0.12),
+        0 0 20px rgba(34,197,94,0.05);
+}
+
+.light-theme .section-icon{
+    background:rgba(34,197,94,0.08);
+    border:1px solid rgba(34,197,94,0.18);
+    color:#16a34a;
+}
+
+.light-theme .terms-section h4{
+    color:#0f172a;
+}
+
+.light-theme .terms-section p,
+.light-theme .terms-section li{
+    color:#475569;
+}
+
+.light-theme .notice-box{
+    background:rgba(34,197,94,0.06);
+    border:1px solid rgba(34,197,94,0.15);
+}
+
+.light-theme .notice-box h5{
+    color:#16a34a;
+}
+
+.light-theme .notice-box p{
+    color:#475569;
+}
+
+.light-theme .footer-note{
+    color:#64748b;
+}
+
+/* ==========================
+   RESPONSIVE
+========================== */
 
 @media(max-width:768px){
 
-.hero-card{
-    padding:30px;
-}
+    .terms-card{
+        padding:25px;
+    }
 
-.hero-card h1{
-    font-size:2.2rem;
-}
+    .terms-section{
+        padding:20px;
+    }
 
-.terms-card{
-    padding:25px;
-}
+    .section-icon{
+        width:55px;
+        height:55px;
+        font-size:1.2rem;
+    }
 
+    .terms-section h4{
+        font-size:1.1rem;
+    }
 }
 </style>
 </head>
 <body>
-
-<div class="page-wrapper">
-
-    <!-- Back Button -->
-    <a href="user_dashboard.php" class="back-btn">
+<!-- Back Button -->
+    <a href="user_dashboard.php" class="back-btn ms-5 mt-5">
         <i class="bi bi-arrow-left"></i>
     </a>
+<div class="page-wrapper">
 
-    <!-- Hero Section -->
+        <!-- Hero Section -->
     <div class="hero-card">
 
         <span class="hero-badge">
@@ -196,14 +312,12 @@ body{
 
     <!-- Terms Content -->
     <div class="terms-card">
-
         <div class="terms-section">
             <div class="section-icon">
                 <i class="bi bi-person-check"></i>
             </div>
 
             <h4>1. Acceptance of Terms</h4>
-
             <p>
                 By registering for an account or using Community Connect,
                 you acknowledge that you have read, understood, and agreed

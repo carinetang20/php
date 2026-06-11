@@ -209,7 +209,10 @@ $theme = getTheme($conn, $user_id);
 .main-content.full{
     margin-left:0;
 }
-
+.sidebar-bottom {
+    margin-top: auto;
+    padding-bottom: 20px;
+}
 
 
 </style>
@@ -264,20 +267,33 @@ $theme = getTheme($conn, $user_id);
                class="nav-link <?= basename($_SERVER['PHP_SELF']) == 'admin_profile.php' ? 'active' : '' ?>">
                 <i class="bi bi-person"></i> Profile
             </a>
-        </li> 
+</li>
+</ul> 
 
-    <li class="nav-item">
-            <a href="../auth/logout.php" class="nav-link text-danger">
-                <i class="bi bi-box-arrow-right me-2"></i> Logout
+    <div class="sidebar-bottom">
+
+        
+            <a href="#"
+               class="nav-link"
+               onclick="toggleTheme()">
+
+                <i id="themeIcon"
+                   class="bi <?= ($theme === 'dark')
+                        ? 'bi-moon-stars-fill'
+                        : 'bi-sun-fill'; ?>">
+                </i>
+
+                Theme
             </a>
-    </li>
+      
 
-    <li class="nav-item">
-        <a href="#" class="nav-link" onclick="toggleTheme()">
-            <i id="themeIcon" class="bi bi-moon-stars"></i>
-            Theme
+        <a href="../auth/logout.php"
+           class="nav-link text-danger">
+            <i class="bi bi-box-arrow-right"></i>
+            Logout
         </a>
-    </li>
+
+    </div>
     
 
 </div>

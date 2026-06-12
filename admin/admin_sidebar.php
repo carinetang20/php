@@ -213,7 +213,9 @@ $theme = getTheme($conn, $user_id);
     margin-top: auto;
     padding-bottom: 20px;
 }
-
+.sidebar-menu {
+    flex: 1;
+}
 
 </style>
 </head>
@@ -230,8 +232,7 @@ $theme = getTheme($conn, $user_id);
         </a>
     </div>
 
-    <ul class="nav flex-column">
-
+        <ul class="nav flex-column sidebar-menu">
         <li class="nav-item">
             <a href="admin_dashboard.php"
                class="nav-link <?= basename($_SERVER['PHP_SELF']) == 'admin_dashboard.php' ? 'active' : '' ?>">
@@ -294,10 +295,8 @@ $theme = getTheme($conn, $user_id);
         </a>
 
     </div>
-    
+</div>
 
-</div>
-</div>
 <script>
 function toggleSidebar(){
     document.getElementById("sidebar").classList.toggle("closed");

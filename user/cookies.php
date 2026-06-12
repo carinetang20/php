@@ -1,4 +1,8 @@
 
+<?php
+include "../includes/theme.php";
+include "../includes/header.php";
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +12,6 @@
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
 <style>
 body{
     background: linear-gradient(135deg,#ecfdf5,#f0fdf4);
@@ -17,17 +20,19 @@ body{
 }
 
 .policy-container{
-    max-width:1000px;
+    max-width:1100px;
     margin:50px auto;
-    padding:0 20px;
+    padding:20px;
 }
 
+/* ==========================
+   MAIN CARD
+========================== */
+
 .policy-card{
-    background:white;
+    padding:40px;
     border-radius:30px;
-    padding:50px;
-    margin-top:20px;
-    box-shadow:0 20px 50px rgba(0,0,0,0.08);
+    transition:0.3s ease;
 }
 
 .policy-header{
@@ -39,8 +44,6 @@ body{
     width:90px;
     height:90px;
     border-radius:50%;
-    background:rgba(34,197,94,0.15);
-    color:#22c55e;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -49,38 +52,60 @@ body{
 }
 
 .policy-header h1{
-    font-size:2.5rem;
-    font-weight:700;
-    margin-bottom:10px;
+    font-size:2.8rem;
+    font-weight:800;
+    margin-bottom:15px;
 }
 
 .policy-header p{
-    color:#64748b;
-    max-width:600px;
+    max-width:650px;
     margin:auto;
+    line-height:1.8;
 }
 
+/* ==========================
+   SECTIONS
+========================== */
+
 .section{
-    margin-bottom:35px;
+    padding:28px;
+    border-radius:24px;
+    margin-bottom:20px;
+    transition:0.3s ease;
+}
+
+.section:hover{
+    transform:translateY(-5px);
 }
 
 .section h3{
-    color:#16a34a;
     font-weight:700;
     margin-bottom:15px;
 }
 
 .section p{
     line-height:1.8;
-    color:#475569;
+    margin-bottom:12px;
 }
 
+.section ul{
+    margin-top:12px;
+    padding-left:20px;
+}
+
+.section li{
+    margin-bottom:8px;
+}
+
+/* ==========================
+   COOKIE BOXES
+========================== */
+
 .cookie-box{
-    background:#f8fafc;
-    border-left:5px solid #22c55e;
-    padding:20px;
-    border-radius:12px;
+    padding:24px;
+    border-radius:20px;
     margin-top:15px;
+    margin-bottom:15px;
 }
 
 .cookie-box h5{
@@ -88,43 +113,218 @@ body{
     margin-bottom:10px;
 }
 
+.cookie-box p{
+    margin-bottom:0;
+}
+
+/* ==========================
+   CONTACT BOX
+========================== */
+
 .contact-box{
-    background:#f0fdf4;
-    border:1px solid #bbf7d0;
-    border-radius:16px;
-    padding:25px;
+    padding:28px;
+    border-radius:24px;
     margin-top:15px;
 }
 
 .contact-box p{
-    margin-bottom:8px;
+    margin-bottom:10px;
 }
+
+.contact-box strong{
+    font-weight:700;
+}
+
+/* ==========================
+   FOOTER NOTE
+========================== */
 
 .footer-note{
     text-align:center;
-    margin-top:40px;
-    color:#64748b;
-    font-size:0.9rem;
+    margin-top:30px;
+    font-size:0.95rem;
 }
 
+/* ==========================
+   DARK THEME
+========================== */
+
+.dark-theme .policy-card{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+}
+
+.dark-theme .policy-icon{
+    background:rgba(34,197,94,0.12);
+    border:1px solid rgba(34,197,94,0.25);
+    color:#4ade80;
+}
+
+.dark-theme .policy-header h1{
+    color:white;
+}
+
+.dark-theme .policy-header p{
+    color:rgba(255,255,255,0.75);
+}
+
+.dark-theme .section{
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.06);
+}
+
+.dark-theme .section:hover{
+    border-color:rgba(34,197,94,0.35);
+
+    box-shadow:
+        0 15px 35px rgba(34,197,94,0.15),
+        0 0 20px rgba(34,197,94,0.08);
+}
+
+.dark-theme .section h3{
+    color:#4ade80;
+}
+
+.dark-theme .section p,
+.dark-theme .section li{
+    color:rgba(255,255,255,0.8);
+}
+
+.dark-theme .cookie-box{
+    background:rgba(34,197,94,0.06);
+    border:1px solid rgba(34,197,94,0.18);
+}
+
+.dark-theme .cookie-box h5{
+    color:#4ade80;
+}
+
+.dark-theme .cookie-box p{
+    color:rgba(255,255,255,0.8);
+}
+
+.dark-theme .contact-box{
+    background:rgba(34,197,94,0.08);
+    border:1px solid rgba(34,197,94,0.18);
+}
+
+.dark-theme .contact-box p{
+    color:rgba(255,255,255,0.8);
+}
+
+.dark-theme .footer-note{
+    color:rgba(255,255,255,0.7);
+}
+
+/* ==========================
+   LIGHT THEME
+========================== */
+
+.light-theme .policy-card{
+    background:rgba(255,255,255,0.92);
+    border:1px solid rgba(15,23,42,0.08);
+
+    box-shadow:0 20px 40px rgba(15,23,42,0.08);
+}
+
+.light-theme .policy-icon{
+    background:rgba(34,197,94,0.08);
+    border:1px solid rgba(34,197,94,0.18);
+    color:#16a34a;
+}
+
+.light-theme .policy-header h1{
+    color:#0f172a;
+}
+
+.light-theme .policy-header p{
+    color:#64748b;
+}
+
+.light-theme .section{
+    background:rgba(248,250,252,0.9);
+    border:1px solid rgba(15,23,42,0.06);
+}
+
+.light-theme .section:hover{
+    border-color:rgba(34,197,94,0.25);
+
+    box-shadow:
+        0 15px 35px rgba(34,197,94,0.12),
+        0 0 20px rgba(34,197,94,0.05);
+}
+
+.light-theme .section h3{
+    color:#16a34a;
+}
+
+.light-theme .section p,
+.light-theme .section li{
+    color:#475569;
+}
+
+.light-theme .cookie-box{
+    background:rgba(34,197,94,0.05);
+    border:1px solid rgba(34,197,94,0.15);
+}
+
+.light-theme .cookie-box h5{
+    color:#16a34a;
+}
+
+.light-theme .cookie-box p{
+    color:#475569;
+}
+
+.light-theme .contact-box{
+    background:rgba(34,197,94,0.06);
+    border:1px solid rgba(34,197,94,0.15);
+}
+
+.light-theme .contact-box p{
+    color:#475569;
+}
+
+.light-theme .footer-note{
+    color:#64748b;
+}
+
+/* ==========================
+   RESPONSIVE
+========================== */
+
 @media(max-width:768px){
+
     .policy-card{
-        padding:30px 20px;
+        padding:25px;
     }
 
     .policy-header h1{
         font-size:2rem;
     }
+
+    .policy-icon{
+        width:75px;
+        height:75px;
+        font-size:2rem;
+    }
+
+    .section{
+        padding:20px;
+    }
 }
 </style>
 </head>
 <body>
-
-<div class="policy-container">
-
-    <a href="javascript:history.back()" class="back-btn">
+<a href="javascript:history.back()" class="back-btn ms-5 mt-5">
         <i class="bi bi-arrow-left"></i>
     </a>
+<div class="policy-container">
+
+   
 
     <div class="policy-card">
 

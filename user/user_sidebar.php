@@ -307,10 +307,6 @@ $theme = getTheme($conn, $user_id);
 </div>
 
 
-
-
-
-
 <script>
 function toggleSidebar(){
     document.getElementById("sidebar").classList.toggle("closed");

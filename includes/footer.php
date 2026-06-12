@@ -28,49 +28,9 @@
 }
 
 
-.footer::before{
-    content:"";
-    position:absolute;
 
-    top:-120px;
-    left:-120px;
 
-    width:280px;
-    height:280px;
 
-    border-radius:50%;
-
-    background:
-    radial-gradient(
-        circle,
-        rgba(34,197,94,0.25),
-        transparent 70%
-    );
-
-    filter:blur(70px);
-}
-
-.footer::after{
-    content:"";
-    position:absolute;
-
-    bottom:-120px;
-    right:-120px;
-
-    width:300px;
-    height:300px;
-
-    border-radius:50%;
-
-    background:
-    radial-gradient(
-        circle,
-        rgba(20,184,166,0.22),
-        transparent 70%
-    );
-
-    filter:blur(80px);
-}
 
 .footer-container{
      width:100%;
@@ -106,8 +66,7 @@
 
     text-decoration:none;
 
-    transition:.3s ease;
-}
+    transition:.3s ease;}
 
 .footer-column a:hover{
     color:#22c55e;
@@ -367,12 +326,12 @@ h3{
             <div class="line"></div>
 
             <div class="social-icons">
-                <a href="#"><i class="bi bi-facebook"></i></a>
-                <a href="#"><i class="bi bi-instagram"></i></a>
-                <a href="#"><i class="bi bi-youtube"></i></a>
-                <a href="#"><i class="bi bi-twitter-x"></i></a>
-                <a href="#"><i class="bi bi-linkedin"></i></a>
-                <a href="#"><i class="bi bi-tiktok"></i></a>
+                <a href="https://facebook.com/"><i class="bi bi-facebook"></i></a>
+                <a href="https://www.instagram.com/"><i class="bi bi-instagram"></i></a>
+                <a href="https://www.youtube.com/"><i class="bi bi-youtube"></i></a>
+                <a href="https://twitter.com/"><i class="bi bi-twitter-x"></i></a>
+                <a href="https://www.linkedin.com/"><i class="bi bi-linkedin"></i></a>
+                <a href="https://www.tiktok.com/"><i class="bi bi-tiktok"></i></a>
             </div>
 
             <div class="line"></div>

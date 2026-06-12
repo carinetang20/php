@@ -137,7 +137,6 @@ include "../includes/header.php";
 .policy-card{
     border-radius:30px;
     padding:40px;
-
     backdrop-filter:blur(18px);
     -webkit-backdrop-filter:blur(18px);
 }
@@ -325,6 +324,11 @@ include "../includes/header.php";
     .policy-section{
         padding:20px;
     }
+}
+.page-wrapper{
+    max-width:900px;
+    margin:50px auto;
+    padding:20px;
 }
 
 </style>

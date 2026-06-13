@@ -307,8 +307,8 @@ h3{
 
             <div class="footer-column">
                 <h5>Resources</h5>
-                <a href="#">Community News</a>
-                <a href="#">Support Centre</a>
+                <a href="../user/community_news.php">Community News</a>
+                <a href="../user/support_centre.php">Support Centre</a>
                 <a href="../user/faq.php">FAQs</a>
                 <a href="../user/community_guidelines.php">Guidelines</a>
             </div>

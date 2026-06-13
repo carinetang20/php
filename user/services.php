@@ -357,9 +357,9 @@ $result = $stmt->get_result();
     </div>
     <div class="mb-5">
     <form method="GET">
-        <div class="row g-3">
+        <div class="row g-3 align-items-stretch">
 
-            <div class="col-md-10">
+            <div class="col-md-9">
                 <div class="search-box">
                     <input
                         type="text"
@@ -496,7 +496,3 @@ $imagePath = !empty($row['image'])
             
 
        
-
-
-
-

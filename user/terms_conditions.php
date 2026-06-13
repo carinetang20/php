@@ -13,18 +13,9 @@ include "../includes/header.php";
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
 
-body{
-    font-family:'Segoe UI',sans-serif;
-    background:linear-gradient(135deg,#ecfdf5,#f0fdf4);
-    min-height:100vh;
-    color:#0f172a;
-}
+
+
 
 .page-wrapper{
     max-width:1100px;
@@ -73,6 +64,8 @@ body{
     font-size:3rem;
     font-weight:800;
     margin-top:15px;
+    color:black;
+    font-family:'Pacifico', cursive;
 }
 
 .hero-card p{
@@ -81,10 +74,6 @@ body{
     margin-top:15px;
     line-height:1.8;
 }
-
-/* ==========================
-   TERMS & CONDITIONS PAGE
-========================== */
 
 .terms-card{
     padding:40px;

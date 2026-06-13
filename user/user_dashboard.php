@@ -302,8 +302,8 @@ try {
             background: #22c55e;
         }
 
-        /* ── Featured Services Section ── */
-        .featured-services-section { margin: 60px 0; }
+        .featured-services-section { margin-top:0;
+            margin-bottom: 30px;}
         .section-title { text-align: center; margin-bottom: 30px; }
         .section-title span {
             font-weight: 600;
@@ -311,19 +311,18 @@ try {
             letter-spacing: 2px;
             color: #22c55e;
         }
-        .section-title h2 { font-size: 2.2rem; font-weight: 800; margin-top: 10px; }
 
-        /* ── Swiper Wrapper ── */
         .services-slider-wrapper {
-            padding:20px 0 10px 0; 
-            border-radius: 30px;
-            background: rgba(255,255,255,0.05);
-            backdrop-filter: blur(15px);
-            position: relative;
-            overflow: hidden;
+            padding:5px 0 10px 0;
+    border-radius:30px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(15px);
+    position:relative;
+    overflow:hidden;
+    max-width:1100px;
+    margin:0 auto;
         }
 
-        /* ── Swiper Core ── */
         .featuredSwiper {
             width: 100%;
             padding-bottom: 0 !important;
@@ -333,10 +332,6 @@ try {
         .featuredSwiper .swiper-wrapper{
     align-items:center;
 }
-
-
-
-        /* Each slide: portrait card like the reference image */
         .featuredSwiper .swiper-slide {
             width: 320px !important;
             height: 420px;
@@ -347,7 +342,6 @@ try {
             box-shadow: 0 15px 40px rgba(0,0,0,0.3);
         }
 
-        /* Center (active) slide pops up */
         .featuredSwiper .swiper-slide-active {
             box-shadow: 0 30px 70px rgba(0,0,0,0.5);
             z-index: 10;
@@ -391,14 +385,12 @@ try {
         }
         .slide-btn:hover { transform: translateY(-3px); color: white; }
 
-        /* ── Controls bar: arrows + dots in one line below slides ── */
         .swiper-controls-bar {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 16px;
-            margin-top: -10px;
-            margin-top: 16px;      /* tight gap right under slides */
+            margin-top: -150px;
     padding-bottom: 20px;
         }
 
@@ -429,7 +421,6 @@ try {
         .custom-prev i,
         .custom-next i { font-size: 18px; pointer-events: none; }
 
-        /* Pagination dots inline */
         .featuredSwiper .swiper-pagination {
             position: static !important;           /* pull out of absolute flow */
             display: flex;
@@ -494,27 +485,7 @@ try {
             100% { transform: scale(1); }
         }
 
-        /* ── Responsive ── */
-        @media (max-width: 1024px) {
-            .main-content { margin-left: 0; width: 100vw; padding: 20px; }
-            .dashboard-header { padding: 35px; }
-            .dashboard-header h1 { font-size: 1.8rem; }
-            .featuredSwiper .swiper-slide { width: 260px !important; height: 360px; }
-        }
-        @media (max-width: 768px) {
-            .dashboard-header { padding: 25px; }
-            .dashboard-header h1 { font-size: 1.5rem; }
-            .featured-services-section { margin: 30px 0; }
-            .featuredSwiper .swiper-slide { width: 220px !important; height: 300px; }
-        }
-        @media (max-width: 576px) {
-            .main-content { padding: 15px; }
-            .dashboard-header { padding: 20px; margin-bottom: 20px; }
-            .dashboard-header h1 { font-size: 1.3rem; }
-            .hero-buttons { flex-direction: column; }
-            .btn-hero { width: 100%; justify-content: center; }
-            .featuredSwiper .swiper-slide { width: 200px !important; height: 280px; }
-        }
+
         .content-wrapper { padding: 30px; }
     </style>
 </head>
@@ -603,7 +574,6 @@ try {
                         }
                         ?>
                     </div>
-                    <!-- Pagination rendered here but repositioned via JS into controls bar -->
                     <div class="swiper-pagination"></div>
                 </div>
 

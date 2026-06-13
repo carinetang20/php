@@ -315,7 +315,7 @@ try {
 
         /* ── Swiper Wrapper ── */
         .services-slider-wrapper {
-             padding: 40px 0 20px 0;
+            padding:20px 0 10px 0; 
             border-radius: 30px;
             background: rgba(255,255,255,0.05);
             backdrop-filter: blur(15px);
@@ -328,7 +328,13 @@ try {
             width: 100%;
             padding-bottom: 0 !important;
             overflow: visible;
+            height:auto !important;
         }
+        .featuredSwiper .swiper-wrapper{
+    align-items:center;
+}
+
+
 
         /* Each slide: portrait card like the reference image */
         .featuredSwiper .swiper-slide {

@@ -294,16 +294,7 @@ h3{
 
     <div class="footer-container">
 
-        <div class="footer-grid">
-
-            <div class="footer-column">
-                <h5>Services</h5>
-                <a href="#">Community Events</a>
-                <a href="#">Volunteer Programs</a>
-                <a href="#">Workshops</a>
-                <a href="#">Donation Drives</a>
-                <a href="#">Health Campaigns</a>
-            </div>
+        <div class="footer-grid"> 
 
             <div class="footer-column">
                 <h5>Resources</h5>

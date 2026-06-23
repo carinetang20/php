@@ -508,9 +508,7 @@ try {
                 <i class="bi bi-bell"></i>
                 <span class="notification-dot"></span>
             </a>
-            <a href="about.php" class="about-btn" title="About">
-                <i class="bi bi-info-circle"></i>
-            </a>
+            
         </div>
 
         <!-- Dashboard Header -->

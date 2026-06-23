@@ -372,7 +372,7 @@ body{
                         community welfare.
                     </div>
 
-                    <a href="#" class="news-btn">
+                    <a href="new_programme.php" class="news-btn">
                         Read More
                         <i class="bi bi-arrow-right"></i>
                     </a>
@@ -406,7 +406,7 @@ body{
                         through workshops conducted by industry experts.
                     </div>
 
-                    <a href="#" class="news-btn">
+                    <a href="digital_skills.php" class="news-btn">
                         Read More
                         <i class="bi bi-arrow-right"></i>
                     </a>
@@ -440,7 +440,7 @@ body{
                         fundraising campaign exceeded its target goal.
                     </div>
 
-                    <a href="#" class="news-btn">
+                    <a href="fundraising.php" class="news-btn">
                         Read More
                         <i class="bi bi-arrow-right"></i>
                     </a>

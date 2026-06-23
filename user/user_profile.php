@@ -29,8 +29,10 @@ body::before{
         radial-gradient(circle at 20% 20%, rgba(34,197,94,0.22), transparent 40%),
         radial-gradient(circle at 80% 30%, rgba(20,184,166,0.18), transparent 45%),
         radial-gradient(circle at 50% 80%, rgba(34,197,94,0.12), transparent 50%);
-
-    filter:blur(100px);
+    background:url(../uploads/communitypic.png);
+   background-repeat:no-repeat;
+    background-position:center;
+    background-size:contain; 
 }
 
 .profile-card{

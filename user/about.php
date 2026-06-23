@@ -131,7 +131,7 @@ h2,h5{
     <h2>Contact Us</h2>
  
         <i class="bi bi-telephone"></i> 012-2324353<br>
-        <i class="bi bi-envelope"> cynthia@gmail.com</i>
+        <i class="bi bi-envelope"> jay@gmail.com</i>
     
 </div>
 <?php

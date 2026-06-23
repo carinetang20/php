@@ -302,7 +302,7 @@ try {
             background: #22c55e;
         }
 
-        .featured-services-section { margin-top:0;
+        .featured-services-section {
             margin-bottom: 30px;}
         .section-title { text-align: center; margin-bottom: 30px; }
         .section-title span {
@@ -318,7 +318,7 @@ try {
     background:rgba(255,255,255,0.05);
     backdrop-filter:blur(15px);
     position:relative;
-    overflow:hidden;
+    overflow:visible;
     max-width:1100px;
     margin:0 auto;
         }
@@ -333,6 +333,7 @@ try {
     align-items:center;
 }
         .featuredSwiper .swiper-slide {
+            margin-top : -400px;
             width: 320px !important;
             height: 420px;
             border-radius: 24px;
@@ -343,27 +344,23 @@ try {
         }
 
         .featuredSwiper .swiper-slide-active {
-            box-shadow: 0 30px 70px rgba(0,0,0,0.5);
-            z-index: 10;
-        }
+    box-shadow: 0 30px 70px rgba(0,0,0,0.5), 0 0 40px rgba(34,197,94,0.25) !important;
+    z-index: 10;
+    transform: scale(1.05);
+    transition: all 0.5s ease;
+}
+.featuredSwiper .swiper-slide:not(.swiper-slide-active) {
+    opacity: 0.6;
+    filter: brightness(0.75);
+    transition: all 0.5s ease;
+}
 
         .slide-overlay {
             position: absolute;
             inset: 0;
             background: linear-gradient(to top, rgba(0,0,0,0.92), rgba(0,0,0,0.25), transparent);
         }
-        .slide-badge {
-            position: absolute;
-            top: 20px; right: 20px;
-            padding: 8px 14px;
-            border-radius: 999px;
-            background: rgba(34,197,94,0.2);
-            border: 1px solid rgba(74,222,128,0.4);
-            color: #4ade80;
-            font-size: 0.8rem;
-            font-weight: 700;
-            backdrop-filter: blur(10px);
-        }
+        
         .slide-info {
             position: absolute;
             left: 20px; right: 20px; bottom: 20px;
@@ -390,7 +387,7 @@ try {
             align-items: center;
             justify-content: center;
             gap: 16px;
-            margin-top: -150px;
+            margin-top: -400px;
     padding-bottom: 20px;
         }
 
@@ -422,28 +419,40 @@ try {
         .custom-next i { font-size: 18px; pointer-events: none; }
 
         .featuredSwiper .swiper-pagination {
-            position: static !important;           /* pull out of absolute flow */
+            margin-bottom:0px;
+            position: static !important;          
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
             bottom: auto !important;
-        }
-        .swiper-pagination-bullet {
-            background: rgba(255,255,255,0.45) !important;
-            opacity: 1 !important;
-            width: 8px !important;
-            height: 8px !important;
-            border-radius: 999px;
-            transition: width 0.3s, background 0.3s;
-            margin: 0 !important;
-        }
-        .swiper-pagination-bullet-active {
-            background: #4ade80 !important;
-            width: 22px !important;
-            border-radius: 999px;
-        }
 
+        }
+        
+        .light-theme .swiper-pagination-bullet {
+    background: rgba(0, 0, 0, 0.35) !important;  /* darker for visibility */
+    opacity: 1 !important;
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: 999px;
+    transition: width 0.3s, background 0.3s;
+    margin: 0 !important;
+}
+
+.dark-theme .swiper-pagination-bullet {
+    background: rgba(255, 255, 255, 0.45) !important;
+    opacity: 1 !important;
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: 999px;
+    transition: width 0.3s, background 0.3s;
+    margin: 0 !important;
+}
+.swiper-pagination-bullet-active {
+    background: #4ade80 !important;
+    width: 22px !important;
+    border-radius: 999px;
+}
         /* ── Empty Box ── */
         .empty-box {
             border-radius: 25px;
@@ -560,7 +569,6 @@ try {
                         <div class="swiper-slide">
                             <img src="<?= $img ?>" alt="<?= $title ?>" style="width:100%;height:100%;object-fit:cover;">
                             <div class="slide-overlay"></div>
-                            <div class="slide-badge">Featured</div>
                             <div class="slide-info">
                                 <small><i class="bi bi-calendar-event"></i> <?= $event_date ?></small>
                                 <h3><?= $title ?></h3>
@@ -710,7 +718,6 @@ window.addEventListener("load", () => {
     revealCards();
 });
 
-// Swiper — coverflow matching reference image
 const featuredSwiper = new Swiper(".featuredSwiper", {
     effect: "coverflow",
     centeredSlides: true,
@@ -726,7 +733,7 @@ const featuredSwiper = new Swiper(".featuredSwiper", {
         slideShadows: true
     },
     pagination: {
-        el: "#featuredPagination",   // point to the one inside controls bar
+        el: "#featuredPagination",   
         clickable: true
     },
     navigation: {

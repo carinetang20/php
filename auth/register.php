@@ -112,6 +112,8 @@ if (isset($_POST['register'])) {
 }
 
 body{
+    opacity:1;
+    transition: opacity 0.5s ease;
     min-height:100vh;
     display:flex;
     justify-content:center;
@@ -131,11 +133,21 @@ body{
 
     overflow:hidden;
     position:relative;
-
-
-    animation:pageIn 0.8s ease;
+    animation:fadeIn 0.8s ease;
 }
-
+body.fade-out{
+    opacity:0;
+}
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 .main-wrapper{
 
     width:1200px;
@@ -162,6 +174,7 @@ body{
         0 0 35px rgba(34,197,94,0.18);
 
     animation: floatGlass 6s ease-in-out infinite;
+    animation: fadeIn 0.6s ease;
 }
 
 .main-wrapper::after{
@@ -570,7 +583,7 @@ textarea.form-control{
 
             <div class="login-link">
                 Already have an account?
-                <a href="login.php">Login</a>
+                <a href="login.php" id="loginLink">Login</a>
             </div>
 
         </form>
@@ -578,7 +591,17 @@ textarea.form-control{
     </div>
 
 </div>
+<script>
+document.getElementById('loginLink').addEventListener('click', function(e) {
+    e.preventDefault();
 
+    document.body.classList.add('fade-out');
+
+    setTimeout(() => {
+        window.location.href = this.href;
+    }, 400);
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>

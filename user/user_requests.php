@@ -49,6 +49,7 @@ $result = $stmt->get_result();
         radial-gradient(circle at 50% 80%, rgba(59,130,246,.15), transparent 50%);
 
     filter:blur(120px);
+     
 }
 
 .container{

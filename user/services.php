@@ -67,11 +67,9 @@ $result = $stmt->get_result();
 
     .content-wrapper { padding: 30px; }
 
-    /* ── Themes ── */
     .dark-theme  { background: radial-gradient(circle at top left, #0f172a, #020617); color: white; }
     .light-theme { background: linear-gradient(135deg, #ecfdf5, #f0fdf4); color: #0f172a; }
 
-    /* ── Hero ── */
     .hero-section {
         border-radius: 30px;
         padding: 55px;
@@ -98,20 +96,20 @@ $result = $stmt->get_result();
     .dark-theme  .hero-section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); }
     .light-theme .hero-section { background: rgba(255,255,255,0.85); border: 1px solid rgba(15,23,42,0.08); box-shadow: 0 20px 50px rgba(15,23,42,0.08); }
 
-    /* ── Search bar ── */
     .search-wrapper {
         display: flex;
         align-items: center;
         gap: 12px;
         width: 100%;
+        
     }
 
     .search-box {
         position: relative;
         flex: 1;
+        border-radius: 18px;
     }
 
-    /* Search icon on the LEFT */
     .search-box .search-icon {
         position: absolute;
         left: 16px;
@@ -149,7 +147,6 @@ $result = $stmt->get_result();
         box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
     }
 
-    /* Clear × on the RIGHT inside input */
     .clear-search {
         position: absolute;
         right: 14px;
@@ -165,7 +162,6 @@ $result = $stmt->get_result();
     }
     .clear-search:hover { color: #ef4444; }
 
-    /* Category select */
     .category-select {
         padding: 13px 16px;
         border-radius: 18px;
@@ -190,10 +186,8 @@ $result = $stmt->get_result();
         border-color: #22c55e;
         box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
     }
-    /* Fix dark dropdown arrow */
     .dark-theme .category-select option { background: #0f172a; color: white; }
 
-    /* Search submit button */
     .search-btn {
         padding: 13px 22px;
         border: none;
@@ -211,7 +205,6 @@ $result = $stmt->get_result();
     }
     .search-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(34,197,94,0.3); }
 
-    /* ── Cards ── */
     .service-card {
         padding: 24px;
         border-radius: 28px;
@@ -287,7 +280,6 @@ $result = $stmt->get_result();
     }
     .btn-join:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(34,197,94,0.3); color: white; }
 
-    /* ── Empty ── */
     .empty-box {
         padding: 60px;
         border-radius: 28px;
@@ -297,7 +289,6 @@ $result = $stmt->get_result();
     .dark-theme  .empty-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); }
     .light-theme .empty-box { background: rgba(255,255,255,0.9);  border: 1px solid rgba(15,23,42,0.07); }
 
-    /* ── Responsive ── */
     @media (max-width: 1024px) { .main-content { margin-left: 0; width: 100vw; } }
     @media (max-width: 640px)  {
         .search-wrapper { flex-wrap: wrap; }

@@ -100,9 +100,19 @@ body{
     background-repeat:no-repeat;
 
     padding:20px;
+    opacity: 1;
+    transition: opacity 0.4s ease;
 }
-
-
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 .main-wrapper{
 
     width:1200px;
@@ -512,7 +522,7 @@ color: #22c55e;
 
                 Don't have an account?
 
-                <a href="register.php">
+                <a href="register.php" id="registerLink">
                     Register
                 </a>
 
@@ -523,7 +533,17 @@ color: #22c55e;
     </div>
 
 </div>
+<script>
+document.getElementById('registerLink').addEventListener('click', function(e) {
+    e.preventDefault();
 
+    document.body.classList.add('fade-out');
+
+    setTimeout(() => {
+        window.location.href = this.href;
+    }, 400);
+});
+</script>
 <script>
 
 function togglePassword(event){
@@ -549,7 +569,6 @@ function togglePassword(event){
 
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

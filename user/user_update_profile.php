@@ -1,13 +1,11 @@
 <?php
 session_start();
 include "../db.php";
+include "../includes/auth.php";
+requireLogin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
-
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
 
 $user_id = $_SESSION['user_id'];
 $theme   = strtolower(trim(getTheme($conn, $user_id)));
@@ -141,7 +139,7 @@ if (isset($_POST['save'])) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Upload Profile Picture</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
@@ -290,7 +288,7 @@ body {
 .brand {
     font-size: 1.8rem;
     font-weight: 700;
-    font-family: 'Pacifico', cursive;
+    font-family: 'Outfit', sans-serif;
     margin-bottom: 8px;
     position: relative;
     z-index: 2;
@@ -331,7 +329,7 @@ body {
 .form-title {
     font-size: 2rem;
     font-weight: 700;
-    font-family: 'Pacifico', cursive;
+    font-family: 'Outfit', sans-serif;
     margin-bottom: 6px;
 }
 
@@ -453,22 +451,6 @@ body {
     box-shadow: 0 15px 30px rgba(34,197,94,0.3);
 }
 
-.back-link {
-    text-align: center;
-    margin-top: 18px;
-}
-
-.back-link a {
-    color: var(--primary);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-
-.back-link a:hover {
-    text-decoration: underline;
-}
-
 .hint {
     font-size: 0.8rem;
     opacity: 0.6;
@@ -536,6 +518,10 @@ body {
     <!-- Form Section -->
     <div class="form-section">
 
+        <a href="user_profile.php" class="back-btn mb-4">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+
         <div class="form-title">Edit Profile Picture</div>
         <div class="form-subtitle">Choose a new photo to represent yourself.</div>
 
@@ -574,12 +560,6 @@ body {
             </button>
 
         </form>
-
-        <div class="back-link">
-            <a href="user_profile.php">
-                <i class="bi bi-arrow-left me-1"></i> Back to Profile
-            </a>
-        </div>
 
     </div>
 

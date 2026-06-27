@@ -78,7 +78,7 @@ $team_members = [
     <title>Our Team - Community Connect</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -144,7 +144,7 @@ $team_members = [
         .team-header .inner { position: relative; z-index: 2; }
 
         .team-header h1 {
-            font-family: 'Pacifico', cursive;
+            font-family: 'Outfit', sans-serif;
             font-size: 2.8rem;
             line-height: 1.2;
         }
@@ -213,7 +213,7 @@ $team_members = [
             color: #22c55e;
             font-size: 0.85rem;
         }
-        .section-label h2 { font-size: 2rem; font-weight: 800; margin-top: 8px;  font-family: 'Pacifico', cursive;}
+        .section-label h2 { font-size: 2rem; font-weight: 800; margin-top: 8px;  font-family: 'Outfit', sans-serif;}
 
         /* ── Team Cards ── */
         .team-card {
@@ -506,7 +506,7 @@ $team_members = [
 </head>
 
 <body class="<?= htmlspecialchars(trim(bodyTheme($theme))) ?>">
-<a href="user_dashboard.php" class="back-btn ms-5 mt-5">
+<a href="user_dashboard.php" class="back-btn ms-4 mt-4">
             <i class="bi bi-arrow-left"></i>
         </a>
 <div class="main-content">
@@ -672,7 +672,7 @@ $team_members = [
     </div>
 
 </div>
-<?php include "../includes/footer.html"; ?>
+<?php include "../includes/footer.php"; ?>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

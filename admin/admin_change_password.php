@@ -1,52 +1,49 @@
 <?php
 session_start();
 include "../db.php";
+include "../includes/auth.php";
+requireAdmin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
-
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 
-if ($_SERVER['REQUEST_METHOD'] == "POST") {
+$errorMessage = '';
+$successMessage = '';
 
-    $currentPassword = trim($_POST['current_password']);
-    $newPassword     = trim($_POST['new_password']);
-    $confirmPassword = trim($_POST['confirm_password']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
+    $currentPassword = trim($_POST['current_password'] ?? '');
+    $newPassword     = trim($_POST['new_password'] ?? '');
+    $confirmPassword = trim($_POST['confirm_password'] ?? '');
 
-    if ($newPassword !== $confirmPassword) {
-        echo "<script>alert('New passwords do not match');</script>";
+    if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
+        $errorMessage = 'Please fill in all password fields.';
+    } elseif (strlen($newPassword) < 6) {
+        $errorMessage = 'New password must be at least 6 characters.';
+    } elseif ($newPassword !== $confirmPassword) {
+        $errorMessage = 'New passwords do not match.';
     } else {
-
-        $stmt = $conn->prepare("SELECT password FROM users WHERE id=?");
-        $stmt->bind_param("i", $user_id);
+        $stmt = $conn->prepare('SELECT password FROM users WHERE id = ? LIMIT 1');
+        $stmt->bind_param('i', $user_id);
         $stmt->execute();
-        $result = $stmt->get_result();
-        $user = $result->fetch_assoc();
+        $user = $stmt->get_result()->fetch_assoc();
 
         if ($user && password_verify($currentPassword, $user['password'])) {
-
             $hashed = password_hash($newPassword, PASSWORD_DEFAULT);
-
-            $update = $conn->prepare("UPDATE users SET password=? WHERE id=?");
-            $update->bind_param("si", $hashed, $user_id);
+            $update = $conn->prepare('UPDATE users SET password = ? WHERE id = ?');
+            $update->bind_param('si', $hashed, $user_id);
 
             if ($update->execute()) {
-                echo "<script>
-                    alert('Password updated successfully');
-                    window.location.href='admin_dashboard.php';
-                </script>";
+                $_SESSION['success'] = 'Password updated successfully!';
+                header('Location: admin_profile.php');
                 exit();
-            } else {
-                echo "<script>alert('Update failed');</script>";
             }
 
+            $errorMessage = 'Update failed. Please try again.';
         } else {
-            echo "<script>alert('Current password incorrect');</script>";
+            $errorMessage = 'Current password is incorrect.';
         }
     }
 }
@@ -57,188 +54,205 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Change Password</title>
-
+<title>Change Password | Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-.page-wrapper{
-    min-height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    padding:40px 20px;
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-.profile-card{
-    width:100%;
-    max-width:520px;
-
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(34,197,94,0.15);
-
-    backdrop-filter:blur(18px);
-    border-radius:28px;
-
-    padding:40px;
-
-    position:relative;
-    overflow:hidden;
+.form-card {
+    border-radius: 20px;
+    padding: 1.5rem;
 }
 
-.profile-card::before{
-    content:"";
-    position:absolute;
-    width:240px;height:240px;
-    background:rgba(34,197,94,0.15);
-    border-radius:50%;
-    top:-120px;right:-120px;
-    filter:blur(70px);
+.dark-theme .form-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.profile-card::after{
-    content:"";
-    position:absolute;
-    width:200px;height:200px;
-    background:rgba(20,184,166,0.12);
-    border-radius:50%;
-    bottom:-100px;left:-100px;
-    filter:blur(70px);
+.light-theme .form-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
 }
 
-.container{
-    position:relative;
-    z-index:2;
+.alert-error {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    font-size: 0.88rem;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.22);
+    color: #dc2626;
 }
 
-.title{
-    font-size:2rem;
-    font-weight:800;
+.form-group {
+    margin-bottom: 1rem;
 }
 
-.subtitle{
-    opacity:0.7;
-    margin-bottom:25px;
+.form-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 6px;
 }
 
-.form-group{
-    position:relative;
-    margin-bottom:18px;
+.dark-theme .form-group label { color: #cbd5e1; }
+.light-theme .form-group label { color: #475569; }
+
+.input-wrap {
+    position: relative;
 }
 
-.form-control{
-    background:rgba(255,255,255,0.06);
-    border:1px solid rgba(255,255,255,0.1);
-
-    border-radius:16px;
-    padding:14px 45px;
-
-    color:inherit;
+.input-wrap > i.field-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #22c55e;
+    pointer-events: none;
 }
 
-.dark-theme .form-control{
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.15);
-    color:white;
+.input-wrap > i.toggle-eye {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    cursor: pointer;
 }
 
-.light-theme .form-control{
-    background: rgba(255,255,255,0.90);
-    border: 1px solid rgba(15,23,42,0.15);
-    color:#0f172a;
+.input-wrap > i.toggle-eye:hover { color: #22c55e; }
+
+.form-control-custom {
+    width: 100%;
+    border-radius: 12px;
+    padding: 12px 44px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    outline: none;
+    transition: 0.2s ease;
 }
 
-.form-control:focus{
-    box-shadow: 0 0 0 3px rgba(34,197,94,0.25);
-    border-color:#22c55e;
+.dark-theme .form-control-custom {
+    background: rgba(255, 255, 255, 0.04);
+    color: #f1f5f9;
+    border-color: rgba(255, 255, 255, 0.1);
 }
 
-.icon{
-    position:absolute;
-    left:15px;
-    top:50%;
-    transform:translateY(-50%);
-    opacity:0.7;
+.light-theme .form-control-custom {
+    background: #f8fafc;
+    color: #0f172a;
 }
 
-.submit-btn{
-    width:100%;
-    margin-top:20px;
-
-    border:none;
-    padding:14px;
-
-    border-radius:16px;
-    font-weight:600;
-
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    color:white;
-
-    transition:0.3s ease;
+.form-control-custom:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
 }
 
-.submit-btn:hover{
-    transform:translateY(-2px);
-    box-shadow:0 10px 25px rgba(34,197,94,0.3);
+.form-hint {
+    font-size: 0.78rem;
+    margin-top: 0.5rem;
 }
 
+.dark-theme .form-hint { color: #64748b; }
+.light-theme .form-hint { color: #94a3b8; }
 
+.btn-save {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    transition: 0.2s ease;
+    margin-top: 0.25rem;
+}
+
+.btn-save:hover { filter: brightness(1.05); }
 </style>
 </head>
 
-<body class="<?= $theme ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> no-sidebar">
 
-<a href="admin_profile.php" class="back-btn ms-5 mt-5">
+<a href="admin_profile.php" class="back-btn ms-4 mt-4">
     <i class="bi bi-arrow-left"></i>
 </a>
 
-<div class="page-wrapper">
+<div class="page-wrap narrow">
 
-    <div class="profile-card">
+        <div class="page-head">
+            <h1>Change Password</h1>
+            <p>Update your admin account password.</p>
+        </div>
 
+        <div class="form-card">
 
-            <h1 class="title">Change Password</h1>
-            <p class="subtitle">Update your admin account security</p>
+            <?php if ($errorMessage !== ''): ?>
+                <div class="alert-error"><?= htmlspecialchars($errorMessage) ?></div>
+            <?php endif; ?>
 
             <form method="POST">
 
                 <div class="form-group">
-                    <i class="bi bi-lock icon"></i>
-                    <input type="password" name="current_password" id="current_password"
-                        class="form-control"
-                        placeholder="Current Password"
-                        required
-                        autocomplete="new-password">
-        <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
-       style="cursor:pointer;"
-       onclick="togglePassword('current_password', this)"></i>
+                    <label for="current_password">Current Password</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-lock field-icon"></i>
+                        <input type="password"
+                               id="current_password"
+                               name="current_password"
+                               class="form-control-custom"
+                               placeholder="Enter current password"
+                               autocomplete="current-password"
+                               required>
+                        <i class="bi bi-eye toggle-eye" onclick="togglePassword('current_password', this)"></i>
+                    </div>
                 </div>
 
                 <div class="form-group">
-                    <i class="bi bi-key icon"></i>
-                    <input type="password" name="new_password" id="new_password"
-                        class="form-control"
-                        placeholder="New Password"
-                        required>
-                    <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
-       style="cursor:pointer;"
-       onclick="togglePassword('current_password', this)"></i>
-                        
+                    <label for="new_password">New Password</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-key field-icon"></i>
+                        <input type="password"
+                               id="new_password"
+                               name="new_password"
+                               class="form-control-custom"
+                               placeholder="Enter new password"
+                               autocomplete="new-password"
+                               required>
+                        <i class="bi bi-eye toggle-eye" onclick="togglePassword('new_password', this)"></i>
+                    </div>
+                    <p class="form-hint">Must be at least 6 characters.</p>
                 </div>
 
                 <div class="form-group">
-                    <i class="bi bi-shield-lock icon"></i>
-                    <input type="password" name="confirm_password" id="confirm-password"
-                        class="form-control"
-                        placeholder="Confirm Password"
-                        required>
-                    <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
-       style="cursor:pointer;"
-       onclick="togglePassword('current_password', this)"></i>
+                    <label for="confirm_password">Confirm New Password</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-shield-lock field-icon"></i>
+                        <input type="password"
+                               id="confirm_password"
+                               name="confirm_password"
+                               class="form-control-custom"
+                               placeholder="Confirm new password"
+                               autocomplete="new-password"
+                               required>
+                        <i class="bi bi-eye toggle-eye" onclick="togglePassword('confirm_password', this)"></i>
+                    </div>
                 </div>
 
-                <button type="submit" class="submit-btn">
-                    <i class="bi bi-check-circle me-2"></i>
-                    Update Password
+                <button type="submit" name="submit" class="btn-save">
+                    <i class="bi bi-check-lg"></i> Update Password
                 </button>
 
             </form>
@@ -247,30 +261,18 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
     </div>
 
-</div>
 <script>
-function togglePassword(inputId, icon){
-
+function togglePassword(inputId, icon) {
     const input = document.getElementById(inputId);
-
-    if(input.type === "password"){
-
-        input.type = "text";
-
-        icon.classList.remove("bi-eye");
-        icon.classList.add("bi-eye-slash");
-
-    }else{
-
-        input.type = "password";
-
-        icon.classList.remove("bi-eye-slash");
-        icon.classList.add("bi-eye");
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('bi-eye-slash', 'bi-eye');
     }
 }
 </script>
-
-
 
 </body>
 </html>

@@ -1,371 +1,453 @@
 <?php
 session_start();
-
 include "../db.php";
+include "../includes/auth.php";
+requireAdmin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
 
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
-
 $user_id = $_SESSION['user_id'];
-$theme = strtolower(trim(getTheme($conn, $user_id)));
+$theme = getTheme($conn, $user_id);
 
-$search = "";
+$search = trim($_GET['search'] ?? '');
+$filter = trim($_GET['filter'] ?? 'all');
 
-if (isset($_GET['search'])) {
-    $search = trim($_GET['search']);
+$categoryCounts = ['all' => 0];
+$catResult = $conn->query('SELECT category, COUNT(*) AS cnt FROM services GROUP BY category ORDER BY category');
+if ($catResult) {
+    while ($catRow = $catResult->fetch_assoc()) {
+        $categoryCounts[$catRow['category']] = (int) $catRow['cnt'];
+        $categoryCounts['all'] += (int) $catRow['cnt'];
+    }
 }
 
-if (!empty($search)) {
-
-    $likeSearch = "%$search%";
-
-    $stmt = $conn->prepare("
-        SELECT * FROM services
-        WHERE title LIKE ?
-        OR description LIKE ?
-        ORDER BY event_date DESC
-    ");
-
-    $stmt->bind_param("ss", $likeSearch, $likeSearch);
-    $stmt->execute();
-
-    $services = $stmt->get_result();
-
-} else {
-
-    $services = $conn->query("
-        SELECT * FROM services
-        ORDER BY event_date DESC
-    ");
+$allowedFilters = array_merge(['all'], array_keys(array_diff_key($categoryCounts, ['all' => 0])));
+if (!in_array($filter, $allowedFilters, true)) {
+    $filter = 'all';
 }
 
-$totalServices = mysqli_fetch_row(mysqli_query($conn,
-"SELECT COUNT(*) FROM services"))[0] ?? 0;
+function totalServicesUrl(string $filter, string $search = ''): string
+{
+    $params = ['filter' => $filter];
+    if ($search !== '') {
+        $params['search'] = $search;
+    }
+    return 'admin_total_services.php?' . http_build_query($params);
+}
 
+$sql = 'SELECT * FROM services WHERE 1=1';
+$params = [];
+$types = '';
+
+if ($filter !== 'all') {
+    $sql .= ' AND category = ?';
+    $params[] = $filter;
+    $types .= 's';
+}
+
+if ($search !== '') {
+    $like = '%' . $search . '%';
+    $sql .= '
+        AND (
+            LOWER(title) LIKE LOWER(?)
+            OR LOWER(description) LIKE LOWER(?)
+            OR LOWER(location) LIKE LOWER(?)
+            OR LOWER(category) LIKE LOWER(?)
+        )
+    ';
+    $params = array_merge($params, [$like, $like, $like, $like]);
+    $types .= 'ssss';
+}
+
+$sql .= ' ORDER BY event_date ASC, start_time ASC';
+
+$stmt = $conn->prepare($sql);
+if ($params !== []) {
+    $stmt->bind_param($types, ...$params);
+}
+$stmt->execute();
+$result = $stmt->get_result();
+$listCount = $result ? $result->num_rows : 0;
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Total Services</title>
+<title>Total Services | Community Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-
-.hero-card{
-    padding:35px;
-    border-radius:28px;
-    margin-bottom:30px;
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(34,197,94,0.15);
-    backdrop-filter:blur(18px);
-    position:relative;
-    overflow:hidden;
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-.hero-card::before{
-    content:"";
-    position:absolute;
-    top:0;
-    left:0;
-    width:100%;
-    height:3px;
-    background:linear-gradient(
-        90deg,
-        transparent,
-        #22c55e,
-        #14b8a6,
-        transparent
-    );
+
+.search-form {
+    margin-bottom: 0;
 }
 
-.hero-title{
-    font-size:2.2rem;
-    font-weight:800;
-    color:#4ade80;
-    font-family:'Pacifico', cursive;
+.search-box {
+    position: relative;
+    width: 100%;
 }
 
-.hero-subtitle{
-    color:#94a3b8;
+.search-box input {
+    width: 100%;
+    padding: 13px 46px 13px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 0.92rem;
 }
 
-.total-card{
-    padding:28px;
-    border-radius:24px;
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(34,197,94,0.14);
-    backdrop-filter:blur(18px);
-    transition:0.35s ease;
+.search-box input:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
 }
 
-.total-card:hover{
-    transform:translateY(-6px);
-    box-shadow:0 0 30px rgba(34,197,94,0.18);
-    border-color:#22c55e;
+.search-box i {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #22c55e;
 }
 
-.total-icon{
-    width:70px;
-    height:70px;
-    border-radius:20px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    margin-bottom:18px;
-    font-size:1.8rem;
-    background:rgba(34,197,94,0.15);
-    color:#4ade80;
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
 }
 
-.total-label{
-    font-size:1rem;
-    font-weight:600;
+.service-card {
+    padding: 20px 22px;
+    border-radius: 18px;
+    transition: 0.2s ease;
+    display: flex;
+    flex-direction: column;
 }
 
-.total-number{
-    font-size:2.5rem;
-    font-weight:800;
+.dark-theme .service-card {
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: white;
 }
 
-.search-box{
-    position:relative;
-    width:100%;
+.light-theme .service-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
 }
 
-.search-box input{
-    width:100%;
-    padding:14px 50px 14px 18px;
-    border:none;
-    outline:none;
-    border-radius:18px;
-    background:rgba(255,255,255,0.06);
-    border:1px solid rgba(255,255,255,0.08);
-    color:white;
+.service-card:hover {
+    border-color: rgba(34, 197, 94, 0.35);
 }
 
-.search-box input:focus{
-    border-color:#22c55e;
-    box-shadow:0 0 15px rgba(34,197,94,0.2);
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
 }
 
-.search-box i{
-    position:absolute;
-    right:18px;
-    top:50%;
-    transform:translateY(-50%);
-    color:#4ade80;
+.category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.2);
 }
 
-.service-card{
-    padding:24px;
-    border-radius:24px;
-    transition:0.35s ease;
-    height:100%;
+.service-id {
+    font-size: 0.78rem;
+    opacity: 0.55;
+    font-weight: 600;
 }
 
-.dark-theme .service-card{
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(255,255,255,0.08);
-    backdrop-filter:blur(18px);
+.service-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0 0 10px;
+    line-height: 1.35;
 }
 
-.light-theme .service-card{
-    background:rgba(255,255,255,0.9);
-    border:1px solid rgba(15,23,42,0.08);
-    backdrop-filter:blur(18px);
-    box-shadow:0 8px 25px rgba(15,23,42,0.05);
+.service-description {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    opacity: 0.78;
+    margin: 0 0 14px;
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-.service-card:hover{
-    transform:translateY(-6px);
-    border-color:#22c55e;
-    box-shadow:0 0 25px rgba(34,197,94,0.16);
+.info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
-.service-title{
-    font-size:1.2rem;
-    font-weight:700;
-    margin-bottom:10px;
+.info-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
 }
 
-.service-description{
-    color:#94a3b8;
-    margin-bottom:18px;
+.info-row i {
+    color: #22c55e;
+    width: 16px;
+    flex-shrink: 0;
 }
 
-/* NEW: full text handling */
-.full-text{
-    max-height:220px;
-    overflow:auto;
-    padding-right:6px;
-    line-height:1.5;
+.empty-box {
+    padding: 56px 28px;
+    border-radius: 22px;
+    text-align: center;
+    max-width: 520px;
+    margin: 24px auto 0;
 }
 
-.full-text::-webkit-scrollbar{
-    width:6px;
+.dark-theme .empty-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.full-text::-webkit-scrollbar-thumb{
-    background:rgba(34,197,94,0.4);
-    border-radius:10px;
+.light-theme .empty-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
 }
 
-.service-date{
-    font-size:0.9rem;
-    color:#4ade80;
+.empty-icon-wrap {
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.2);
 }
 
-.dark-theme{
-    color:white;
+.empty-box.search .empty-icon-wrap {
+    background: rgba(249, 115, 22, 0.12);
+    color: #f97316;
+    border-color: rgba(249, 115, 22, 0.2);
 }
 
-.light-theme{
-    color:#0f172a;
+.empty-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 10px;
 }
 
-.light-theme .service-description,
-.light-theme .hero-subtitle{
-    color:#475569;
+.dark-theme .empty-title { color: #f1f5f9; }
+.light-theme .empty-title { color: #0f172a; }
+
+.empty-text {
+    margin: 0 auto;
+    max-width: 380px;
+    font-size: 0.92rem;
+    line-height: 1.6;
 }
 
-.light-theme .search-box input{
-    color:#0f172a;
-    background:rgba(255,255,255,0.8);
+.dark-theme .empty-text { color: #94a3b8; }
+.light-theme .empty-text { color: #64748b; }
+
+.empty-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
 }
 
-.empty-box{
-    text-align:center;
-    padding:60px 20px;
-    border-radius:24px;
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(255,255,255,0.08);
+.empty-clear-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    background: rgba(34, 197, 94, 0.08);
+    transition: 0.2s ease;
 }
 
-.empty-box i{
-    font-size:4rem;
-    color:#4ade80;
+.empty-clear-search:hover {
+    background: rgba(34, 197, 94, 0.14);
+    color: #16a34a;
 }
 
 </style>
 </head>
 
-<body class="<?= $theme ?>-theme">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
 
-<a href="admin_dashboard.php" class="back-btn ms-5 mt-5">
+<a href="admin_dashboard.php" class="back-btn ms-4 mt-4">
     <i class="bi bi-arrow-left"></i>
 </a>
 
+<div class="news-page">
 
-
-<div class="container py-4">
-
-    <div class="hero-card">
-
-        <div class="row align-items-center">
-
-            <div class="col-md-8">
-                <h1 class="hero-title">
-                    Community Services
-                </h1>
-
-                <p class="hero-subtitle mb-0">
-                    Monitor and review all community services.
-                </p>
+    <section class="news-hero">
+        <span class="hero-badge"><i class="bi bi-grid"></i> Service Management</span>
+        <h1>Active Services</h1>
+        <p>
+            <?php if ($filter === 'all'): ?>
+                Monitor and review all community services available on the platform.
+            <?php else: ?>
+                Services in the <?= htmlspecialchars($filter) ?> category.
+            <?php endif; ?>
+        </p>
+        <div class="news-stats">
+            <div class="news-stat">
+                <strong><?= (int) $categoryCounts['all'] ?></strong>
+                <span>Total Services</span>
             </div>
-
-            <div class="col-md-4 d-flex justify-content-md-end mt-4 mt-md-0">
-
-                <div class="total-card text-center">
-
-                    <div class="total-icon mx-auto">
-                        <i class="bi bi-kanban-fill"></i>
-                    </div>
-
-                    <div class="total-label">
-                        Total Services
-                    </div>
-
-                    <div class="total-number">
-                        <?= $totalServices ?>
-                    </div>
-
-                </div>
-
+            <div class="news-stat">
+                <strong><?= max(0, count($allowedFilters) - 1) ?></strong>
+                <span>Categories</span>
             </div>
-
         </div>
+    </section>
 
-    </div>
+    <?php if (count($allowedFilters) > 1): ?>
+        <div class="section-label">Browse by category</div>
+        <div class="filter-bar">
+            <?php foreach ($allowedFilters as $tabFilter): ?>
+                <a href="<?= htmlspecialchars(totalServicesUrl($tabFilter, $search)) ?>"
+                   class="filter-btn <?= $filter === $tabFilter ? 'active' : '' ?>">
+                    <?= htmlspecialchars($tabFilter === 'all' ? 'All Services' : $tabFilter) ?>
+                    (<?= (int) ($categoryCounts[$tabFilter] ?? 0) ?>)
+                </a>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 
-</div>
+    <form method="GET" class="search-form standalone-search">
+        <input type="hidden" name="filter" value="<?= htmlspecialchars($filter) ?>">
+        <div class="search-box">
+            <input type="text"
+                   name="search"
+                   value="<?= htmlspecialchars($search) ?>"
+                   placeholder="Search by title, location, category, or description...">
+            <i class="bi bi-search"></i>
+        </div>
+    </form>
 
-<form method="GET" class="container py-4">
-
-
-    <div class="search-box">
-
-        <input type="text"
-        name="search"
-        placeholder="Search services..."
-        value="<?= htmlspecialchars($search) ?>">
-
-        <i class="bi bi-search"></i>
-
-    </div>
-
-</form>
-<div class="container py-4">
-<div class="row g-4 justify-content-center py-4">
-    <?php if(mysqli_num_rows($services) > 0): ?>
-
-        <?php while($service = mysqli_fetch_assoc($services)): ?>
-
-            <div class="col-md-6 col-lg-4">
-
-                <div class="service-card">
-
-                    <div class="service-title">
-                        <?= htmlspecialchars($service['title']) ?>
+    <?php if ($result && $listCount > 0): ?>
+        <div class="cards-grid">
+            <?php while ($row = $result->fetch_assoc()):
+                $eventDate = !empty($row['event_date']) ? date('j M Y', strtotime($row['event_date'])) : 'Date TBC';
+                $startTime = !empty($row['start_time']) ? date('g:i A', strtotime($row['start_time'])) : '';
+                $endTime   = !empty($row['end_time']) ? date('g:i A', strtotime($row['end_time'])) : '';
+            ?>
+                <article class="service-card">
+                    <div class="card-top">
+                        <span class="category-badge">
+                            <i class="bi bi-tag"></i>
+                            <?= htmlspecialchars($row['category'] ?? 'General') ?>
+                        </span>
+                        <span class="service-id">#<?= (int) $row['id'] ?></span>
                     </div>
 
-                    <div class="service-description full-text">
-                        <?= nl2br(htmlspecialchars($service['description'])) ?>
+                    <h2 class="service-title"><?= htmlspecialchars($row['title']) ?></h2>
+                    <p class="service-description"><?= htmlspecialchars($row['description']) ?></p>
+
+                    <div class="info-list">
+                        <div class="info-row">
+                            <i class="bi bi-geo-alt"></i>
+                            <span><?= htmlspecialchars($row['location']) ?></span>
+                        </div>
+                        <div class="info-row">
+                            <i class="bi bi-calendar-event"></i>
+                            <span><?= htmlspecialchars($eventDate) ?></span>
+                        </div>
+                        <?php if ($startTime !== '' && $endTime !== ''): ?>
+                            <div class="info-row">
+                                <i class="bi bi-clock"></i>
+                                <span><?= htmlspecialchars($startTime) ?> – <?= htmlspecialchars($endTime) ?></span>
+                            </div>
+                        <?php endif; ?>
+                        <div class="info-row">
+                            <i class="bi bi-people"></i>
+                            <span><?= (int) $row['slots_available'] ?> slots available</span>
+                        </div>
                     </div>
-
-                    <div class="service-date">
-                        <i class="bi bi-calendar-event me-2"></i>
-                        <?= date("F d, Y", strtotime($service['event_date'])) ?>
-                    </div>
-
-                </div>
-
-            </div>
-        
-
-        <?php endwhile; ?>
+                </article>
+            <?php endwhile; ?>
+        </div>
 
     <?php else: ?>
-
-        <div class="col-12">
-            <div class="empty-box">
-                <i class="bi bi-folder-x"></i>
-                <h3 class="mt-3">No Services Found</h3>
-                <p class="text-secondary">Try searching with another keyword.</p>
+        <div class="empty-box <?= $search !== '' ? 'search' : htmlspecialchars($filter) ?>">
+            <div class="empty-icon-wrap">
+                <i class="bi <?= $search !== '' ? 'bi-search' : 'bi-grid' ?>"></i>
             </div>
-        </div>
 
+            <?php if ($search !== ''): ?>
+                <h3 class="empty-title">No results found</h3>
+                <p class="empty-text">
+                    Nothing matched &ldquo;<?= htmlspecialchars($search) ?>&rdquo;. Try another title, location, or category.
+                </p>
+                <div class="empty-actions">
+                    <a href="<?= htmlspecialchars(totalServicesUrl($filter)) ?>" class="empty-clear-search">
+                        <i class="bi bi-x-circle"></i>
+                        Clear search
+                    </a>
+                </div>
+            <?php elseif ($filter !== 'all'): ?>
+                <h3 class="empty-title">No <?= htmlspecialchars($filter) ?> services</h3>
+                <p class="empty-text">
+                    There are no services in this category yet. Browse all services or add one from manage services.
+                </p>
+                <div class="empty-actions">
+                    <a href="<?= htmlspecialchars(totalServicesUrl('all')) ?>" class="empty-clear-search">
+                        <i class="bi bi-grid"></i>
+                        View all services
+                    </a>
+                    <a href="manage_services.php" class="empty-clear-search">
+                        <i class="bi bi-plus-circle"></i>
+                        Manage services
+                    </a>
+                </div>
+            <?php else: ?>
+                <h3 class="empty-title">No services yet</h3>
+                <p class="empty-text">
+                    Community services will appear here once they are added to the platform.
+                </p>
+                <div class="empty-actions">
+                    <a href="manage_services.php" class="empty-clear-search">
+                        <i class="bi bi-plus-circle"></i>
+                        Manage services
+                    </a>
+                </div>
+            <?php endif; ?>
+        </div>
     <?php endif; ?>
 
 </div>
-    </div>
-
 </body>
 </html>

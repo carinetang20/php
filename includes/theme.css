@@ -1,13 +1,129 @@
 
 
 
-.main-content{
-    margin-left: 260px;
+:root {
+    --sidebar-width: 260px;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
 }
-body{
+
+/* Display typography — titles, brand, hero headings */
+.font-display,
+.navbar-brand,
+.sidebar .navbar-brand,
+.page-header h1,
+.page-head h1,
+.settings-hero h1,
+.hero-badge + h1,
+.services-hero h1,
+.requests-hero h1,
+.about-hero h1,
+.news-hero h1,
+.support-hero h1,
+.section-label h2,
+.manage-title,
+.title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+}
+
+h1 { font-weight: 800; }
+h2 { font-weight: 700; }
+h3 { font-weight: 600; }
+
+/* Main content area — pushed right when sidebar is open */
+.main-content {
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+    min-height: 100vh;
+    padding: 0 25px 40px;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
+.main-content.full {
+    margin-left: 0;
+    width: 100%;
+}
+
+/* Standalone pages without sidebar */
+.page-wrap,
+.page-wrapper,
+.settings-page,
+.form-page-wrap,
+.profile-wrap,
+.requests-page,
+.services-page,
+.about-page,
+.support-page,
+.news-page {
+    width: 100%;
+    max-width: 1180px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 52px 24px 40px;
+    box-sizing: border-box;
+}
+
+body.no-sidebar {
+    width: 100%;
+}
+
+/* Standalone drill-down pages (no sidebar) — centered content column */
+body.no-sidebar > .page-wrap {
+    width: 100%;
+    max-width: 1180px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 64px 40px 56px;
+    box-sizing: border-box;
+}
+
+body.no-sidebar > .page-wrap > .back-btn {
+    margin: 0 0 32px;
+}
+
+/* Profile sub-pages — centered column, no sidebar */
+body.no-sidebar > .page-wrap.narrow {
+    width: 100%;
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 52px 24px 40px;
+    box-sizing: border-box;
+}
+
+body.no-sidebar > .settings-page {
+    width: 100%;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 52px 24px 40px;
+    box-sizing: border-box;
+}
+
+body.no-sidebar .page-wrap,
+body.no-sidebar .page-wrapper,
+body.no-sidebar .dashboard-wrap {
+    max-width: 1180px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 52px 25px 40px;
+    box-sizing: border-box;
+}
+
+body {
     min-height:100vh;
     overflow-x:hidden;
-    overflow-y:auto; 
+    overflow-y:auto;
+    font-family: var(--font-body);
 
     position:relative;
 
@@ -87,6 +203,35 @@ body.fade-out{
     border:1px solid rgba(15,23,42,0.08);
     backdrop-filter: blur(18px);
     color:#0f172a;
+}
+
+/* Search bars — full width of container */
+.search-form {
+    width: 100%;
+}
+
+.search-form .search-box,
+.standalone-search .search-box {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    background: transparent;
+    backdrop-filter: none;
+    border: none;
+    box-shadow: none;
+}
+
+.search-form .search-box input,
+.standalone-search .search-box input {
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
+}
+
+.search-panel,
+.search-toolbar {
+    width: 100%;
+    max-width: none;
 }
 
 

@@ -1,76 +1,134 @@
 <?php
 session_start();
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
 include "../db.php";
+include "../includes/auth.php";
+requireAdmin();
+
 include "../includes/header.php";
-include "admin_sidebar.php";
 include "../includes/theme.php";
-if (isset($_GET['action']) && isset($_GET['id'])) {
 
-    $id = (int) $_GET['id'];
-    $action = $_GET['action'];
-
-    if ($action === "approve") {
-        $status = "approved";
-        $message = "Request approved successfully!"; 
-    } elseif ($action === "reject") {
-        $status = "rejected";
-        $message = "Request rejected successfully!";
-        
-    } else {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['request_id'])) {
+    if (!verifyCsrf($_POST['csrf_token'] ?? '')) {
+        header('Location: manage_requests.php?msg=' . urlencode('Invalid request. Please try again.'));
         exit();
     }
 
-    $stmt = $conn->prepare("UPDATE requests SET status=? WHERE id=?");
-    $stmt->bind_param("si", $status, $id);
+    $id = (int) $_POST['request_id'];
+    $action = $_POST['action'];
+
+    if ($action === 'approve') {
+        $status = 'approved';
+        $message = 'Request approved successfully!';
+    } elseif ($action === 'reject') {
+        $status = 'rejected';
+        $message = 'Request rejected successfully!';
+    } else {
+        header('Location: manage_requests.php');
+        exit();
+    }
+
+    $stmt = $conn->prepare('UPDATE requests SET status=? WHERE id=?');
+    $stmt->bind_param('si', $status, $id);
     $stmt->execute();
 
-    header("Location: manage_requests.php?msg=" . urlencode($message));
-    exit();
-}
-
-
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
+    header('Location: manage_requests.php?status=pending&msg=' . urlencode($message));
     exit();
 }
 
 $user_id = $_SESSION['user_id'];
 $user_name = $_SESSION['name'] ?? 'User';
 $theme = getTheme($conn, $user_id);
+$csrf_token = csrfToken();
 
+$allowedStatuses = ['pending', 'approved', 'rejected'];
+$status = $_GET['status'] ?? 'pending';
+if (!in_array($status, $allowedStatuses, true)) {
+    $status = 'pending';
+}
 
-$search = "";
+$search = trim($_GET['search'] ?? '');
+$flashMessage = trim($_GET['msg'] ?? '');
 
-if (!empty($_GET['search'])) {
-
-    $search = trim($_GET['search']);
-    $like = "%$search%";
+if ($search !== '') {
+    $like = '%' . $search . '%';
 
     $stmt = $conn->prepare("
-    SELECT r.*, u.firstName, u.lastName, u.email
-    FROM requests r
-    LEFT JOIN users u ON r.user_id = u.id
-    WHERE LOWER(r.status) = 'pending'
-    AND (LOWER(u.firstName) LIKE ? OR LOWER(u.lastName) LIKE ? OR LOWER(u.email) LIKE ? )
-    ORDER BY r.id DESC
-");
-
-$stmt->bind_param("sss", $like, $like,$like);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-} else {
-
-    $result = $conn->query("
-        SELECT r.*, u.firstName,u.lastName, u.email
+        SELECT r.*, u.firstName, u.lastName, u.email, s.title AS service_title
         FROM requests r
         LEFT JOIN users u ON r.user_id = u.id
-        WHERE r.status = 'pending'
+        LEFT JOIN services s ON s.id = r.service_id
+        WHERE r.status = ?
+        AND (
+            LOWER(u.firstName) LIKE LOWER(?)
+            OR LOWER(u.lastName) LIKE LOWER(?)
+            OR LOWER(u.email) LIKE LOWER(?)
+            OR LOWER(s.title) LIKE LOWER(?)
+        )
         ORDER BY r.id DESC
     ");
+    $stmt->bind_param('sssss', $status, $like, $like, $like, $like);
+    $stmt->execute();
+    $result = $stmt->get_result();
+} else {
+    $stmt = $conn->prepare("
+        SELECT r.*, u.firstName, u.lastName, u.email, s.title AS service_title
+        FROM requests r
+        LEFT JOIN users u ON r.user_id = u.id
+        LEFT JOIN services s ON s.id = r.service_id
+        WHERE r.status = ?
+        ORDER BY r.id DESC
+    ");
+    $stmt->bind_param('s', $status);
+    $stmt->execute();
+    $result = $stmt->get_result();
 }
+
+$statusCounts = ['pending' => 0, 'approved' => 0, 'rejected' => 0];
+$countResult = $conn->query("SELECT status, COUNT(*) AS cnt FROM requests GROUP BY status");
+while ($countRow = $countResult->fetch_assoc()) {
+    $statusCounts[$countRow['status']] = (int) $countRow['cnt'];
+}
+
+$listCount = $result ? $result->num_rows : 0;
+
+function manageRequestsUrl(string $tabStatus, string $searchTerm = ''): string
+{
+    $params = ['status' => $tabStatus];
+    if ($searchTerm !== '') {
+        $params['search'] = $searchTerm;
+    }
+    return 'manage_requests.php?' . http_build_query($params);
+}
+
+$statusLabels = [
+    'pending' => 'Pending',
+    'approved' => 'Approved',
+    'rejected' => 'Rejected',
+];
+
+$statusDescriptions = [
+    'pending' => 'Review and action pending volunteer applications',
+    'approved' => 'Applications you have approved',
+    'rejected' => 'Applications you have rejected',
+];
+
+$emptyMessages = [
+    'pending' => 'There are no volunteer applications waiting for your review right now.',
+    'approved' => 'Approved applications will show up here once you accept requests.',
+    'rejected' => 'Rejected applications will appear here after you decline requests.',
+];
+
+$emptyTitles = [
+    'pending' => 'All caught up',
+    'approved' => 'No approved requests yet',
+    'rejected' => 'No rejected requests yet',
+];
+
+$emptyIcons = [
+    'pending' => 'bi-clipboard-check',
+    'approved' => 'bi-patch-check',
+    'rejected' => 'bi-archive',
+];
 ?>
 
 <!DOCTYPE html>
@@ -85,173 +143,169 @@ $stmt->bind_param("sss", $like, $like,$like);
 <style>
 
 
-.hero-section{
-    border-radius:30px;
-    padding:55px;
-    margin-bottom:40px;
-    position:relative;
-    overflow:hidden;
+.flash-msg{
+    padding:14px 18px;
+    border-radius:14px;
+    margin-bottom:18px;
+    font-size:0.92rem;
+    font-weight:600;
+    background:rgba(34,197,94,0.12);
+    border:1px solid rgba(34,197,94,0.25);
+    color:#22c55e;
 }
 
-.dark-theme .hero-section{
-    background:rgba(255,255,255,0.045);
-    border:1px solid rgba(255,255,255,0.08);
-    color:white;
+.search-form{
+    width:100%;
+    margin-bottom:0;
 }
-
-.light-theme .hero-section{
-    background:rgba(255,255,255,0.9);
-    border:1px solid rgba(15,23,42,0.08);
-    color:#0f172a;
-}
-
-.hero-section::before{
-    content:"";
-    position:absolute;
-    top:-80px;
-    right:-80px;
-    width:220px;
-    height:220px;
-    background:rgba(34,197,94,0.25);
-    filter:blur(90px);
-}
-
-.hero-section::after{
-    content:"";
-    position:absolute;
-    bottom:-100px;
-    left:-100px;
-    width:240px;
-    height:240px;
-    background:rgba(20,184,166,0.18);
-    filter:blur(90px);
-}
-
 
 .search-box{
     position:relative;
     width:100%;
-    border-radius:20px;
+    max-width:none;
 }
 
 .search-box input{
     width:100%;
-
-    padding:14px 50px 14px 18px;
-
-    border:none;
+    box-sizing:border-box;
+    display:block;
+    padding:13px 46px 13px 16px;
+    border-radius:14px;
+    border:1px solid rgba(34,197,94,0.2);
     outline:none;
-
-    border-radius:18px;
-
-    background:rgba(255,255,255,0.06);
-
-    border:1px solid rgba(255,255,255,0.08);
-
-    color:white;
+    background:transparent;
+    color:inherit;
+    font-family:inherit;
+    font-size:0.92rem;
 }
 
 .search-box input:focus{
     border-color:#22c55e;
-
-    box-shadow:0 0 15px rgba(34,197,94,0.2);
+    box-shadow:0 0 0 3px rgba(34,197,94,0.15);
 }
 
 .search-box i{
     position:absolute;
-
-    right:18px;
+    right:16px;
     top:50%;
-
     transform:translateY(-50%);
-
-    color:#4ade80;
+    color:#22c55e;
 }
 
-
-.request-card{
-    border-radius:28px;
-    padding:24px;
-    transition:0.35s ease;
-    position:relative;
-    overflow:hidden;
-    position:relative;
-    z-index:1;
+.request-list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
 }
 
-.dark-theme .request-card{
+.request-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    padding:18px 20px;
+    border-radius:18px;
+    flex-wrap:wrap;
+}
+
+.dark-theme .request-row{
     background:rgba(255,255,255,0.045);
     border:1px solid rgba(255,255,255,0.08);
     color:white;
 }
 
-.light-theme .request-card{
+.light-theme .request-row{
     background:rgba(255,255,255,0.92);
     border:1px solid rgba(15,23,42,0.08);
     color:#0f172a;
 }
 
-.request-card:hover{
-    transform:translateY(-8px) scale(1.02);
-    border-color:rgba(34,197,94,0.4);
+.request-row:hover{
+    border-color:rgba(34,197,94,0.35);
 }
 
-.request-card::after{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:linear-gradient(120deg, transparent, rgba(34,197,94,0.12), transparent);
-    opacity:0;
-    transition:0.4s;
-    pointer-events:none;
-    z-index:0;
+.request-main{
+    flex:1;
+    min-width:220px;
 }
 
-.request-card:hover::after{
-    opacity:1;
-}
-
-
-.user-name{
-    font-size:1.2rem;
+.request-name{
+    font-size:1.05rem;
     font-weight:700;
+    margin-bottom:4px;
 }
 
-.user-email{
-    opacity:0.7;
-    margin-bottom:10px;
+.request-meta{
+    font-size:0.88rem;
+    opacity:0.75;
+    margin-bottom:4px;
 }
 
-
-.info-box{
-    padding:10px 14px;
-    border-radius:14px;
-    margin-bottom:10px;
-    font-size:0.92rem;
+.request-sub{
+    font-size:0.82rem;
+    opacity:0.6;
 }
 
-.dark-theme .info-box{
-    background:rgba(255,255,255,0.04);
-    border:1px solid rgba(255,255,255,0.06);
-    color:#cbd5e1;
+.request-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
 }
 
-.light-theme .info-box{
-    background:rgba(15,23,42,0.04);
-    border:1px solid rgba(15,23,42,0.06);
-    color:#0f172a;
+.tag{
+    font-size:0.78rem;
+    font-weight:600;
+    padding:5px 10px;
+    border-radius:999px;
+    background:rgba(34,197,94,0.12);
+    color:#22c55e;
 }
 
+.tag.rejected{
+    background:rgba(239,68,68,0.12);
+    color:#ef4444;
+}
+
+.tag.approved{
+    background:rgba(34,197,94,0.12);
+    color:#22c55e;
+}
+
+.status-pill{
+    font-size:0.82rem;
+    font-weight:700;
+    padding:8px 14px;
+    border-radius:999px;
+    white-space:nowrap;
+}
+
+.status-pill.approved{
+    background:rgba(34,197,94,0.12);
+    color:#22c55e;
+}
+
+.status-pill.rejected{
+    background:rgba(239,68,68,0.12);
+    color:#ef4444;
+}
+
+.request-actions{
+    display:flex;
+    gap:10px;
+    flex-shrink:0;
+}
 
 .btn-action{
-    flex:1;
-    padding:11px;
-    border-radius:16px;
-    text-align:center;
+    padding:10px 16px;
+    border-radius:12px;
     font-weight:600;
-    text-decoration:none;
-    transition:0.3s ease;
+    font-size:0.88rem;
+    border:none;
+    cursor:pointer;
+    transition:0.2s ease;
     color:white;
+    white-space:nowrap;
 }
 
 .btn-approve{
@@ -264,126 +318,256 @@ $stmt->bind_param("sss", $like, $like,$like);
 
 .btn-action:hover{
     transform:translateY(-2px);
-    color:white;
+    filter:brightness(1.05);
 }
 
-
 .empty-box{
-    padding:60px;
-    border-radius:28px;
+    padding:56px 28px;
+    border-radius:22px;
     text-align:center;
+    max-width:520px;
+    margin:24px auto 0;
 }
 
 .dark-theme .empty-box{
     background:rgba(255,255,255,0.04);
-    border:1px dashed rgba(255,255,255,0.15);
-    color:#94a3b8;
+    border:1px solid rgba(255,255,255,0.08);
 }
 
 .light-theme .empty-box{
-    background:rgba(255,255,255,0.9);
-    border:1px dashed rgba(15,23,42,0.2);
-    color:#475569;
+    background:#ffffff;
+    border:1px solid #e2e8f0;
+    box-shadow:0 8px 30px rgba(15,23,42,0.06);
 }
-h1{
-    font-family:'Pacifico', cursive;
+
+.empty-icon-wrap{
+    width:88px;
+    height:88px;
+    margin:0 auto 20px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:2.2rem;
+}
+
+.empty-box.pending .empty-icon-wrap{
+    background:rgba(34,197,94,0.12);
+    color:#22c55e;
+    border:1px solid rgba(34,197,94,0.2);
+}
+
+.empty-box.approved .empty-icon-wrap{
+    background:rgba(59,130,246,0.12);
+    color:#3b82f6;
+    border:1px solid rgba(59,130,246,0.2);
+}
+
+.empty-box.rejected .empty-icon-wrap{
+    background:rgba(148,163,184,0.12);
+    color:#94a3b8;
+    border:1px solid rgba(148,163,184,0.2);
+}
+
+.empty-box.search .empty-icon-wrap{
+    background:rgba(249,115,22,0.12);
+    color:#f97316;
+    border:1px solid rgba(249,115,22,0.2);
+}
+
+.empty-title{
+    font-size:1.35rem;
+    font-weight:700;
+    margin:0 0 10px;
+}
+
+.dark-theme .empty-title{
+    color:#f1f5f9;
+}
+
+.light-theme .empty-title{
+    color:#0f172a;
+}
+
+.empty-text{
+    margin:0 auto;
+    max-width:340px;
+    font-size:0.92rem;
+    line-height:1.6;
+}
+
+.dark-theme .empty-text{
+    color:#94a3b8;
+}
+
+.light-theme .empty-text{
+    color:#64748b;
+}
+
+.empty-clear-search{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:20px;
+    padding:10px 16px;
+    border-radius:12px;
+    font-size:0.88rem;
+    font-weight:600;
+    text-decoration:none;
+    color:#22c55e;
+    border:1px solid rgba(34,197,94,0.25);
+    background:rgba(34,197,94,0.08);
+    transition:0.2s ease;
+}
+
+.empty-clear-search:hover{
+    background:rgba(34,197,94,0.14);
+    color:#16a34a;
+}
+
+@media(max-width:768px){
+    .request-actions{width:100%;}
+    .btn-action{flex:1;}
 }
 
 </style>
 </head>
 
-<body class="<?= htmlspecialchars($theme) ?>-theme">
-<div class="main-content"> 
-<?php if(isset($_GET['msg'])){ ?>
-<script>
-alert("<?= htmlspecialchars($_GET['msg']) ?>");
-</script>
-<?php } ?>
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<?php include 'admin_sidebar.php'; ?>
+<div class="main-content">
+<div class="page-wrap">
 
-<div class="container py-5">
-    
+    <section class="news-hero">
+        <span class="hero-badge"><i class="bi bi-hourglass-split"></i> Needs Action</span>
+        <h1>Manage Requests</h1>
+        <p><?= htmlspecialchars($statusDescriptions[$status]) ?></p>
+        <div class="news-stats">
+            <div class="news-stat">
+                <strong><?= (int) $statusCounts['pending'] ?></strong>
+                <span>Pending</span>
+            </div>
+            <div class="news-stat">
+                <strong><?= (int) $statusCounts['approved'] ?></strong>
+                <span>Approved</span>
+            </div>
+            <div class="news-stat">
+                <strong><?= (int) $statusCounts['rejected'] ?></strong>
+                <span>Rejected</span>
+            </div>
+        </div>
+    </section>
 
-    <div class="hero-section text-center">
-        <h1><i class="bi bi-inboxes me-2"></i> Request Management</h1>
-        <p class="mt-3 mb-0">Approve or reject user service applications</p>
+    <div class="section-label">Review queue</div>
+
+    <div class="filter-bar">
+        <?php foreach ($allowedStatuses as $tabStatus): ?>
+            <a href="<?= htmlspecialchars(manageRequestsUrl($tabStatus, $search)) ?>"
+               class="filter-btn <?= $status === $tabStatus ? 'active' : '' ?>">
+                <?= htmlspecialchars($statusLabels[$tabStatus]) ?>
+                (<?= (int) $statusCounts[$tabStatus] ?>)
+            </a>
+        <?php endforeach; ?>
     </div>
 
-    <div class="container">
-    
-        <form method="GET">
-            <div class="search-box">
-                <input type="text"
-                       name="search"
-                       placeholder="Search requests..."
-                       value="<?= htmlspecialchars($search) ?>">
-                <i class="bi bi-search"></i>
-            </div>
-        </form>
-</div>
-    <div class="row g-4">
+    <?php if ($flashMessage !== ''): ?>
+        <div class="flash-msg">
+            <i class="bi bi-check-circle me-2"></i><?= htmlspecialchars($flashMessage) ?>
+        </div>
+    <?php endif; ?>
 
-        <?php if($result->num_rows > 0): ?>
+    <form method="GET" class="search-form standalone-search">
+        <input type="hidden" name="status" value="<?= htmlspecialchars($status) ?>">
+        <div class="search-box">
+            <input type="text"
+                   name="search"
+                   placeholder="Search by name, email, or service..."
+                   value="<?= htmlspecialchars($search) ?>">
+            <i class="bi bi-search"></i>
+        </div>
+    </form>
 
-            <?php while($row = $result->fetch_assoc()) { ?>
-
-            <div class="col-md-6 col-lg-4">
-
-                <div class="request-card">
-
-                    <div class="user-name">
-                        <?= htmlspecialchars($row['firstName'].' '.$row['lastName']) ?>
+    <?php if ($result && $result->num_rows > 0): ?>
+        <div class="request-list">
+            <?php while ($row = $result->fetch_assoc()): ?>
+                <div class="request-row">
+                    <div class="request-main">
+                        <div class="request-name">
+                            <?= htmlspecialchars(trim($row['firstName'] . ' ' . $row['lastName'])) ?>
+                        </div>
+                        <div class="request-meta">
+                            <i class="bi bi-calendar-event me-1"></i>
+                            <?= htmlspecialchars($row['service_title'] ?? 'Unknown service') ?>
+                            · <?= (int) $row['pax'] ?> participant<?= (int) $row['pax'] !== 1 ? 's' : '' ?>
+                            · <?= htmlspecialchars($row['phone']) ?>
+                        </div>
+                        <div class="request-sub">
+                            <?= htmlspecialchars($row['email']) ?>
+                            · Applied <?= date('j M Y', strtotime($row['created_at'])) ?>
+                        </div>
+                        <div class="request-tags">
+                            <span class="tag">Request #<?= (int) $row['id'] ?></span>
+                            <?php if (!empty($row['occupation'])): ?>
+                                <span class="tag"><?= htmlspecialchars($row['occupation']) ?></span>
+                            <?php endif; ?>
+                            <?php if ($status === 'approved'): ?>
+                                <span class="tag approved">Approved</span>
+                            <?php elseif ($status === 'rejected'): ?>
+                                <span class="tag rejected">Rejected</span>
+                            <?php endif; ?>
+                        </div>
                     </div>
 
-                    <div class="user-email">
-                        <i class="bi bi-envelope me-1"></i>
-                        <?= htmlspecialchars($row['email']) ?>
+                    <?php if ($status === 'pending'): ?>
+                    <div class="request-actions">
+                        <form method="POST" onsubmit="return confirm('Approve this request?')">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+                            <input type="hidden" name="action" value="approve">
+                            <input type="hidden" name="request_id" value="<?= (int) $row['id'] ?>">
+                            <button type="submit" class="btn-action btn-approve">
+                                <i class="bi bi-check-lg"></i> Approve
+                            </button>
+                        </form>
+                        <form method="POST" onsubmit="return confirm('Reject this request?')">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+                            <input type="hidden" name="action" value="reject">
+                            <input type="hidden" name="request_id" value="<?= (int) $row['id'] ?>">
+                            <button type="submit" class="btn-action btn-reject">
+                                <i class="bi bi-x-lg"></i> Reject
+                            </button>
+                        </form>
                     </div>
-
-                    <div class="info-box">
-                        <i class="bi bi-people me-2"></i>
-                        Pax: <?= $row['pax'] ?>
+                    <?php else: ?>
+                    <div class="request-actions">
+                        <span class="status-pill <?= htmlspecialchars($status) ?>">
+                            <?= htmlspecialchars($statusLabels[$status]) ?>
+                        </span>
                     </div>
-
-                    <div class="info-box">
-                        <i class="bi bi-telephone me-2"></i>
-                        <?= htmlspecialchars($row['phone']) ?>
-                    </div>
-
-                    <div class="d-flex gap-2 mt-3">
-
-                        <a href="?action=approve&id=<?= $row['id'] ?>"
-                           onclick="return confirm('Approve this request?')"
-                           class="btn-action btn-approve">
-                            <i class="bi bi-check-circle me-1"></i> Approve
-                        </a>
-
-                        <a href="?action=reject&id=<?= $row['id'] ?>"                           
-                        onclick="return confirm('Reject this request?')"
-                           class="btn-action btn-reject">
-                            <i class="bi bi-x-circle me-1"></i> Reject
-                        </a>
-
-                    </div>
-
+                    <?php endif; ?>
                 </div>
-
+            <?php endwhile; ?>
+        </div>
+    <?php else: ?>
+        <div class="empty-box <?= $search !== '' ? 'search' : htmlspecialchars($status) ?>">
+            <div class="empty-icon-wrap">
+                <i class="bi <?= $search !== '' ? 'bi-search' : htmlspecialchars($emptyIcons[$status]) ?>"></i>
             </div>
 
-            <?php } ?>
-
-        <?php else: ?>
-
-            <div class="col-12">
-                <div class="empty-box">
-                    <i class="bi bi-inbox fs-1"></i>
-                    <h4 class="mt-3">No Pending Requests</h4>
-                    
-                </div>
-            </div>
-
-        <?php endif; ?>
-
-    </div>
+            <?php if ($search !== ''): ?>
+                <h3 class="empty-title">No results found</h3>
+                <p class="empty-text">
+                    Nothing matched &ldquo;<?= htmlspecialchars($search) ?>&rdquo;. Try another name, email, or service.
+                </p>
+                <a href="<?= htmlspecialchars(manageRequestsUrl($status)) ?>" class="empty-clear-search">
+                    <i class="bi bi-x-circle"></i>
+                    Clear search
+                </a>
+            <?php else: ?>
+                <h3 class="empty-title"><?= htmlspecialchars($emptyTitles[$status]) ?></h3>
+                <p class="empty-text"><?= htmlspecialchars($emptyMessages[$status]) ?></p>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
 
 </div>
 </div>

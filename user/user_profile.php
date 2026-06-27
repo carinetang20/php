@@ -2,11 +2,38 @@
 session_start();
 
 include "../db.php";
+include "../includes/auth.php";
+requireLogin();
+
 include "../includes/theme.php";
-include "user_sidebar.php";
 include "../includes/header.php";
 $user_id = $_SESSION['user_id'] ?? 0;
 $theme = getTheme($conn, $user_id);
+
+$userResult = $conn->query("SELECT firstName, lastName, email, profile_picture FROM users WHERE id='$user_id' LIMIT 1");
+$user = $userResult ? $userResult->fetch_assoc() : [];
+
+$name = trim($_SESSION['name'] ?? (($user['firstName'] ?? '') . ' ' . ($user['lastName'] ?? '')));
+$name = $name !== '' ? $name : 'User';
+$email = $_SESSION['email'] ?? $user['email'] ?? 'No email found';
+
+$avatarResult = $conn->query("SELECT avatar FROM user_avatars WHERE user_id='$user_id' LIMIT 1");
+$avatarRow = $avatarResult ? $avatarResult->fetch_assoc() : null;
+$avatarSrc = $avatarRow['avatar'] ?? null;
+
+if (!$avatarSrc) {
+    $oldPic = $user['profile_picture'] ?? '';
+    if (is_string($oldPic) && strpos($oldPic, 'data:') === 0) {
+        $avatarSrc = $oldPic;
+    } elseif (!empty($oldPic)) {
+        $avatarSrc = '../uploads/' . $oldPic;
+    }
+}
+
+$hasAvatar = !empty($avatarSrc);
+
+$nameParts = preg_split('/\s+/', trim($name));
+$initials = strtoupper(substr($nameParts[0] ?? 'U', 0, 1) . substr($nameParts[1] ?? '', 0, 1));
 ?>
 
 <!DOCTYPE html>
@@ -16,218 +43,180 @@ $theme = getTheme($conn, $user_id);
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Profile</title>
 
-
-
 <style>
-body::before{
-    content:"";
-    position:fixed;
-    inset:-120px;
-    z-index:-1;
-
-    background:
-        radial-gradient(circle at 20% 20%, rgba(34,197,94,0.22), transparent 40%),
-        radial-gradient(circle at 80% 30%, rgba(20,184,166,0.18), transparent 45%),
-        radial-gradient(circle at 50% 80%, rgba(34,197,94,0.12), transparent 50%);
-    background:url(../uploads/communitypic.png);
-   background-repeat:no-repeat;
-    background-position:center;
-    background-size:contain; 
+.profile-wrap {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 2.5rem 1rem;
 }
 
-.profile-card{
-    backdrop-filter: blur(18px);
-
-    border-radius: 30px;
-    padding: 50px;
-
-    box-shadow: 0 20px 55px rgba(0,0,0,0.35);
-
-    position:relative;
-    overflow:hidden;
-
-    transition:0.3s ease;
+.profile-card {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
 }
 
-.dark-theme .profile-card{
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(34,197,94,0.18);
-    color:white;
+.dark-theme .profile-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.light-theme .profile-card{
-    background: rgba(255,255,255,0.82);
-    border: 1px solid rgba(16,185,129,0.18);
-    color:#0f172a;
+.light-theme .profile-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
 }
 
-.profile-card:hover{
-    transform:translateY(-6px);
+.profile-top {
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
 }
 
-.profile-card::before{
-    content:"";
-    position:absolute;
-    top:-60%;
-    left:-60%;
-    width:200%;
-    height:200%;
-
-    background: linear-gradient(
-        45deg,
-        transparent,
-        rgba(34,197,94,0.08),
-        transparent
-    );
-
-    transform: rotate(25deg);
-    animation: shine 7s linear infinite;
+.profile-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #22c55e;
 }
 
-@keyframes shine{
-    0%{
-        transform: translateX(-50%) rotate(25deg);
-    }
-
-    100%{
-        transform: translateX(50%) rotate(25deg);
-    }
+.profile-avatar-fallback {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 700;
 }
 
-.profile-icon{
-    font-size:110px;
-    color:#4ade80;
-
-    filter: drop-shadow(
-        0 0 12px rgba(34,197,94,0.35)
-    );
+.profile-name {
+    margin: 1rem 0 0.25rem;
+    font-size: 1.5rem;
+    font-weight: 700;
 }
 
-h2{
-    font-weight:800;
+.profile-email {
+    margin: 0;
+    font-size: 0.9rem;
 }
 
-.dark-theme .text-secondary{
-    color:#cbd5e1 !important;
+.dark-theme .profile-email {
+    color: #94a3b8;
 }
 
-.light-theme .text-secondary{
-    color:#475569 !important;
+.light-theme .profile-email {
+    color: #64748b;
 }
 
-.option-btn{
-    border-radius:16px;
-    padding:12px;
-    font-weight:600;
-
-    transition:0.25s ease;
-
-    backdrop-filter: blur(10px);
+.profile-actions {
+    padding: 0.5rem 0;
 }
 
-.dark-theme .option-btn{
-    border:1px solid rgba(20,184,166,0.45);
-    color:white;
+.dark-theme .profile-actions {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.light-theme .option-btn{
-    border:1px solid rgba(16,185,129,0.35);
-    color:#0f172a;
-    background:rgba(255,255,255,0.55);
+.light-theme .profile-actions {
+    border-top: 1px solid #f1f5f9;
 }
 
-.option-btn:hover{
-    transform:translateY(-3px);
-
-    box-shadow:
-        0 0 18px rgba(20,184,166,0.35);
+.action-link {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.9rem 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.15s ease;
 }
 
-.container{
-    position:relative;
-    z-index:2;
+.dark-theme .action-link:hover {
+    background: rgba(255, 255, 255, 0.04);
 }
 
-.fade-out{
-    opacity:0;
-    transform:translateY(20px);
+.light-theme .action-link:hover {
+    background: #f8fafc;
 }
 
+.action-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+}
+
+.action-label {
+    flex: 1;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: left;
+}
+
+.action-chevron {
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
 </style>
 </head>
 
 <body class="<?= bodyTheme($theme) ?>">
+<?php include "user_sidebar.php"; ?>
 <div class="main-content">
-<div class="container d-flex justify-content-center align-items-center min-vh-100">
+<div class="profile-wrap">
 
-    <div class="profile-card text-center col-md-5">
+    <div class="profile-card">
 
-        <i class="bi bi-person-circle profile-icon"></i>
+        <div class="profile-top">
+            <?php if ($hasAvatar): ?>
+                <img src="<?= htmlspecialchars($avatarSrc) ?>" alt="Profile" class="profile-avatar">
+            <?php else: ?>
+                <div class="profile-avatar-fallback"><?= htmlspecialchars($initials) ?></div>
+            <?php endif; ?>
 
-        <!-- NAME -->
-        <h2 class="mt-3">
-            <?= $_SESSION['name'] ?? 'No Name'; ?>
-        </h2>
-
-        <!-- EMAIL -->
-        <p class="text-secondary mb-4">
-            <?= $_SESSION['email'] ?? 'No email found'; ?>
-        </p>
-
-        <!-- BUTTONS -->
-        <div class="d-grid gap-3">
-
-            <button
-                onclick="changePage('user_edit_profile.php')"
-                class="btn option-btn">
-
-                <i class="bi bi-pencil-square me-2"></i>
-                Edit Profile
-            </button>
-
-            <button
-                onclick="changePage('user_change_password.php')"
-                class="btn option-btn">
-
-                <i class="bi bi-lock me-2"></i>
-                Change Password
-            </button>
-
-            <button
-                onclick="changePage('user_update_profile.php')"
-                class="btn option-btn">
-
-                <i class="bi bi-image me-2"></i>
-                Update Profile Picture
-            </button>
-
-            <button
-                onclick="changePage('user_settings.php')"
-                class="btn option-btn">
-
-                <i class="bi bi-gear me-2"></i>
-                Settings
-            </button>
-
+            <h1 class="profile-name"><?= htmlspecialchars($name) ?></h1>
+            <p class="profile-email"><?= htmlspecialchars($email) ?></p>
         </div>
+
+        <nav class="profile-actions">
+            <a href="user_edit_profile.php" class="action-link">
+                <span class="action-icon"><i class="bi bi-pencil-square"></i></span>
+                <span class="action-label">Edit Profile</span>
+                <i class="bi bi-chevron-right action-chevron"></i>
+            </a>
+
+            <a href="user_change_password.php" class="action-link">
+                <span class="action-icon"><i class="bi bi-lock"></i></span>
+                <span class="action-label">Change Password</span>
+                <i class="bi bi-chevron-right action-chevron"></i>
+            </a>
+
+            <a href="user_update_profile.php" class="action-link">
+                <span class="action-icon"><i class="bi bi-camera"></i></span>
+                <span class="action-label">Update Photo</span>
+                <i class="bi bi-chevron-right action-chevron"></i>
+            </a>
+
+            <a href="user_settings.php" class="action-link">
+                <span class="action-icon"><i class="bi bi-gear"></i></span>
+                <span class="action-label">Settings</span>
+                <i class="bi bi-chevron-right action-chevron"></i>
+            </a>
+        </nav>
 
     </div>
 
 </div>
 </div>
-
-<script>
-
-function changePage(url){
-
-    document.body.classList.add("fade-out");
-
-    setTimeout(() => {
-        window.location.href = url;
-    }, 500);
-}
-
-</script>
 
 </body>
 </html>

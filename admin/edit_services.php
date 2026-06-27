@@ -1,37 +1,50 @@
 <?php
 session_start();
 include "../db.php";
+include "../includes/auth.php";
+requireAdmin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
-$id = isset($_POST['id']) ? $_POST['id'] : $_GET['id'];
+$id = isset($_POST['id']) ? (int) $_POST['id'] : (int) ($_GET['id'] ?? 0);
 
-if(isset($_POST['submit'])){
-
-    $title = $_POST['title'];
-    $desc = $_POST['description'];
-    $location = $_POST['location'];
-    $date = $_POST['date'];
-    $starttime = $_POST['start_time'];
-    $endtime = $_POST['end_time'];
-    $slots = $_POST['slots_available'];
-
-    $conn->query("UPDATE services 
-        SET title='$title',
-            description='$desc',
-            location='$location',
-            event_date='$date',
-            start_time = '$starttime',
-            end_time = '$endtime',
-            slots_available = '$slots
-        WHERE id='$id'");
-
-    $_SESSION['success'] = "Service updated successfully !";
-    header("Location: manage_services.php");
+if ($id <= 0) {
+    header('Location: manage_services.php');
     exit();
 }
 
-$result = $conn->query("SELECT title,description,location,event_date,start_time,end_time,slots_available FROM services WHERE id='$id'");
-$row = $result->fetch_assoc();
+if (isset($_POST['submit'])) {
+    $title = trim($_POST['title'] ?? '');
+    $desc = trim($_POST['description'] ?? '');
+    $location = trim($_POST['location'] ?? '');
+    $date = $_POST['date'] ?? '';
+    $starttime = $_POST['start_time'] ?? '';
+    $endtime = $_POST['end_time'] ?? '';
+    $slots = (int) ($_POST['slots_available'] ?? 0);
+    $category = trim($_POST['category'] ?? '');
+
+    $stmt = $conn->prepare(
+        'UPDATE services SET title=?, description=?, location=?, event_date=?, start_time=?, end_time=?, slots_available=?, category=? WHERE id=?'
+    );
+    $stmt->bind_param('ssssssisi', $title, $desc, $location, $date, $starttime, $endtime, $slots, $category, $id);
+    $stmt->execute();
+
+    $_SESSION['success'] = 'Service updated successfully!';
+    header('Location: manage_services.php');
+    exit();
+}
+
+$stmt = $conn->prepare(
+    'SELECT title, description, location, event_date, start_time, end_time, slots_available, category FROM services WHERE id=?'
+);
+$stmt->bind_param('i', $id);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+
+if (!$row) {
+    header('Location: manage_services.php');
+    exit();
+}
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
@@ -47,7 +60,7 @@ $theme = getTheme($conn, $user_id);
 
 <style>
     h3{
-        font-family:'Pacifico', cursive;
+        font-family:'Outfit', sans-serif;
     }
     @keyframes pageIn{
     from{
@@ -61,8 +74,8 @@ $theme = getTheme($conn, $user_id);
     }
 }
 .form-card{
-    max-width:650px;
-    margin:auto;
+    max-width:none;
+    margin:0;
     padding:35px;
     border-radius:24px;
 
@@ -194,19 +207,19 @@ textarea.form-control{
 </style>
 </head>
 
-<body class="<?= htmlspecialchars($theme) ?>-theme">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<?php include 'admin_sidebar.php'; ?>
+<div class="main-content">
+<div class="page-wrap">
 
-<a href="manage_services.php" class="back-btn ms-5 mt-5">
-    <i class="bi bi-arrow-left"></i>
-</a>
-
-<div class="container py-5">
+    <div class="page-header">
+        <div>
+            <h1>Edit Service</h1>
+            <p>Update this community service listing.</p>
+        </div>
+    </div>
 
     <div class="form-card">
-
-        <h3 class="text-center mb-4 title">
-            Edit Service
-        </h3>
 
         <form method="POST">
             <input type="hidden" name="id" value="<?= $id ?>">
@@ -235,23 +248,23 @@ textarea.form-control{
             </div>
             <div class="mb-3">
                 <label>Start Time</label>
-                <input type="time" name="time" class="form-control"
-                       value="<?= $row['start_time'] ?>" required>
+                <input type="time" name="start_time" class="form-control"
+                       value="<?= htmlspecialchars(substr($row['start_time'], 0, 5)) ?>" required>
             </div>
             <div class="mb-3">
                 <label>End Time</label>
-                <input type="time" name="time" class="form-control"
-                       value="<?= $row['end_time'] ?>" required>
+                <input type="time" name="end_time" class="form-control"
+                       value="<?= htmlspecialchars(substr($row['end_time'], 0, 5)) ?>" required>
             </div>
             <div class="mb-3">
                 <label>Available Slots</label>
-                <input type="number" name="slots" min="1" class="form-control"
-                       value="<?= $row['slots_available'] ?>" required>
+                <input type="number" name="slots_available" min="1" class="form-control"
+                       value="<?= (int) $row['slots_available'] ?>" required>
             </div>
             <div class="mb-3">
                 <label>Category</label>
-                <input type="date" name="date" class="form-control"
-                       value="<?= $row['category'] ?>" required>
+                <input type="text" name="category" class="form-control"
+                       value="<?= htmlspecialchars($row['category']) ?>" required>
             </div>
             
 
@@ -263,6 +276,7 @@ textarea.form-control{
 
     </div>
 
+</div>
 </div>
 
 </body>

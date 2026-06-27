@@ -1,411 +1,668 @@
 <?php
+session_start();
+include "../db.php";
+include "../includes/auth.php";
+requireLogin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
+
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
+
+$faqs = [
+    [
+        'category' => 'services',
+        'icon'     => 'bi-grid',
+        'q'        => 'How do I join a community service?',
+        'a'        => 'Go to the Services page, browse available programmes, and click Join Service on the one you want. Fill in the application form and submit — your request will be sent for admin approval.',
+    ],
+    [
+        'category' => 'requests',
+        'icon'     => 'bi-list-check',
+        'q'        => 'How can I track my service requests?',
+        'a'        => 'Open My Requests to see all your applications. You can filter by Pending, Approved, or Rejected. Notifications will also update when your status changes.',
+    ],
+    [
+        'category' => 'requests',
+        'icon'     => 'bi-hourglass-split',
+        'q'        => 'What happens after I join a service?',
+        'a'        => 'Your request is reviewed by an administrator. Once approved, you are confirmed for the programme and can see the event details on your dashboard. If rejected, you may apply for other services.',
+    ],
+    [
+        'category' => 'services',
+        'icon'     => 'bi-cash-coin',
+        'q'        => 'Are community services free to join?',
+        'a'        => 'Most community services are free to join. If there are any special requirements or costs, they will be clearly stated in the service description before you apply.',
+    ],
+    [
+        'category' => 'account',
+        'icon'     => 'bi-person-circle',
+        'q'        => 'Can I update my profile information?',
+        'a'        => 'Yes. Go to Profile and use Edit Profile to update your name, email, phone, and address. You can also change your password or update your profile photo from there.',
+    ],
+    [
+        'category' => 'account',
+        'icon'     => 'bi-key',
+        'q'        => 'I forgot my password. What should I do?',
+        'a'        => 'On the login page, click Forgot Password and follow the steps to reset it via email. If you still have trouble, contact support for help.',
+    ],
+    [
+        'category' => 'account',
+        'icon'     => 'bi-bell',
+        'q'        => 'How do notifications work?',
+        'a'        => 'When your service request is approved or rejected, you will see an update on the Notifications page. Check there regularly to stay informed about your applications.',
+    ],
+    [
+        'category' => 'support',
+        'icon'     => 'bi-chat-dots',
+        'q'        => 'How do I contact support?',
+        'a'        => 'Visit the Contact Us page or the Support Centre to get help. You can also send feedback directly through the Feedback page in your profile area.',
+    ],
+    [
+        'category' => 'support',
+        'icon'     => 'bi-shield-check',
+        'q'        => 'Where can I read the privacy policy?',
+        'a'        => 'Our Privacy Policy, Terms & Conditions, Cookie Policy, and Accessibility statement are linked in the site footer and the Support Centre quick links section.',
+    ],
+    [
+        'category' => 'services',
+        'icon'     => 'bi-x-circle',
+        'q'        => 'Can I cancel a request after applying?',
+        'a'        => 'If you need to withdraw an application, please contact support or the programme administrator as soon as possible so your slot can be offered to someone else.',
+    ],
+];
+
+$categories = [
+    'all'      => 'All',
+    'services' => 'Services',
+    'requests' => 'Requests',
+    'account'  => 'Account',
+    'support'  => 'Support',
+];
+
+$counts = ['all' => count($faqs), 'services' => 0, 'requests' => 0, 'account' => 0, 'support' => 0];
+foreach ($faqs as $faq) {
+    if (isset($counts[$faq['category']])) {
+        $counts[$faq['category']]++;
+    }
+}
 ?>
+
 <!DOCTYPE html>
-<html>
-    <head>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ | Community Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-.page-wrapper{
-    max-width:1200px;
-    margin:50px auto;
-    padding:20px;
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-/* ==========================
-   FAQ CARD
-========================== */
-
-.faq-card{
-    border-radius:30px;
-    padding:40px;
-
-    backdrop-filter:blur(20px);
-    -webkit-backdrop-filter:blur(20px);
+.faq-page {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 0;
 }
 
-.faq-item{
-    margin-bottom:18px;
-    border-radius:20px;
-    overflow:hidden;
-    transition:.3s ease;
+/* Hero */
+.faq-hero {
+    border-radius: 24px;
+    padding: 2.25rem 2rem;
+    text-align: center;
+    margin-bottom: 1.75rem;
+    position: relative;
+    overflow: hidden;
 }
 
-.faq-item:hover{
-    transform:translateY(-3px);
+.dark-theme .faq-hero {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
 }
 
-.accordion-button{
-    font-weight:700;
-    padding:22px;
-    box-shadow:none !important;
+.light-theme .faq-hero {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
 }
 
-.accordion-button:focus{
-    box-shadow:none !important;
+.faq-hero::before {
+    content: "";
+    position: absolute;
+    top: -70px;
+    right: -70px;
+    width: 200px;
+    height: 200px;
+    background: rgba(34, 197, 94, 0.12);
+    filter: blur(80px);
 }
 
-.accordion-body{
-    padding:22px;
-    line-height:1.8;
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    margin-bottom: 0.85rem;
+    position: relative;
 }
 
-.faq-contact-box{
-    margin-top:30px;
-    padding:30px;
-    border-radius:24px;
+.faq-hero h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    position: relative;
 }
 
-.faq-contact-box h5{
-    font-weight:700;
-    margin-bottom:12px;
+.faq-hero p {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    max-width: 520px;
+    margin: 0 auto;
+    position: relative;
 }
 
-.contact-btn{
-    display:inline-flex;
-    align-items:center;
-    text-decoration:none;
+.dark-theme .faq-hero p { color: #94a3b8; }
+.light-theme .faq-hero p { color: #64748b; }
 
-    padding:12px 22px;
-    border-radius:16px;
-
-    font-weight:600;
-
-    transition:.3s ease;
+.hero-stat {
+    margin-top: 1.25rem;
+    position: relative;
 }
 
-.contact-btn:hover{
-    transform:translateY(-2px);
+.hero-stat strong {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #22c55e;
 }
 
-.footer-note{
-    text-align:center;
-    margin-top:30px;
-    opacity:.75;
+.hero-stat span {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0.7;
+    margin-top: 2px;
 }
 
-/* ==========================
-   DARK THEME
-========================== */
-
-.dark-theme .faq-card{
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(255,255,255,0.08);
+/* Search */
+.search-panel {
+    border-radius: 20px;
+    padding: 1.35rem;
+    margin-bottom: 1.25rem;
 }
 
-.dark-theme .faq-item{
-    background:rgba(255,255,255,0.03);
-    border:1px solid rgba(255,255,255,0.06);
+.dark-theme .search-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.dark-theme .faq-item:hover{
-    border-color:rgba(34,197,94,.35);
-    box-shadow:
-        0 15px 35px rgba(34,197,94,.15),
-        0 0 20px rgba(34,197,94,.08);
+.light-theme .search-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
 }
 
-.dark-theme .accordion-button{
-    background:transparent;
-    color:white;
+.search-panel-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #22c55e;
+    margin-bottom: 0.85rem;
 }
 
-.dark-theme .accordion-button:not(.collapsed){
-    background:rgba(34,197,94,.08);
-    color:#4ade80;
+.search-toolbar {
+    display: flex;
+    align-items: stretch;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    transition: 0.2s ease;
 }
 
-.dark-theme .accordion-body{
-    color:rgba(255,255,255,.8);
+.search-toolbar:focus-within {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
 }
 
-.dark-theme .accordion-button::after{
-    filter:brightness(0) invert(1);
+.dark-theme .search-toolbar { background: rgba(255, 255, 255, 0.04); }
+.light-theme .search-toolbar { background: #f8fafc; }
+
+.search-field {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    min-width: 0;
 }
 
-.dark-theme .faq-contact-box{
-    background:rgba(34,197,94,.08);
-    border:1px solid rgba(34,197,94,.18);
+.search-field > i { color: #22c55e; flex-shrink: 0; }
+
+.search-field input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.92rem;
+    padding: 14px 0;
+    min-width: 0;
 }
 
-.dark-theme .faq-contact-box h5{
-    color:#4ade80;
+.dark-theme .search-field input { color: #f1f5f9; }
+.light-theme .search-field input { color: #0f172a; }
+
+.search-field input::placeholder { color: #94a3b8; }
+
+.clear-search {
+    color: #94a3b8;
+    cursor: pointer;
+    display: none;
+    flex-shrink: 0;
 }
 
-.dark-theme .faq-contact-box p{
-    color:rgba(255,255,255,.8);
+.clear-search:hover { color: #ef4444; }
+
+.search-hint {
+    margin-top: 0.65rem;
+    font-size: 0.78rem;
 }
 
-.dark-theme .contact-btn{
-    background:linear-gradient(135deg,#4ade80,#2dd4bf);
-    color:white;
+.dark-theme .search-hint { color: #64748b; }
+.light-theme .search-hint { color: #94a3b8; }
+
+/* Filters */
+.filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
 }
 
-.dark-theme .footer-note{
-    color:rgba(255,255,255,.7);
+.filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: 0.2s ease;
 }
 
-/* ==========================
-   LIGHT THEME
-========================== */
+.dark-theme .filter-btn { color: #cbd5e1; }
+.light-theme .filter-btn { color: #475569; }
 
-.light-theme .faq-card{
-    background:rgba(255,255,255,.92);
-    border:1px solid rgba(15,23,42,.08);
-    box-shadow:0 20px 40px rgba(15,23,42,.08);
+.filter-btn:hover,
+.filter-btn.active {
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    border-color: transparent;
 }
 
-.light-theme .faq-item{
-    background:rgba(248,250,252,.9);
-    border:1px solid rgba(15,23,42,.06);
+.filter-count {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
 }
 
-.light-theme .faq-item:hover{
-    border-color:rgba(34,197,94,.25);
-    box-shadow:
-        0 15px 35px rgba(34,197,94,.12),
-        0 0 20px rgba(34,197,94,.05);
+.filter-btn:hover .filter-count,
+.filter-btn.active .filter-count {
+    background: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
 }
 
-.light-theme .accordion-button{
-    background:transparent;
-    color:#0f172a;
+/* FAQ list */
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 2rem;
 }
 
-.light-theme .accordion-button:not(.collapsed){
-    background:rgba(34,197,94,.08);
-    color:#16a34a;
+.faq-item {
+    border-radius: 16px;
+    overflow: hidden;
+    transition: 0.2s ease;
 }
 
-.light-theme .accordion-body{
-    color:#475569;
+.faq-item.hidden { display: none; }
+
+.dark-theme .faq-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.light-theme .faq-contact-box{
-    background:rgba(34,197,94,.06);
-    border:1px solid rgba(34,197,94,.15);
+.light-theme .faq-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
 }
 
-.light-theme .faq-contact-box h5{
-    color:#16a34a;
+.faq-item.open {
+    border-color: rgba(34, 197, 94, 0.35);
 }
 
-.light-theme .faq-contact-box p{
-    color:#475569;
+.faq-question {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1.1rem 1.2rem;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
 }
 
-.light-theme .contact-btn{
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    color:white;
+.faq-q-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
 }
 
-.light-theme .footer-note{
-    color:#64748b;
+.faq-q-text {
+    flex: 1;
+    line-height: 1.4;
 }
 
-/* ==========================
-   MOBILE
-========================== */
+.faq-chevron {
+    color: #22c55e;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
 
-@media(max-width:768px){
+.faq-item.open .faq-chevron { transform: rotate(180deg); }
 
-    .faq-card{
-        padding:25px;
-    }
+.faq-item.open .faq-question {
+    color: #22c55e;
+}
 
-    .accordion-button{
-        padding:18px;
-        font-size:.95rem;
-    }
+.faq-answer {
+    display: none;
+    padding: 0 1.2rem 1.15rem 4.25rem;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
 
-    .accordion-body{
-        padding:18px;
-    }
+.dark-theme .faq-answer { color: #94a3b8; }
+.light-theme .faq-answer { color: #64748b; }
 
+.faq-item.open .faq-answer { display: block; }
+
+/* No results */
+.no-results {
+    display: none;
+    text-align: center;
+    padding: 2.5rem 1rem;
+    border-radius: 18px;
+    margin-bottom: 2rem;
+}
+
+.no-results.show { display: block; }
+
+.dark-theme .no-results {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #94a3b8;
+}
+
+.light-theme .no-results {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
+}
+
+/* CTA */
+.faq-cta {
+    border-radius: 20px;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(20, 184, 166, 0.08));
+    border: 1px solid rgba(34, 197, 94, 0.22);
+}
+
+.faq-cta h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    color: #22c55e;
+    margin-bottom: 0.5rem;
+}
+
+.faq-cta p {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.dark-theme .faq-cta p { color: #94a3b8; }
+.light-theme .faq-cta p { color: #64748b; }
+
+.btn-faq {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    transition: 0.2s ease;
+    margin: 0 5px;
+}
+
+.btn-faq:hover { color: white; filter: brightness(1.05); }
+
+.btn-faq.outline {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.btn-faq.outline:hover {
+    background: rgba(34, 197, 94, 0.16);
+    color: #16a34a;
+}
+
+.updated-note {
+    text-align: center;
+    font-size: 0.8rem;
+    opacity: 0.6;
+    margin-bottom: 0.5rem;
+}
+
+@media (max-width: 576px) {
+    .faq-hero h1 { font-size: 1.65rem; }
+    .faq-answer { padding-left: 1.2rem; }
 }
 </style>
 </head>
-<body class="<?= $theme ?>-theme">
-<a href="user_dashboard.php" class="back-btn ms-5 mt-5">
+
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+
+<a href="user_dashboard.php" class="back-btn ms-4 mt-4">
     <i class="bi bi-arrow-left"></i>
 </a>
 
-<div class="page-wrapper">
+<div class="faq-page">
 
-    <!-- Hero Section -->
-    <div class="hero-card">
-
-        <span class="hero-badge">
-            <i class="bi bi-question-circle"></i>
-            Help Centre
-        </span>
-
+    <section class="faq-hero">
+        <span class="hero-badge"><i class="bi bi-question-circle"></i> Help Centre</span>
         <h1>Frequently Asked Questions</h1>
-
         <p>
-            Find answers to common questions about Community Connect,
-            volunteering opportunities, service requests, account
-            management, and platform usage.
+            Find quick answers about joining services, tracking requests,
+            managing your account, and getting support on Community Connect.
         </p>
-
-    </div>
-
-    <!-- FAQ Card -->
-    <div class="faq-card">
-
-        <div class="accordion" id="faqAccordion">
-
-            <div class="faq-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#faq1">
-                        How do I join a community service?
-                    </button>
-                </h2>
-
-                <div id="faq1"
-                    class="accordion-collapse collapse show"
-                    data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Browse available services from the Services page
-                        and click the Join Service button. Your request
-                        will be submitted for approval.
-                    </div>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#faq2">
-                        How can I track my service requests?
-                    </button>
-                </h2>
-
-                <div id="faq2"
-                    class="accordion-collapse collapse"
-                    data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Visit the My Requests page to view all submitted
-                        requests and their current approval status.
-                    </div>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#faq3">
-                        Can I update my profile information?
-                    </button>
-                </h2>
-
-                <div id="faq3"
-                    class="accordion-collapse collapse"
-                    data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Yes. Navigate to the Profile page where you can
-                        update your personal details and account settings.
-                    </div>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#faq4">
-                        What happens after I join a service?
-                    </button>
-                </h2>
-
-                <div id="faq4"
-                    class="accordion-collapse collapse"
-                    data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Your request is reviewed by administrators.
-                        Once approved, you can participate in the
-                        selected community service.
-                    </div>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#faq5">
-                        Are community services free to join?
-                    </button>
-                </h2>
-
-                <div id="faq5"
-                    class="accordion-collapse collapse"
-                    data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Most community services are free. Any special
-                        requirements will be clearly stated within
-                        the service description.
-                    </div>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#faq6">
-                        How do I contact support?
-                    </button>
-                </h2>
-
-                <div id="faq6"
-                    class="accordion-collapse collapse"
-                    data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        You can contact our support team through the
-                        Contact Us page for assistance, feedback,
-                        or general enquiries.
-                    </div>
-                </div>
-            </div>
-
+        <div class="hero-stat">
+            <strong><?= count($faqs) ?></strong>
+            <span>Questions answered</span>
         </div>
+    </section>
 
-        <div class="faq-contact-box">
-
-            <h5>
-                <i class="bi bi-chat-dots me-2"></i>
-                Still Need Help?
-            </h5>
-
-            <p>
-                If you cannot find the answer you're looking for,
-                our support team will be happy to assist you.
-            </p>
-
-            <a href="contact_us.php" class="contact-btn">
-                <i class="bi bi-envelope me-2"></i>
-                Contact Support
-            </a>
-
+    <div class="search-panel">
+        <div class="search-panel-label">
+            <i class="bi bi-search"></i> Search questions
         </div>
-
+        <div class="search-toolbar">
+            <div class="search-field">
+                <i class="bi bi-search"></i>
+                <input type="text"
+                       id="faqSearch"
+                       placeholder="Type a keyword, e.g. password, join, profile..."
+                       autocomplete="off">
+                <i class="bi bi-x-circle clear-search" id="clearSearch" title="Clear search"></i>
+            </div>
+        </div>
+        <p class="search-hint">Search filters questions instantly. Combine with category tabs below.</p>
     </div>
 
-    <div class="footer-note">
-        Last Updated: <?= date('d F Y') ?>
+    <div class="filter-bar" id="filterBar">
+        <?php foreach ($categories as $key => $label): ?>
+            <button type="button"
+                    class="filter-btn <?= $key === 'all' ? 'active' : '' ?>"
+                    data-filter="<?= htmlspecialchars($key) ?>">
+                <?= htmlspecialchars($label) ?>
+                <span class="filter-count"><?= (int) $counts[$key] ?></span>
+            </button>
+        <?php endforeach; ?>
     </div>
+
+    <div class="faq-list" id="faqList">
+        <?php foreach ($faqs as $i => $faq): ?>
+            <div class="faq-item"
+                 id="faq-item-<?= $i ?>"
+                 data-category="<?= htmlspecialchars($faq['category']) ?>"
+                 data-search="<?= htmlspecialchars(strtolower($faq['q'] . ' ' . $faq['a'])) ?>">
+
+                <button type="button" class="faq-question" onclick="toggleFaq(<?= $i ?>)">
+                    <span class="faq-q-icon"><i class="bi <?= htmlspecialchars($faq['icon']) ?>"></i></span>
+                    <span class="faq-q-text"><?= htmlspecialchars($faq['q']) ?></span>
+                    <i class="bi bi-chevron-down faq-chevron"></i>
+                </button>
+
+                <div class="faq-answer"><?= htmlspecialchars($faq['a']) ?></div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+
+    <div class="no-results" id="noResults">
+        <i class="bi bi-search fs-3 d-block mb-2" style="color:#22c55e;"></i>
+        <h5>No matching questions</h5>
+        <p>Try a different keyword or category, or contact support below.</p>
+    </div>
+
+    <section class="faq-cta">
+        <h2>Still need help?</h2>
+        <p>Cannot find what you are looking for? Our support team is ready to assist you.</p>
+        <a href="contact_us.php" class="btn-faq">
+            <i class="bi bi-envelope"></i> Contact Support
+        </a>
+        <a href="support_centre.php" class="btn-faq outline">
+            <i class="bi bi-headset"></i> Support Centre
+        </a>
+    </section>
+
+    <p class="updated-note">Last updated: <?= date('d F Y') ?></p>
 
 </div>
+
+<?php include "../includes/footer.php"; ?>
+
+<script>
+(function () {
+    const searchInput = document.getElementById('faqSearch');
+    const clearBtn = document.getElementById('clearSearch');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const items = document.querySelectorAll('.faq-item');
+    const noResults = document.getElementById('noResults');
+
+    let activeFilter = 'all';
+
+    function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        clearBtn.style.display = query ? 'block' : 'none';
+
+        let visible = 0;
+
+        items.forEach(function (item) {
+            const matchCategory = activeFilter === 'all' || item.dataset.category === activeFilter;
+            const matchSearch = !query || item.dataset.search.includes(query);
+            const show = matchCategory && matchSearch;
+
+            item.classList.toggle('hidden', !show);
+            if (show) visible++;
+        });
+
+        noResults.classList.toggle('show', visible === 0);
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+
+    clearBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        applyFilters();
+        searchInput.focus();
+    });
+
+    filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            filterBtns.forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            activeFilter = btn.dataset.filter;
+            applyFilters();
+        });
+    });
+})();
+
+function toggleFaq(index) {
+    const item = document.getElementById('faq-item-' + index);
+    const isOpen = item.classList.contains('open');
+
+    document.querySelectorAll('.faq-item').forEach(function (el) {
+        el.classList.remove('open');
+    });
+
+    if (!isOpen) {
+        item.classList.add('open');
+    }
+}
+</script>
+
 </body>
 </html>

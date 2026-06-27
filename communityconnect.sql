@@ -244,3 +244,19 @@ INSERT INTO `user_settings` (`id`, `user_id`, `setting_group`, `setting_key`, `s
 (244, 18, 'notifications', 'service_updates', '1'),
 (247, 18, 'notifications', 'new_events', '1');
 
+
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`id`);
+
+ALTER TABLE `services`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_services_event_date` (`event_date`);
+
+ALTER TABLE `requests`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_requests_status` (`status`),
+  ADD KEY `idx_requests_user_id` (`user_id`),
+  ADD KEY `idx_requests_service_id` (`service_id`),
+  ADD CONSTRAINT `fk_requests_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_requests_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+

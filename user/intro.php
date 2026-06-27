@@ -6,7 +6,7 @@
 
 <title>Community Connect</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -150,7 +150,7 @@ body::before{
 
     margin-top:28px;
 
-    font-family:'Pacifico', cursive;
+    font-family:'Outfit', sans-serif;
 
     background:linear-gradient(90deg,#16a34a,#22c55e,#14b8a6);
     -webkit-background-clip:text;

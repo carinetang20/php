@@ -1,16 +1,35 @@
 <?php
 session_start();
 include "../db.php";
-include "admin_sidebar.php";
+include "../includes/auth.php";
+requireAdmin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
-
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
+
+$userResult = $conn->query("SELECT firstName, lastName, email, profile_picture FROM users WHERE id='$user_id' LIMIT 1");
+$user = $userResult ? $userResult->fetch_assoc() : [];
+
+$name = trim($_SESSION['name'] ?? (($user['firstName'] ?? '') . ' ' . ($user['lastName'] ?? '')));
+$name = $name !== '' ? $name : 'Admin';
+$email = $_SESSION['email'] ?? $user['email'] ?? 'No email found';
+
+$pic = $user['profile_picture'] ?? '';
+if (is_string($pic) && strpos($pic, 'data:') === 0) {
+    $avatarSrc = $pic;
+    $hasAvatar = true;
+} elseif (!empty($pic)) {
+    $avatarSrc = '../uploads/' . $pic;
+    $hasAvatar = true;
+} else {
+    $avatarSrc = '';
+    $hasAvatar = false;
+}
+
+$nameParts = preg_split('/\s+/', trim($name));
+$initials = strtoupper(substr($nameParts[0] ?? 'A', 0, 1) . substr($nameParts[1] ?? '', 0, 1));
 ?>
 
 <!DOCTYPE html>
@@ -18,255 +37,199 @@ $theme = getTheme($conn, $user_id);
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Admin Profile</title>
 
 <style>
-
-body::before{
-    content:"";
-    position:fixed;
-    inset:-120px;
-    z-index:-1;
-
-    background:
-        radial-gradient(circle at 20% 20%, rgba(34,197,94,0.18), transparent 40%),
-        radial-gradient(circle at 80% 30%, rgba(20,184,166,0.15), transparent 45%),
-        radial-gradient(circle at 50% 80%, rgba(34,197,94,0.10), transparent 50%);
-
-    filter:blur(90px);
+.profile-card {
+    width: 100%;
+    max-width: 820px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
 }
 
-.profile-card{
-    padding:50px;
-    border-radius:30px;
-
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(34,197,94,0.15);
-
-    backdrop-filter:blur(18px);
-
-    position:relative;
-    overflow:hidden;
-
-    transition:0.3s ease;
+.dark-theme .profile-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.dark-theme .profile-card{
-    color:white;
+.light-theme .profile-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
 }
 
-.light-theme .profile-card{
-    color:#0f172a;
+.profile-top {
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
 }
 
-.profile-card:hover{
-    transform:translateY(-6px);
-    border-color:rgba(34,197,94,0.35);
+.profile-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #22c55e;
 }
 
-.profile-card::before{
-    content:"";
-    position:absolute;
-    top:-60%;
-    left:-60%;
-    width:200%;
-    height:200%;
-
-    background:linear-gradient(
-        45deg,
-        transparent,
-        rgba(34,197,94,0.08),
-        transparent
-    );
-
-    transform:rotate(25deg);
-    animation:shine 7s linear infinite;
+.profile-avatar-fallback {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 700;
 }
 
-@keyframes shine{
-    0%{transform:translateX(-50%) rotate(25deg);}
-    100%{transform:translateX(50%) rotate(25deg);}
+.profile-name {
+    margin: 1rem 0 0.25rem;
+    font-size: 1.5rem;
+    font-weight: 700;
 }
 
-.profile-icon{
-    font-size:110px;
-    color:#4ade80;
-    filter:drop-shadow(0 0 12px rgba(34,197,94,0.35));
+.profile-email {
+    margin: 0;
+    font-size: 0.9rem;
 }
 
-.admin-badge{
-    display:inline-block;
-    margin-top:10px;
-
-    padding:6px 14px;
-    border-radius:999px;
-
-    background:rgba(34,197,94,0.12);
-    border:1px solid rgba(34,197,94,0.25);
-
-    color:#4ade80;
-    font-size:0.85rem;
-    font-weight:600;
+.dark-theme .profile-email {
+    color: #94a3b8;
 }
 
-h2{
-    font-weight:800;
+.light-theme .profile-email {
+    color: #64748b;
 }
 
-.dark-theme .profile-card p{
-    color:rgba(255,255,255,0.7);
+.profile-badge {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    background: rgba(34, 197, 94, 0.12);
+    color: #16a34a;
 }
 
-.light-theme .profile-card p{
-    color:#475569;
+.dark-theme .profile-badge {
+    color: #4ade80;
 }
 
-.option-btn{
-    border-radius:16px;
-    padding:12px;
-    font-weight:600;
-
-    border:1px solid rgba(34,197,94,0.4);
-
-    background:rgba(255,255,255,0.05);
-
-    backdrop-filter:blur(10px);
-
-    transition:0.25s ease;
-
-    color:inherit;
+.profile-actions {
+    padding: 0.5rem 0;
 }
 
-.option-btn:hover{
-    transform:translateY(-3px);
-    box-shadow:0 0 18px rgba(20,184,166,0.25);
-    border-color:#22c55e;
+.dark-theme .profile-actions {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.time-box{
-    margin-top:20px;
-    padding:12px;
-
-    border-radius:16px;
-
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(34,197,94,0.15);
-
-    font-size:0.95rem;
+.light-theme .profile-actions {
+    border-top: 1px solid #f1f5f9;
 }
 
-.dark-theme .time-box{
-    color:white;
+.action-link {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.9rem 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.15s ease;
 }
 
-.light-theme .time-box{
-    color:#0f172a;
+.dark-theme .action-link:hover {
+    background: rgba(255, 255, 255, 0.04);
 }
 
-.time-box i{
-    color:#4ade80;
-    margin-right:6px;
+.light-theme .action-link:hover {
+    background: #f8fafc;
 }
 
-.container{
-    position:relative;
-    z-index:2;
+.action-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
 }
 
+.action-label {
+    flex: 1;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: left;
+}
+
+.action-chevron {
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
 </style>
 </head>
 
-<body class="<?= $theme ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<?php include "admin_sidebar.php"; ?>
 <div class="main-content">
-<div class="container d-flex justify-content-center align-items-center min-vh-100">
+<div class="profile-wrap">
 
-    <div class="profile-card text-center col-md-5">
+    <?php if (isset($_SESSION['success'])): ?>
+        <div class="alert alert-success mb-3"><?= htmlspecialchars($_SESSION['success']); unset($_SESSION['success']); ?></div>
+    <?php endif; ?>
 
-        <i class="bi bi-shield-lock-fill profile-icon"></i>
+    <div class="profile-card">
 
-        <div class="admin-badge">
-            Administrator
+        <div class="profile-top">
+            <?php if ($hasAvatar): ?>
+                <img src="<?= htmlspecialchars($avatarSrc) ?>" alt="Profile" class="profile-avatar">
+            <?php else: ?>
+                <div class="profile-avatar-fallback"><?= htmlspecialchars($initials) ?></div>
+            <?php endif; ?>
+
+            <h1 class="profile-name"><?= htmlspecialchars($name) ?></h1>
+            <p class="profile-email"><?= htmlspecialchars($email) ?></p>
+            <span class="profile-badge">Administrator</span>
         </div>
 
-        <h2 class="mt-3">
-            <?= $_SESSION['name'] ?? 'Admin'; ?>
-        </h2>
+        <nav class="profile-actions">
+            <a href="admin_edit_profile.php" class="action-link">
+                <span class="action-icon"><i class="bi bi-pencil-square"></i></span>
+                <span class="action-label">Edit Profile</span>
+                <i class="bi bi-chevron-right action-chevron"></i>
+            </a>
 
-        <p class="mb-4">
-            <?= $_SESSION['email'] ?? 'No email found'; ?>
-        </p>
+            <a href="admin_change_password.php" class="action-link">
+                <span class="action-icon"><i class="bi bi-lock"></i></span>
+                <span class="action-label">Change Password</span>
+                <i class="bi bi-chevron-right action-chevron"></i>
+            </a>
 
-        <div class="d-grid gap-3">
+            <a href="admin_update_profile.php" class="action-link">
+                <span class="action-icon"><i class="bi bi-camera"></i></span>
+                <span class="action-label">Update Photo</span>
+                <i class="bi bi-chevron-right action-chevron"></i>
+            </a>
 
-            <button onclick="changePage('admin_edit_profile.php')" class="option-btn">
-                <i class="bi bi-pencil-square me-2"></i>
-                Edit Profile
-            </button>
-
-            <button onclick="changePage('admin_change_password.php')" class="option-btn">
-                <i class="bi bi-lock me-2"></i>
-                Change Password
-            </button>
-
-            <button onclick="changePage('admin_update_profile.php')" class="option-btn">
-                <i class="bi bi-image me-2"></i>
-                Update Profile Picture
-            </button>
-
-            <button onclick="changePage('admin_settings.php')" class="option-btn">
-                <i class="bi bi-gear me-2"></i>
-                System Settings
-            </button>
-
-        </div>
-
-        <div class="time-box">
-
-            <div class="mb-2">
-                <i class="bi bi-calendar-event"></i>
-                <?= date("F d, Y"); ?>
-            </div>
-
-            <div>
-                <i class="bi bi-clock"></i>
-                <span id="liveTime"></span>
-            </div>
-
-        </div>
+            <a href="admin_settings.php" class="action-link">
+                <span class="action-icon"><i class="bi bi-gear"></i></span>
+                <span class="action-label">Settings</span>
+                <i class="bi bi-chevron-right action-chevron"></i>
+            </a>
+        </nav>
 
     </div>
 
 </div>
 </div>
-
-<script>
-
-function changePage(url){
-    document.body.style.opacity = "0";
-    setTimeout(() => {
-        window.location.href = url;
-    }, 250);
-}
-
-function updateClock(){
-    const now = new Date();
-
-    document.getElementById("liveTime").innerHTML =
-        now.toLocaleTimeString([], {
-            hour:'2-digit',
-            minute:'2-digit',
-            second:'2-digit'
-        });
-}
-
-setInterval(updateClock, 1000);
-updateClock();
-
-</script>
-
-
-
 
 </body>
 </html>

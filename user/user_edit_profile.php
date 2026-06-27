@@ -1,13 +1,11 @@
 <?php
 session_start();
 include "../db.php";
+include "../includes/auth.php";
+requireLogin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
-    exit();
-}
-
 $user_id = $_SESSION['user_id'];
 $theme = strtolower(trim(getTheme($conn, $user_id)));
 
@@ -63,7 +61,7 @@ if (isset($_POST['submit'])) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Edit Profile</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
@@ -198,7 +196,7 @@ body {
     font-size: 2.4rem;
     font-weight: 700;
     margin-bottom: 10px;
-    font-family: 'Pacifico', cursive;
+    font-family: 'Outfit', sans-serif;
 }
 
 .tagline {
@@ -228,7 +226,7 @@ body {
 .form-title {
     font-size: 2rem;
     font-weight: 700;
-    font-family: 'Pacifico', cursive;
+    font-family: 'Outfit', sans-serif;
     margin-bottom: 6px;
 }
 
@@ -352,22 +350,6 @@ label {
     box-shadow: 0 15px 30px rgba(34,197,94,0.3);
 }
 
-.back-link {
-    text-align: center;
-    margin-top: 18px;
-}
-
-.back-link a {
-    color: var(--primary);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-
-.back-link a:hover {
-    text-decoration: underline;
-}
-
 /* Success alert */
 .alert-success-custom {
     background: rgba(34,197,94,0.15);
@@ -420,6 +402,10 @@ label {
 
     <!-- Form Section -->
     <div class="form-section">
+
+        <a href="user_profile.php" class="back-btn mb-4">
+            <i class="bi bi-arrow-left"></i>
+        </a>
 
         <div class="form-title">Edit Profile</div>
         <div class="form-subtitle">Update your personal information below.</div>
@@ -498,12 +484,6 @@ label {
                 <i class="bi bi-check-circle me-2"></i>
                 Save Changes
             </button>
-
-            <div class="back-link">
-                <a href="user_profile.php">
-                    <i class="bi bi-arrow-left me-1"></i> Back to Profile
-                </a>
-            </div>
 
         </form>
     </div>

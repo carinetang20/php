@@ -1,522 +1,801 @@
 <?php
+session_start();
+include "../db.php";
+include "../includes/auth.php";
+requireLogin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
+
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
+
+$sections = [
+    [
+        'category' => 'commitment',
+        'icon'     => 'bi-people',
+        'num'      => 1,
+        'title'    => 'Our Commitment',
+        'paragraphs' => [
+            'We believe that everyone should have equal access to information, services, and opportunities provided through Community Connect.',
+            'Our goal is to create an inclusive digital environment that can be used by as many people as possible, regardless of ability.',
+        ],
+    ],
+    [
+        'category' => 'features',
+        'icon'     => 'bi-check2-circle',
+        'num'      => 2,
+        'title'    => 'Accessibility Features',
+        'intro'    => 'Community Connect includes accessibility-focused features designed to improve the user experience:',
+        'points'   => [
+            'Responsive layouts for mobile and desktop devices.',
+            'Clear navigation and consistent page structure.',
+            'Readable typography and adequate spacing.',
+            'Light and dark theme options for visual comfort.',
+            'Keyboard-accessible navigation where possible.',
+            'High-contrast design elements for improved visibility.',
+            'Meaningful labels for forms and interactive elements.',
+        ],
+    ],
+    [
+        'category' => 'navigation',
+        'icon'     => 'bi-keyboard',
+        'num'      => 3,
+        'title'    => 'Keyboard Accessibility',
+        'paragraphs' => [
+            'We strive to ensure that essential functions of the platform can be accessed using only a keyboard.',
+            'Users should be able to navigate forms, menus, and buttons without relying solely on a mouse or touch device.',
+        ],
+    ],
+    [
+        'category' => 'visual',
+        'icon'     => 'bi-eye',
+        'num'      => 4,
+        'title'    => 'Visual Accessibility',
+        'paragraphs' => [
+            'Our interface is designed with readability in mind. We aim to maintain sufficient colour contrast, scalable layouts, and clear visual indicators to help users interact with content effectively.',
+            'The platform supports both light and dark themes, allowing users to choose the display mode that best suits their visual needs.',
+        ],
+    ],
+    [
+        'category' => 'improvement',
+        'icon'     => 'bi-tools',
+        'num'      => 5,
+        'title'    => 'Continuous Improvement',
+        'paragraphs' => [
+            'Accessibility is an ongoing effort. We regularly review our platform and identify opportunities to improve accessibility, usability, and compatibility with assistive technologies.',
+            'As we add new features and pages, we aim to follow inclusive design principles from the start.',
+        ],
+    ],
+    [
+        'category' => 'feedback',
+        'icon'     => 'bi-chat-dots',
+        'num'      => 6,
+        'title'    => 'Feedback and Assistance',
+        'paragraphs' => [
+            'If you encounter any accessibility barriers while using Community Connect, or if you have suggestions on how we can improve accessibility, please contact our support team.',
+            'Your feedback helps us make Community Connect more inclusive and accessible for everyone.',
+        ],
+    ],
+];
+
+$categories = [
+    'all'         => 'All',
+    'commitment'  => 'Commitment',
+    'features'    => 'Features',
+    'navigation'  => 'Navigation',
+    'visual'      => 'Visual',
+    'improvement' => 'Improvement',
+    'feedback'    => 'Feedback',
+];
+
+$counts = array_fill_keys(array_keys($categories), 0);
+$counts['all'] = count($sections);
+foreach ($sections as $section) {
+    if (isset($counts[$section['category']])) {
+        $counts[$section['category']]++;
+    }
+}
+
+$quickLinks = [
+    ['icon' => 'bi-headset',         'label' => 'Support Centre',       'link' => 'support_centre.php'],
+    ['icon' => 'bi-envelope',        'label' => 'Contact Us',           'link' => 'contact_us.php'],
+    ['icon' => 'bi-shield-check',    'label' => 'Privacy Policy',       'link' => 'privacy_policy.php'],
+    ['icon' => 'bi-question-circle', 'label' => 'FAQ',                  'link' => 'faq.php'],
+];
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Accessibility Statement | Community Connect</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-body{
-    font-family:'Segoe UI',sans-serif;
-    background:linear-gradient(135deg,#ecfdf5,#f0fdf4);
-    min-height:100vh;
+.a11y-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 0;
 }
 
-.page-wrapper{
-    max-width:1100px;
-    margin:50px auto;
-    padding:20px;
+.a11y-hero {
+    border-radius: 24px;
+    padding: 2.25rem 2rem;
+    text-align: center;
+    margin-bottom: 1.75rem;
+    position: relative;
+    overflow: hidden;
 }
 
-/* ==========================
-   BACK BUTTON
-========================== */
-
-.back-btn{
-    width:55px;
-    height:55px;
-    border-radius:18px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-decoration:none;
-    font-size:1.2rem;
-    transition:.3s ease;
+.dark-theme .a11y-hero {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
 }
 
-.dark-theme .back-btn{
-    background:rgba(255,255,255,.05);
-    border:1px solid rgba(255,255,255,.08);
-    color:white;
+.light-theme .a11y-hero {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
 }
 
-.light-theme .back-btn{
-    background:white;
-    border:1px solid rgba(15,23,42,.08);
-    color:#0f172a;
-    box-shadow:0 10px 25px rgba(15,23,42,.08);
+.a11y-hero::before {
+    content: "";
+    position: absolute;
+    top: -70px;
+    right: -70px;
+    width: 200px;
+    height: 200px;
+    background: rgba(34, 197, 94, 0.12);
+    filter: blur(80px);
 }
 
-.back-btn:hover{
-    transform:translateY(-3px);
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    margin-bottom: 0.85rem;
+    position: relative;
 }
 
-/* ==========================
-   HERO CARD
-========================== */
-
-.hero-card{
-    background:rgba(255,255,255,0.88);
-    backdrop-filter:blur(20px);
-    -webkit-backdrop-filter:blur(20px);
-
-    border-radius:30px;
-    border:1px solid rgba(15,23,42,.05);
-
-    box-shadow:0 20px 50px rgba(15,23,42,.08);
-
-    padding:50px;
-    margin-bottom:30px;
-
-    position:relative;
-    overflow:hidden;
+.a11y-hero h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    position: relative;
 }
 
-.hero-card::before{
-    content:'';
-    position:absolute;
-
-    top:-100px;
-    right:-100px;
-
-    width:300px;
-    height:300px;
-
-    border-radius:50%;
-
-    background:rgba(34,197,94,.18);
-
-    filter:blur(90px);
+.a11y-hero p {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    max-width: 540px;
+    margin: 0 auto;
+    position: relative;
 }
 
-.hero-badge{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
+.dark-theme .a11y-hero p { color: #94a3b8; }
+.light-theme .a11y-hero p { color: #64748b; }
 
-    background:rgba(34,197,94,.12);
-    color:#15803d;
-
-    padding:10px 18px;
-
-    border-radius:999px;
-
-    font-size:.85rem;
-    font-weight:700;
+.hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1.35rem;
+    flex-wrap: wrap;
+    position: relative;
 }
 
-.hero-card h1{
-    font-size:3rem;
-    font-weight:800;
-    margin-top:15px;
+.hero-stat strong {
+    display: block;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #22c55e;
 }
 
-.hero-card p{
-    color:#64748b;
-    max-width:700px;
-    margin-top:15px;
-    line-height:1.8;
+.hero-stat span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0.7;
 }
 
-/* ==========================
-   ACCESSIBILITY CARD
-========================== */
-
-.access-card{
-    padding:40px;
-    border-radius:30px;
-    transition:.3s ease;
+.intro-strip {
+    border-radius: 16px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.88rem;
+    line-height: 1.6;
 }
 
-.access-section{
-    padding:28px;
-    border-radius:24px;
-    margin-bottom:20px;
-    transition:.3s ease;
+.dark-theme .intro-strip {
+    background: rgba(34, 197, 94, 0.08);
+    border: 1px solid rgba(34, 197, 94, 0.18);
+    color: #cbd5e1;
 }
 
-.access-section:hover{
-    transform:translateY(-5px);
+.light-theme .intro-strip {
+    background: rgba(34, 197, 94, 0.06);
+    border: 1px solid rgba(34, 197, 94, 0.15);
+    color: #475569;
 }
 
-.section-icon{
-    width:60px;
-    height:60px;
-
-    border-radius:18px;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    font-size:1.4rem;
-
-    margin-bottom:18px;
+.intro-strip i {
+    color: #22c55e;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-top: 2px;
 }
 
-.access-section h4{
-    font-weight:700;
-    margin-bottom:15px;
+.search-panel {
+    border-radius: 20px;
+    padding: 1.35rem;
+    margin-bottom: 1.25rem;
 }
 
-.access-section p{
-    line-height:1.8;
-    margin-bottom:12px;
+.dark-theme .search-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.access-section ul{
-    margin-top:12px;
-    padding-left:20px;
+.light-theme .search-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
 }
 
-.access-section li{
-    margin-bottom:8px;
+.search-panel-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #22c55e;
+    margin-bottom: 0.85rem;
 }
 
-.highlight-box{
-    padding:28px;
-    border-radius:24px;
-    margin-top:30px;
+.search-toolbar {
+    display: flex;
+    align-items: stretch;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    transition: 0.2s ease;
 }
 
-.highlight-box h5{
-    font-weight:700;
-    margin-bottom:12px;
+.search-toolbar:focus-within {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
 }
 
-.footer-note{
-    text-align:center;
-    margin-top:30px;
-    font-size:.95rem;
+.dark-theme .search-toolbar { background: rgba(255, 255, 255, 0.04); }
+.light-theme .search-toolbar { background: #f8fafc; }
+
+.search-field {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    min-width: 0;
 }
 
-/* ==========================
-   DARK THEME
-========================== */
+.search-field > i { color: #22c55e; flex-shrink: 0; }
 
-.dark-theme .hero-card{
-    background:rgba(255,255,255,.05);
-    border:1px solid rgba(255,255,255,.08);
+.search-field input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.92rem;
+    padding: 14px 0;
+    min-width: 0;
 }
 
-.dark-theme .hero-card h1{
-    color:white;
+.dark-theme .search-field input { color: #f1f5f9; }
+.light-theme .search-field input { color: #0f172a; }
+
+.search-field input::placeholder { color: #94a3b8; }
+
+.clear-search {
+    color: #94a3b8;
+    cursor: pointer;
+    display: none;
+    flex-shrink: 0;
 }
 
-.dark-theme .hero-card p{
-    color:rgba(255,255,255,.8);
+.clear-search:hover { color: #ef4444; }
+
+.filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
 }
 
-.dark-theme .access-card{
-    background:rgba(255,255,255,.05);
-    border:1px solid rgba(255,255,255,.08);
-
-    backdrop-filter:blur(20px);
-    -webkit-backdrop-filter:blur(20px);
+.filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: 0.2s ease;
 }
 
-.dark-theme .access-section{
-    background:rgba(255,255,255,.03);
-    border:1px solid rgba(255,255,255,.06);
+.dark-theme .filter-btn { color: #cbd5e1; }
+.light-theme .filter-btn { color: #475569; }
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    border-color: transparent;
 }
 
-.dark-theme .access-section:hover{
-    border-color:rgba(34,197,94,.35);
-
-    box-shadow:
-        0 15px 35px rgba(34,197,94,.15),
-        0 0 20px rgba(34,197,94,.08);
+.filter-count {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
 }
 
-.dark-theme .section-icon{
-    background:rgba(34,197,94,.12);
-    border:1px solid rgba(34,197,94,.25);
-    color:#4ade80;
+.filter-btn:hover .filter-count,
+.filter-btn.active .filter-count {
+    background: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
 }
 
-.dark-theme .access-section h4{
-    color:white;
+.a11y-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 2rem;
 }
 
-.dark-theme .access-section p,
-.dark-theme .access-section li{
-    color:rgba(255,255,255,.8);
+.a11y-card {
+    border-radius: 18px;
+    overflow: hidden;
+    transition: 0.2s ease;
 }
 
-.dark-theme .highlight-box{
-    background:rgba(34,197,94,.08);
-    border:1px solid rgba(34,197,94,.18);
+.a11y-card.hidden { display: none; }
+
+.dark-theme .a11y-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.dark-theme .highlight-box h5{
-    color:#4ade80;
+.light-theme .a11y-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
 }
 
-.dark-theme .highlight-box p{
-    color:rgba(255,255,255,.8);
+.a11y-card:hover {
+    border-color: rgba(34, 197, 94, 0.3);
 }
 
-.dark-theme .footer-note{
-    color:rgba(255,255,255,.7);
+.a11y-card-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 1.15rem 1.25rem;
 }
 
-/* ==========================
-   LIGHT THEME
-========================== */
-
-.light-theme .access-card{
-    background:rgba(255,255,255,.92);
-    border:1px solid rgba(15,23,42,.08);
-
-    box-shadow:
-        0 20px 40px rgba(15,23,42,.08);
+.a11y-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
 }
 
-.light-theme .access-section{
-    background:rgba(248,250,252,.9);
-    border:1px solid rgba(15,23,42,.06);
+.a11y-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
 }
 
-.light-theme .access-section:hover{
-    border-color:rgba(34,197,94,.25);
-
-    box-shadow:
-        0 15px 35px rgba(34,197,94,.12),
-        0 0 20px rgba(34,197,94,.05);
+.a11y-card-head h2 {
+    flex: 1;
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.35;
 }
 
-.light-theme .section-icon{
-    background:rgba(34,197,94,.08);
-    border:1px solid rgba(34,197,94,.18);
-    color:#16a34a;
+.a11y-card-body {
+    padding: 0 1.25rem 1.2rem 5.5rem;
 }
 
-.light-theme .access-section h4{
-    color:#0f172a;
+.a11y-card-body p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    margin: 0 0 0.65rem;
 }
 
-.light-theme .access-section p,
-.light-theme .access-section li{
-    color:#475569;
+.dark-theme .a11y-card-body p { color: #94a3b8; }
+.light-theme .a11y-card-body p { color: #64748b; }
+
+.a11y-card-body ul {
+    margin: 0;
+    padding-left: 1.1rem;
 }
 
-.light-theme .highlight-box{
-    background:rgba(34,197,94,.06);
-    border:1px solid rgba(34,197,94,.15);
+.a11y-card-body li {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    margin-bottom: 0.4rem;
 }
 
-.light-theme .highlight-box h5{
-    color:#16a34a;
+.dark-theme .a11y-card-body li { color: #94a3b8; }
+.light-theme .a11y-card-body li { color: #64748b; }
+
+.no-results {
+    display: none;
+    text-align: center;
+    padding: 2.5rem 1rem;
+    border-radius: 18px;
+    margin-bottom: 2rem;
 }
 
-.light-theme .highlight-box p{
-    color:#475569;
+.no-results.show { display: block; }
+
+.dark-theme .no-results {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #94a3b8;
 }
 
-.light-theme .footer-note{
-    color:#64748b;
+.light-theme .no-results {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
 }
 
-/* ==========================
-   RESPONSIVE
-========================== */
+.quick-links {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 1.75rem;
+}
 
-@media(max-width:768px){
+.quick-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 1.1rem 0.75rem;
+    border-radius: 16px;
+    text-decoration: none;
+    text-align: center;
+    transition: 0.2s ease;
+}
 
-    .hero-card{
-        padding:30px;
-    }
+.dark-theme .quick-link {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+}
 
-    .hero-card h1{
-        font-size:2.2rem;
-    }
+.light-theme .quick-link {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
 
-    .access-card{
-        padding:25px;
-    }
+.quick-link:hover {
+    border-color: rgba(34, 197, 94, 0.35);
+    color: #22c55e;
+    transform: translateY(-2px);
+}
 
-    .access-section{
-        padding:20px;
-    }
+.quick-link i { font-size: 1.35rem; color: #22c55e; }
+.quick-link span { font-size: 0.8rem; font-weight: 600; }
 
-    .section-icon{
-        width:55px;
-        height:55px;
-        font-size:1.2rem;
-    }
+.a11y-cta {
+    border-radius: 20px;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(20, 184, 166, 0.08));
+    border: 1px solid rgba(34, 197, 94, 0.22);
+}
 
-    .access-section h4{
-        font-size:1.1rem;
-    }
+.a11y-cta h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    color: #22c55e;
+    margin-bottom: 0.5rem;
+}
+
+.a11y-cta p {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.dark-theme .a11y-cta p { color: #94a3b8; }
+.light-theme .a11y-cta p { color: #64748b; }
+
+.btn-a11y {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    transition: 0.2s ease;
+    margin: 0 5px;
+}
+
+.btn-a11y:hover { color: white; filter: brightness(1.05); }
+
+.btn-a11y.outline {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.btn-a11y.outline:hover {
+    background: rgba(34, 197, 94, 0.16);
+    color: #16a34a;
+}
+
+.updated-note {
+    text-align: center;
+    font-size: 0.8rem;
+    opacity: 0.6;
+    margin-bottom: 0.5rem;
+}
+
+@media (max-width: 640px) {
+    .a11y-hero h1 { font-size: 1.65rem; }
+    .a11y-card-body { padding-left: 1.25rem; }
+    .quick-links { grid-template-columns: repeat(2, 1fr); }
+    .hero-stats { gap: 1.25rem; }
 }
 </style>
 </head>
-<body>
-<!-- Back Button -->
-    <a href="user_dashboard.php" class="back-btn ms-5 mt-5">
-        <i class="bi bi-arrow-left"></i>
-    </a>
-<div class="page-wrapper">
 
-    
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
 
-    <!-- Hero -->
-    <div class="hero-card">
+<a href="user_dashboard.php" class="back-btn ms-4 mt-4">
+    <i class="bi bi-arrow-left"></i>
+</a>
 
-        <span class="hero-badge">
-            <i class="bi bi-universal-access"></i>
-            Inclusive Access
-        </span>
+<div class="a11y-page">
 
+    <section class="a11y-hero">
+        <span class="hero-badge"><i class="bi bi-universal-access"></i> Inclusive Access</span>
         <h1>Accessibility Statement</h1>
-
         <p>
-            Community Connect is committed to ensuring that our platform is
-            accessible to all users, including individuals with disabilities.
-            We continually work to improve usability, accessibility, and
-            inclusiveness across our website and services.
+            Community Connect is committed to ensuring our platform is accessible
+            to all users, including individuals with disabilities. We continually
+            work to improve usability, accessibility, and inclusiveness.
         </p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <strong><?= count($sections) ?></strong>
+                <span>Statement sections</span>
+            </div>
+            <div class="hero-stat">
+                <strong>2</strong>
+                <span>Display themes</span>
+            </div>
+        </div>
+    </section>
 
+    <div class="intro-strip">
+        <i class="bi bi-heart"></i>
+        <div>
+            Community Connect is dedicated to creating a welcoming, inclusive,
+            and accessible digital experience for all users. We value diversity
+            and continually strive to improve accessibility across our platform.
+        </div>
     </div>
 
-    <!-- Main Content -->
-    <div class="access-card">
-
-        <div class="access-section">
-            <div class="section-icon">
-                <i class="bi bi-people"></i>
+    <div class="search-panel">
+        <div class="search-panel-label">
+            <i class="bi bi-search"></i> Search statement
+        </div>
+        <div class="search-toolbar">
+            <div class="search-field">
+                <i class="bi bi-search"></i>
+                <input type="text"
+                       id="a11ySearch"
+                       placeholder="Search by topic, e.g. keyboard, visual, feedback..."
+                       autocomplete="off">
+                <i class="bi bi-x-circle clear-search" id="clearSearch" title="Clear search"></i>
             </div>
-
-            <h4>Our Commitment</h4>
-
-            <p>
-                We believe that everyone should have equal access to
-                information, services, and opportunities provided through
-                Community Connect. Our goal is to create an inclusive
-                digital environment that can be used by as many people
-                as possible regardless of ability.
-            </p>
         </div>
-
-        <div class="access-section">
-            <div class="section-icon">
-                <i class="bi bi-check2-circle"></i>
-            </div>
-
-            <h4>Accessibility Features</h4>
-
-            <p>
-                Community Connect includes accessibility-focused features
-                designed to improve the user experience.
-            </p>
-
-            <ul>
-                <li>Responsive layouts for mobile and desktop devices.</li>
-                <li>Clear navigation and consistent page structure.</li>
-                <li>Readable typography and adequate spacing.</li>
-                <li>Keyboard-accessible navigation where possible.</li>
-                <li>High-contrast design elements for improved visibility.</li>
-                <li>Meaningful labels for forms and interactive elements.</li>
-            </ul>
-        </div>
-
-        <div class="access-section">
-            <div class="section-icon">
-                <i class="bi bi-keyboard"></i>
-            </div>
-
-            <h4>Keyboard Accessibility</h4>
-
-            <p>
-                We strive to ensure that essential functions of the platform
-                can be accessed using only a keyboard. Users should be able
-                to navigate forms, menus, and buttons without relying solely
-                on a mouse or touch device.
-            </p>
-        </div>
-
-        <div class="access-section">
-            <div class="section-icon">
-                <i class="bi bi-eye"></i>
-            </div>
-
-            <h4>Visual Accessibility</h4>
-
-            <p>
-                Our interface is designed with readability in mind. We aim
-                to maintain sufficient colour contrast, scalable layouts,
-                and clear visual indicators to help users interact with
-                content effectively.
-            </p>
-        </div>
-
-        <div class="access-section">
-            <div class="section-icon">
-                <i class="bi bi-tools"></i>
-            </div>
-
-            <h4>Continuous Improvement</h4>
-
-            <p>
-                Accessibility is an ongoing effort. We regularly review our
-                platform and identify opportunities to improve accessibility,
-                usability, and compatibility with assistive technologies.
-            </p>
-        </div>
-
-        <div class="access-section">
-            <div class="section-icon">
-                <i class="bi bi-chat-dots"></i>
-            </div>
-
-            <h4>Feedback and Assistance</h4>
-
-            <p>
-                If you encounter any accessibility barriers while using
-                Community Connect, or if you have suggestions on how we
-                can improve accessibility, please contact our support team.
-            </p>
-
-            <p>
-                Your feedback helps us make Community Connect more inclusive
-                and accessible for everyone.
-            </p>
-        </div>
-
-        <div class="highlight-box">
-            <h5>
-                <i class="bi bi-heart me-2"></i>
-                Accessibility Matters
-            </h5>
-
-            <p class="mb-0">
-                Community Connect is dedicated to creating a welcoming,
-                inclusive, and accessible digital experience for all users.
-                We value diversity and continually strive to improve
-                accessibility across our platform.
-            </p>
-        </div>
-
     </div>
 
-    <div class="footer-note">
-        Last Updated: <?= date('d F Y') ?>
+    <div class="filter-bar" id="filterBar">
+        <?php foreach ($categories as $key => $label): ?>
+            <button type="button"
+                    class="filter-btn <?= $key === 'all' ? 'active' : '' ?>"
+                    data-filter="<?= htmlspecialchars($key) ?>">
+                <?= htmlspecialchars($label) ?>
+                <span class="filter-count"><?= (int) $counts[$key] ?></span>
+            </button>
+        <?php endforeach; ?>
     </div>
+
+    <div class="a11y-list" id="a11yList">
+        <?php foreach ($sections as $i => $section):
+            $searchText = strtolower($section['title']);
+            if (!empty($section['intro'])) {
+                $searchText .= ' ' . strtolower($section['intro']);
+            }
+            if (!empty($section['points'])) {
+                $searchText .= ' ' . strtolower(implode(' ', $section['points']));
+            }
+            if (!empty($section['paragraphs'])) {
+                $searchText .= ' ' . strtolower(implode(' ', $section['paragraphs']));
+            }
+        ?>
+            <article class="a11y-card"
+                     id="a11y-card-<?= $i ?>"
+                     data-category="<?= htmlspecialchars($section['category']) ?>"
+                     data-search="<?= htmlspecialchars($searchText) ?>">
+
+                <div class="a11y-card-head">
+                    <span class="a11y-num"><?= (int) $section['num'] ?></span>
+                    <span class="a11y-icon"><i class="bi <?= htmlspecialchars($section['icon']) ?>"></i></span>
+                    <h2><?= htmlspecialchars($section['title']) ?></h2>
+                </div>
+
+                <div class="a11y-card-body">
+                    <?php if (!empty($section['intro'])): ?>
+                        <p><?= htmlspecialchars($section['intro']) ?></p>
+                    <?php endif; ?>
+
+                    <?php if (!empty($section['points'])): ?>
+                        <ul>
+                            <?php foreach ($section['points'] as $point): ?>
+                                <li><?= htmlspecialchars($point) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+
+                    <?php if (!empty($section['paragraphs'])): ?>
+                        <?php foreach ($section['paragraphs'] as $para): ?>
+                            <p><?= htmlspecialchars($para) ?></p>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+            </article>
+        <?php endforeach; ?>
+    </div>
+
+    <div class="no-results" id="noResults">
+        <i class="bi bi-search fs-3 d-block mb-2" style="color:#22c55e;"></i>
+        <h5>No matching sections</h5>
+        <p>Try a different keyword or category, or browse all sections above.</p>
+    </div>
+
+    <div class="quick-links">
+        <?php foreach ($quickLinks as $link): ?>
+            <a href="<?= htmlspecialchars($link['link']) ?>" class="quick-link">
+                <i class="bi <?= htmlspecialchars($link['icon']) ?>"></i>
+                <span><?= htmlspecialchars($link['label']) ?></span>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
+    <section class="a11y-cta">
+        <h2>Found an accessibility barrier?</h2>
+        <p>
+            If you have difficulty using any part of Community Connect,
+            let us know so we can investigate and improve the experience.
+        </p>
+        <a href="contact_us.php" class="btn-a11y">
+            <i class="bi bi-envelope"></i> Report an Issue
+        </a>
+        <a href="user_feedback.php" class="btn-a11y outline">
+            <i class="bi bi-chat-dots"></i> Send Feedback
+        </a>
+    </section>
+
+    <p class="updated-note">Last updated: <?= date('d F Y') ?></p>
 
 </div>
+
+<?php include "../includes/footer.php"; ?>
+
+<script>
+(function () {
+    const searchInput = document.getElementById('a11ySearch');
+    const clearBtn = document.getElementById('clearSearch');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.a11y-card');
+    const noResults = document.getElementById('noResults');
+
+    let activeFilter = 'all';
+
+    function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        clearBtn.style.display = query ? 'block' : 'none';
+
+        let visible = 0;
+
+        cards.forEach(function (card) {
+            const matchCategory = activeFilter === 'all' || card.dataset.category === activeFilter;
+            const matchSearch = !query || card.dataset.search.includes(query);
+            const show = matchCategory && matchSearch;
+
+            card.classList.toggle('hidden', !show);
+            if (show) visible++;
+        });
+
+        noResults.classList.toggle('show', visible === 0);
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+
+    clearBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        applyFilters();
+        searchInput.focus();
+    });
+
+    filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            filterBtns.forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            activeFilter = btn.dataset.filter;
+            applyFilters();
+        });
+    });
+})();
+</script>
 
 </body>
 </html>

@@ -1,0 +1,106 @@
+/**
+ * App page shell inside .main-content — matches user-side layout.
+ */
+
+.main-content .page-wrap {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 52px 24px 40px;
+    box-sizing: border-box;
+}
+
+.main-content .page-wrap.narrow {
+    max-width: 560px;
+}
+
+.main-content .profile-wrap {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 52px 24px 40px;
+    box-sizing: border-box;
+}
+
+.main-content .settings-page {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 52px 24px 40px;
+    box-sizing: border-box;
+}
+
+.main-content .page-header,
+.main-content .page-head,
+.main-content .top-bar,
+body.no-sidebar > .page-wrap .page-header,
+body.no-sidebar > .page-wrap .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.main-content .page-header h1,
+.main-content .page-head h1,
+body.no-sidebar > .page-wrap .page-header h1,
+body.no-sidebar > .page-wrap .page-head h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.85rem;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+}
+
+.main-content .page-header p,
+.main-content .page-head p,
+body.no-sidebar > .page-wrap .page-header p,
+body.no-sidebar > .page-wrap .page-head p {
+    margin: 0;
+    font-size: 0.92rem;
+    opacity: 0.7;
+    max-width: 36rem;
+}
+
+.main-content .top-bar {
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.main-content .top-bar h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    font-family: var(--font-display);
+    margin: 4px 0 0;
+    letter-spacing: -0.02em;
+}
+
+.main-content .top-greeting {
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+.main-content .header-actions,
+.main-content .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 576px) {
+    .main-content .page-wrap,
+    .main-content .profile-wrap,
+    .main-content .settings-page,
+    body.no-sidebar > .page-wrap,
+    body.no-sidebar > .page-wrap.narrow,
+    body.no-sidebar > .settings-page {
+        padding: 48px 20px 40px;
+    }
+
+    body.no-sidebar > .page-wrap > .back-btn {
+        margin-bottom: 24px;
+    }
+}

@@ -93,7 +93,7 @@ if (isset($_POST['register'])) {
 
 <title>Register - Community Connect</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
@@ -241,7 +241,7 @@ body.fade-out{
     font-size:3rem;
     font-weight:700;
     margin-bottom:15px;
-    font-family:'Pacifico', cursive; 
+    font-family:'Outfit', sans-serif; 
 }
 
 .tagline{
@@ -271,7 +271,7 @@ body.fade-out{
     font-size:2rem;
     font-weight:700;
     color:#0f172a;
-    font-family:'Pacifico', cursive; 
+    font-family:'Outfit', sans-serif; 
 }
 
 .form-subtitle{

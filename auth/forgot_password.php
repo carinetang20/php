@@ -1,4 +1,5 @@
 <?php
+session_start();
 include "../db.php";
 
 $success = "";
@@ -35,7 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $stmt->bind_param("sss", $email, $token, $expires);
             $stmt->execute();
 
-            $resetlink = "http://localhost/communityconnect/auth/reset_password.php?token=$token";
+            $resetlink = BASE_URL . '/auth/reset_password.php?token=' . urlencode($token);
 
             $subject = "Community Connect Password Reset";
 
@@ -73,7 +74,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 <title>Forgot Password | Community Connect</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
@@ -198,7 +199,7 @@ body{
 }
 
 h3{
-    font-family:'Pacifico', cursive;
+    font-family:'Outfit', sans-serif;
     color:black;
     text-shadow:0 0 10px rgba(52,211,153,0.5);
 }
@@ -289,11 +290,39 @@ a:hover{
     text-decoration:underline;
 }
 
+.back-btn{
+    width:50px;
+    height:50px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:16px;
+    text-decoration:none;
+    font-size:1.2rem;
+    transition:0.3s ease;
+    position:fixed;
+    top:24px;
+    left:24px;
+    z-index:10;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(34,197,94,0.25);
+    color:white;
+}
+
+.back-btn:hover{
+    background:linear-gradient(135deg,#22c55e,#14b8a6);
+    color:white;
+}
+
 </style>
 
 </head>
 
 <body>
+
+<a href="login.php" class="back-btn">
+    <i class="bi bi-arrow-left"></i>
+</a>
 
 <div class="glow1"></div>
 <div class="glow2"></div>
@@ -333,10 +362,6 @@ a:hover{
         <button type="submit" class="btn btn-primary w-100">
             Send Reset Link
         </button>
-
-        <div class="text-center mt-3">
-            <a href="login.php">Back to Login</a>
-        </div>
 
     </form>
 

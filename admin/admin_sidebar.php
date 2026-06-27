@@ -1,28 +1,9 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-include "../db.php";
-include "../includes/header.php";
-include "../includes/theme.php";
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
 $current_page = basename($_SERVER['PHP_SELF']);
-$user_id = $_SESSION['user_id'] ?? 0;
-$theme = getTheme($conn, $user_id);
+$theme = $theme ?? 'light';
 ?>
 
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Sidebar</title>
 <style>
-
 .sidebar {
     width: 260px;
     height: 100vh;
@@ -34,7 +15,6 @@ $theme = getTheme($conn, $user_id);
     display: flex;
     flex-direction: column;
     transition: transform .3s ease;
-    isolation: isolate; /* prevents backdrop-filter from leaking into children */
 }
 
 .sidebar.closed {
@@ -55,9 +35,9 @@ $theme = getTheme($conn, $user_id);
     margin-left: 260px;
     width: calc(100% - 260px);
     min-height: 100vh;
-    padding: 0 25px;
+    padding: 0 25px 40px;
     overflow-x: hidden;
-    transition: .3s ease;
+    transition: margin-left 0.3s ease, width 0.3s ease;
 }
 
 .main-content.full {
@@ -65,28 +45,26 @@ $theme = getTheme($conn, $user_id);
     width: 100%;
 }
 
-/* ── Dark theme sidebar ── */
 .dark-theme .sidebar {
-    background: rgba(15,23,42,0.95); /* more opaque — stops blur bleed */
-    border-right: 1px solid rgba(34,197,94,0.20);
-    box-shadow: 10px 0 40px rgba(0,0,0,0.35);
+    background: rgba(15, 23, 42, 0.72);
+    border-right: 1px solid rgba(34, 197, 94, 0.20);
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.35);
     color: white;
 }
 
-/* ── Light theme sidebar ── */
 .light-theme .sidebar {
-    background: rgba(255,255,255,0.97); /* nearly solid — stops blur bleed */
-    border-right: 1px solid rgba(16,185,129,0.18);
-    box-shadow: 10px 0 40px rgba(0,0,0,0.08);
+    background: rgba(255, 255, 255, 0.82);
+    border-right: 1px solid rgba(16, 185, 129, 0.18);
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.08);
     color: #0f172a;
 }
 
-/* Brand */
 .sidebar .navbar-brand {
     font-size: 1.4rem;
     font-weight: 800;
     padding-left: 20px;
-    font-family: 'Pacifico', cursive;
+    font-family: var(--font-display);
+    font-weight: 800;
     color: inherit;
     text-decoration: none;
     display: block;
@@ -99,40 +77,34 @@ $theme = getTheme($conn, $user_id);
     color: transparent;
 }
 
-/* Nav links — NO backdrop-filter, clean solid backgrounds */
 .sidebar .nav-link {
-    margin: 4px 15px;
+    margin: 8px 15px;
     padding: 12px 16px;
     border-radius: 14px;
     font-weight: 600;
     color: inherit;
-    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    transition: 0.25s ease;
     display: flex;
     align-items: center;
     gap: 10px;
     text-decoration: none;
-    backdrop-filter: none;         /* explicitly kill any inherited blur */
-    -webkit-backdrop-filter: none;
-    background: transparent;
 }
 
 .dark-theme .sidebar .nav-link:hover {
-    background: rgba(34,197,94,0.15); /* solid-ish, no blur */
+    background: rgba(34, 197, 94, 0.15);
     transform: translateX(5px);
     color: #22c55e;
 }
 
 .light-theme .sidebar .nav-link:hover {
-    background: rgba(16,185,129,0.12);
+    background: rgba(16, 185, 129, 0.10);
     transform: translateX(5px);
-    color: #16a34a;
+    color: #22c55e;
 }
 
 .sidebar .nav-link.active {
     background: linear-gradient(135deg, #22c55e, #14b8a6);
     color: white !important;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
 }
 
 .sidebar .nav-link i {
@@ -140,7 +112,6 @@ $theme = getTheme($conn, $user_id);
     flex-shrink: 0;
 }
 
-/* ── Toggle button ── */
 .sidebar-toggle {
     position: fixed;
     top: 18px;
@@ -156,30 +127,29 @@ $theme = getTheme($conn, $user_id);
     transition: 0.25s ease;
     border: none;
     outline: none;
+    backdrop-filter: blur(14px);
 }
 
 .dark-theme .sidebar-toggle {
-    background: rgba(15,23,42,0.95);
-    border: 1px solid rgba(34,197,94,0.20);
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(34, 197, 94, 0.20);
     color: white;
 }
 
 .light-theme .sidebar-toggle {
-    background: rgba(255,255,255,0.97);
-    border: 1px solid rgba(16,185,129,0.18);
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(16, 185, 129, 0.18);
     color: #0f172a;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
 }
 
 .sidebar-toggle:hover {
     transform: translateY(-2px);
 }
 
-/* ── Overlay ── */
 .overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.35);
+    background: rgba(0, 0, 0, 0.35);
     opacity: 0;
     visibility: hidden;
     transition: 0.3s ease;
@@ -190,11 +160,7 @@ $theme = getTheme($conn, $user_id);
     opacity: 1;
     visibility: visible;
 }
-
 </style>
-</head>
-
-<body class="<?= $theme ?>-theme">
 
 <button class="sidebar-toggle" onclick="toggleSidebar()">
     <i class="bi bi-layout-sidebar-inset"></i>
@@ -202,8 +168,8 @@ $theme = getTheme($conn, $user_id);
 
 <div class="sidebar" id="sidebar">
 
-    <div class="px-3 mb-3 mt-5">
-        <a class="navbar-brand" href="#">
+    <div class="position-relative mb-4 py-2">
+        <a class="navbar-brand d-block mt-5 pe-4" href="#">
             Community <span>Connect</span>
         </a>
     </div>
@@ -212,7 +178,7 @@ $theme = getTheme($conn, $user_id);
 
         <li>
             <a href="admin_dashboard.php"
-               class="nav-link <?= $current_page == 'admin_dashboard.php' ? 'active' : '' ?>">
+               class="nav-link <?= $current_page === 'admin_dashboard.php' ? 'active' : '' ?>">
                 <i class="bi bi-house-door"></i>
                 Dashboard
             </a>
@@ -220,7 +186,7 @@ $theme = getTheme($conn, $user_id);
 
         <li>
             <a href="manage_services.php"
-               class="nav-link <?= $current_page == 'manage_services.php' ? 'active' : '' ?>">
+               class="nav-link <?= $current_page === 'manage_services.php' ? 'active' : '' ?>">
                 <i class="bi bi-tools"></i>
                 Manage Services
             </a>
@@ -228,7 +194,7 @@ $theme = getTheme($conn, $user_id);
 
         <li>
             <a href="manage_requests.php"
-               class="nav-link <?= $current_page == 'manage_requests.php' ? 'active' : '' ?>">
+               class="nav-link <?= $current_page === 'manage_requests.php' ? 'active' : '' ?>">
                 <i class="bi bi-people"></i>
                 Manage Requests
             </a>
@@ -236,7 +202,7 @@ $theme = getTheme($conn, $user_id);
 
         <li>
             <a href="view_feedback.php"
-               class="nav-link <?= $current_page == 'view_feedback.php' ? 'active' : '' ?>">
+               class="nav-link <?= $current_page === 'view_feedback.php' ? 'active' : '' ?>">
                 <i class="bi bi-chat-left-text"></i>
                 Feedback
             </a>
@@ -244,7 +210,7 @@ $theme = getTheme($conn, $user_id);
 
         <li>
             <a href="admin_profile.php"
-               class="nav-link <?= $current_page == 'admin_profile.php' ? 'active' : '' ?>">
+               class="nav-link <?= $current_page === 'admin_profile.php' ? 'active' : '' ?>">
                 <i class="bi bi-person"></i>
                 Profile
             </a>
@@ -274,10 +240,10 @@ $theme = getTheme($conn, $user_id);
 
 <script>
 function toggleSidebar() {
-    document.getElementById("sidebar").classList.toggle("closed");
-    document.querySelector(".main-content").classList.toggle("full");
+    document.getElementById('sidebar').classList.toggle('closed');
+    const main = document.querySelector('.main-content');
+    if (main) {
+        main.classList.toggle('full');
+    }
 }
 </script>
-
-</body>
-</html>

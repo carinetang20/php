@@ -1,353 +1,262 @@
+<?php
+if (!function_exists('footerLink')) {
+    function footerLink(string $page): string
+    {
+        $scriptDir = dirname($_SERVER['SCRIPT_NAME'] ?? '');
+
+        if (strpos($scriptDir, '/admin') !== false || strpos($scriptDir, '/auth') !== false) {
+            return '../user/' . ltrim($page, '/');
+        }
+
+        return ltrim($page, '/');
+    }
+}
+?>
+
 <style>
-
-
-.footer{
-    margin-top:80px;
-    padding:60px 0 30px; 
-    position:relative;
-    overflow:hidden;
-    margin-left: 260px;
+.site-footer {
     width: 100%;
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    transition: .3s ease;
-    backdrop-filter:blur(20px);
-    -webkit-backdrop-filter:blur(20px);
-    border-top:1px solid rgba(255,255,255,0.08);
+    margin-top: 3rem;
+    border-top: 1px solid transparent;
+    box-sizing: border-box;
 }
-.main-content.full + .footer{
-    margin-left:0;
-    width:100vw;
+
+/* Full bleed inside main-content (counters sidebar layout padding) */
+.main-content > .site-footer {
+    margin-left: -25px;
+    margin-right: -25px;
+    width: calc(100% + 50px);
 }
-@media (max-width: 768px) {
-    .footer {
-        margin-left: 0;
-        width: 100%;
+
+.dark-theme .site-footer {
+    border-top-color: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.light-theme .site-footer {
+    border-top-color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.site-footer-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 2.5rem 2rem 1.5rem;
+    box-sizing: border-box;
+}
+
+.site-footer-top {
+    display: grid;
+    grid-template-columns: 1.2fr 2fr;
+    gap: 2.5rem;
+    margin-bottom: 2rem;
+}
+
+.site-footer-brand .brand-name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem;
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.site-footer-brand p {
+    margin: 0;
+    max-width: 320px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.dark-theme .site-footer-brand p { color: #94a3b8; }
+.light-theme .site-footer-brand p { color: #64748b; }
+
+.site-footer-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.site-footer-col h6 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 0.85rem;
+}
+
+.dark-theme .site-footer-col h6 { color: #e2e8f0; }
+.light-theme .site-footer-col h6 { color: #0f172a; }
+
+.site-footer-col a {
+    display: block;
+    font-size: 0.88rem;
+    text-decoration: none;
+    margin-bottom: 0.55rem;
+    transition: color 0.15s ease;
+}
+
+.dark-theme .site-footer-col a { color: #94a3b8; }
+.light-theme .site-footer-col a { color: #64748b; }
+
+.site-footer-col a:hover { color: #22c55e; }
+
+.site-footer-divider {
+    height: 1px;
+    margin-bottom: 1.25rem;
+}
+
+.dark-theme .site-footer-divider { background: rgba(255, 255, 255, 0.08); }
+.light-theme .site-footer-divider { background: #e2e8f0; }
+
+.site-footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.site-footer-copy {
+    font-size: 0.82rem;
+}
+
+.dark-theme .site-footer-copy { color: #64748b; }
+.light-theme .site-footer-copy { color: #94a3b8; }
+
+.site-footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.site-footer-legal a {
+    font-size: 0.82rem;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.dark-theme .site-footer-legal a { color: #94a3b8; }
+.light-theme .site-footer-legal a { color: #64748b; }
+
+.site-footer-legal a:hover { color: #22c55e; }
+
+.site-footer-social {
+    display: flex;
+    gap: 8px;
+}
+
+.site-footer-social a {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: 0.2s ease;
+}
+
+.dark-theme .site-footer-social a {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+}
+
+.light-theme .site-footer-social a {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+}
+
+.site-footer-social a:hover {
+    color: #ffffff;
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    border-color: transparent;
+}
+
+@media (max-width: 992px) {
+    .site-footer-top {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+    }
+
+    .site-footer-nav {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
-
-
-
-
-
-.footer-container{
-     width:100%;
-    padding:40px 30px;
-    box-sizing:border-box;
-}
-.footer .container{
-    max-width:none;
-    width:100%;
-}
-
-
-.footer-grid{
-    display:grid;
-    grid-template-columns:
-    repeat(auto-fit,minmax(180px,1fr));
-
-    gap:40px;
-
-    margin-bottom:50px;
-}
-
-.footer-column h5{
-    font-size:1.1rem;
-    font-weight:700;
-    margin-bottom:18px;
-}
-
-.footer-column a{
-    display:block;
-
-    margin-bottom:12px;
-
-    text-decoration:none;
-
-    transition:.3s ease;}
-
-.footer-column a:hover{
-    color:#22c55e;
-    transform:translateX(4px);
-}
-
-
-.footer-social{
-    display:flex;
-    align-items:center;
-    gap:20px;
-
-    margin:40px 0;
-}
-
-.footer-social .line{
-    flex:1;
-    height:1px;
-}
-
-.social-icons{
-    display:flex;
-    gap:14px;
-}
-
-.social-icons a{
-    width:50px;
-    height:50px;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    border-radius:16px;
-
-    text-decoration:none;
-
-    transition:.35s ease;
-}
-
-.social-icons a i{
-    font-size:1.2rem;
-}
-
-.social-icons a:hover{
-    transform:translateY(-5px) scale(1.05);
-
-    background:
-    linear-gradient(
-        135deg,
-        #22c55e,
-        #14b8a6
-    );
-
-    color:white;
-}
-
-
-.footer-logo{
-    text-align:center;
-    margin-bottom:40px;
-}
-
-.footer-logo i{
-    font-size:3rem;
-    color:#22c55e;
-}
-
-.footer-logo h3{
-    margin-top:12px;
-    font-weight:800;
-}
-h3{
-    font-family:'Pacifico', cursive; 
-}
-
-.footer-logo p{
-    max-width:600px;
-    margin:15px auto 0;
-    line-height:1.8;
-}
-
-
-.footer-bottom{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:20px;
-
-    flex-wrap:wrap;
-
-    padding-top:25px;
-}
-
-.footer-links{
-    display:flex;
-    gap:20px;
-    flex-wrap:wrap;
-}
-
-.footer-links a{
-    text-decoration:none;
-    transition:.3s;
-}
-
-.footer-links a:hover{
-    color:#22c55e;
-}
-
-
-.dark-theme .footer{
-    background:rgba(255,255,255,0.04);
-
-    border:1px solid rgba(255,255,255,0.08);
-
-    box-shadow:
-    0 20px 50px rgba(0,0,0,.35);
-}
-
-.dark-theme .footer-column h5,
-.dark-theme .footer-logo h3,
-.dark-theme .footer-bottom span{
-    color:white;
-}
-
-.dark-theme .footer-column a,
-.dark-theme .footer-links a,
-.dark-theme .footer-logo p{
-    color:rgba(255,255,255,.75);
-}
-
-.dark-theme .footer-social .line{
-    background:rgba(255,255,255,.08);
-}
-
-.dark-theme .social-icons a{
-    background:rgba(255,255,255,.05);
-
-    border:1px solid rgba(255,255,255,.08);
-
-    color:white;
-}
-
-
-.light-theme .footer{
-    background:rgba(255,255,255,.75);
-
-    border:1px solid rgba(15,23,42,.06);
-
-    box-shadow:
-    0 20px 50px rgba(15,23,42,.08);
-}
-
-.light-theme .footer-column h5,
-.light-theme .footer-logo h3,
-.light-theme .footer-bottom span{
-    color:#0f172a;
-}
-
-.light-theme .footer-column a,
-.light-theme .footer-links a,
-.light-theme .footer-logo p{
-    color:#475569;
-}
-
-.light-theme .footer-social .line{
-    background:rgba(15,23,42,.08);
-}
-
-.light-theme .social-icons a{
-    background:white;
-
-    border:1px solid rgba(15,23,42,.06);
-
-    color:#0f172a;
-
-    box-shadow:
-    0 10px 25px rgba(15,23,42,.05);
-}
-
-
-@media(max-width:768px){
-
-    .footer{
-        padding:50px 20px 25px;
+@media (max-width: 576px) {
+    .site-footer-nav {
+        grid-template-columns: 1fr;
     }
 
-    .footer-grid{
-        grid-template-columns:1fr 1fr;
-    }
-
-    .footer-social{
-        flex-direction:column;
-    }
-
-    .footer-social .line{
-        width:100%;
-    }
-
-    .footer-bottom{
-        flex-direction:column;
-        text-align:center;
-    }
-
-    .footer-links{
-        justify-content:center;
+    .site-footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }
-
-@media(max-width:576px){
-
-    .footer-grid{
-        grid-template-columns:1fr;
-        text-align:center;
-    }
-
-    .footer-column a:hover{
-        transform:none;
-    }
-}
-
 </style>
 
-    <footer class="footer">
+<footer class="site-footer">
+    <div class="site-footer-inner">
 
-    <div class="footer-container">
-
-        <div class="footer-grid"> 
-
-            <div class="footer-column">
-                <h5>Resources</h5>
-                <a href="../user/community_news.php">Community News</a>
-                <a href="../user/support_centre.php">Support Centre</a>
-                <a href="../user/faq.php">FAQs</a>
-                <a href="../user/community_guidelines.php">Guidelines</a>
+        <div class="site-footer-top">
+            <div class="site-footer-brand">
+                <p class="brand-name">Community Connect</p>
+                <p>Building stronger communities through volunteering, local programmes, and meaningful engagement.</p>
             </div>
 
-            <div class="footer-column">
-                <h5>Company</h5>
-                <a href="../user/about.php">About Us</a>
-                <a href="../user/our_team.php">Our Team</a>
-                <a href="../user/contact_us.php">Contact Us</a>
+            <div class="site-footer-nav">
+                <div class="site-footer-col">
+                    <h6>Resources</h6>
+                    <a href="<?= htmlspecialchars(footerLink('community_news.php')) ?>">Community News</a>
+                    <a href="<?= htmlspecialchars(footerLink('support_centre.php')) ?>">Support Centre</a>
+                    <a href="<?= htmlspecialchars(footerLink('faq.php')) ?>">FAQs</a>
+                    <a href="<?= htmlspecialchars(footerLink('community_guidelines.php')) ?>">Guidelines</a>
+                </div>
+
+                <div class="site-footer-col">
+                    <h6>Company</h6>
+                    <a href="<?= htmlspecialchars(footerLink('about.php')) ?>">About Us</a>
+                    <a href="<?= htmlspecialchars(footerLink('our_team.php')) ?>">Our Team</a>
+                    <a href="<?= htmlspecialchars(footerLink('contact_us.php')) ?>">Contact Us</a>
+                    <a href="<?= htmlspecialchars(footerLink('services.php')) ?>">Services</a>
+                </div>
+
+                <div class="site-footer-col">
+                    <h6>Get Involved</h6>
+                    <a href="<?= htmlspecialchars(footerLink('donate.php')) ?>">Donate</a>
+                    <a href="<?= htmlspecialchars(footerLink('fundraising.php')) ?>">Fundraising</a>
+                    <a href="<?= htmlspecialchars(footerLink('new_programme.php')) ?>">New Programme</a>
+                    <a href="<?= htmlspecialchars(footerLink('digital_skills.php')) ?>">Digital Skills</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="site-footer-divider"></div>
+
+        <div class="site-footer-bottom">
+            <span class="site-footer-copy">&copy; <?= date('Y') ?> Community Connect. All rights reserved.</span>
+
+            <div class="site-footer-legal">
+                <a href="<?= htmlspecialchars(footerLink('privacy_policy.php')) ?>">Privacy</a>
+                <a href="<?= htmlspecialchars(footerLink('terms_conditions.php')) ?>">Terms</a>
+                <a href="<?= htmlspecialchars(footerLink('accessibility.php')) ?>">Accessibility</a>
+                <a href="<?= htmlspecialchars(footerLink('cookies.php')) ?>">Cookies</a>
             </div>
 
-        </div>
-
-        <div class="footer-social">
-            <div class="line"></div>
-
-            <div class="social-icons">
-                <a href="https://facebook.com/"><i class="bi bi-facebook"></i></a>
-                <a href="https://www.instagram.com/"><i class="bi bi-instagram"></i></a>
-                <a href="https://www.youtube.com/"><i class="bi bi-youtube"></i></a>
-                <a href="https://twitter.com/"><i class="bi bi-twitter-x"></i></a>
-                <a href="https://www.linkedin.com/"><i class="bi bi-linkedin"></i></a>
-                <a href="https://www.tiktok.com/"><i class="bi bi-tiktok"></i></a>
-            </div>
-
-            <div class="line"></div>
-        </div>
-
-        <div class="footer-logo">
-            <i class="bi bi-people"></i>
-            <h3>Community Connect</h3>
-            <p>
-                Building stronger communities through services,
-                volunteering and local engagement.
-            </p>
-        </div>
-
-        <div class="footer-bottom">
-            <span>© <?php echo date('Y'); ?> Community Connect</span>
-
-            <div class="footer-links">
-                <a href="../user/privacy_policy.php">Privacy Policy</a>
-                <a href="../user/terms_conditions.php">Terms & Conditions</a>
-                <a href="../user/accessibility.php">Accessibility</a>
-                <a href="../user/cookies.php">Cookies</a>
+            <div class="site-footer-social">
+                <a href="https://facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                <a href="https://twitter.com/" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="bi bi-twitter-x"></i></a>
             </div>
         </div>
 
     </div>
-
 </footer>

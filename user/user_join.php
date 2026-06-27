@@ -2,13 +2,11 @@
 session_start();
 
 include "../db.php";
+include "../includes/auth.php";
+requireLogin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
-    exit();
-}
-
 $user_id = $_SESSION['user_id'];
 
 $theme = getTheme($conn, $user_id);
@@ -249,7 +247,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 .title{
     font-size:2rem;
     font-weight:700;
-    font-family:'Pacifico', cursive; 
+    font-family:'Outfit', sans-serif; 
 }
 
 .dark-theme .title{
@@ -439,7 +437,7 @@ input[type="radio"]{
 
 <body class="<?= $theme ?>-theme">
 
-<a href="services.php" class="back-btn ms-5 mt-5">
+<a href="services.php" class="back-btn ms-4 mt-4">
     <i class="bi bi-arrow-left"></i>
 </a>
 

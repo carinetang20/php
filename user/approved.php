@@ -1,13 +1,11 @@
 <?php
 session_start();
 include "../db.php";
+include "../includes/auth.php";
+requireLogin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
-
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 
@@ -54,7 +52,7 @@ $result = $query->get_result();
 .title{
     font-size:2rem;
     font-weight:800;
-    font-family:'Pacifico', cursive; 
+    font-family:'Outfit', sans-serif; 
     
 }
 
@@ -194,7 +192,7 @@ $result = $query->get_result();
 </head>
 
 <body class="<?= htmlspecialchars(trim($theme)) ?>-theme">
-<a href="user_dashboard.php" class="back-btn ms-5 mt-5">
+<a href="user_dashboard.php" class="back-btn ms-4 mt-4">
             <i class="bi bi-arrow-left"></i>
         </a>
 <div class="container py-5">

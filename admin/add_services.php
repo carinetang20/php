@@ -1,40 +1,40 @@
 <?php
 session_start();
 
-include "config.php";
+include "../db.php";
+include "../includes/auth.php";
+requireAdmin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
-
-if (!isset($_SESSION['user_id'])) {
-    die("Not logged in");
-}
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 
 if (isset($_POST['submit'])) {
+    $title = trim($_POST['title'] ?? '');
+    $desc = trim($_POST['description'] ?? '');
+    $location = trim($_POST['location'] ?? '');
+    $date = $_POST['date'] ?? '';
+    $starttime = $_POST['start_time'] ?? '';
+    $endtime = $_POST['end_time'] ?? '';
+    $slots = (int) ($_POST['slots_available'] ?? 0);
+    $category = trim($_POST['category'] ?? '');
+    $image = 'uploads/default.jpg';
 
-    $title = $_POST['title'];
-    $desc = $_POST['description'];
-    $location = $_POST['location'];
-    $date = $_POST['date'];
-
-    $stmt = $conn->prepare("
-        INSERT INTO programs (title, description, location, date)
-        VALUES (?, ?, ?, ?)
-    ");
-
-    $stmt->bind_param("ssss", $title, $desc, $location, $date);
+    $stmt = $conn->prepare(
+        'INSERT INTO services (title, description, location, event_date, start_time, end_time, slots_available, category, image, participants)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)'
+    );
+    $stmt->bind_param('ssssssiss', $title, $desc, $location, $date, $starttime, $endtime, $slots, $category, $image);
 
     if ($stmt->execute()) {
-        echo "<script>
-            alert('Service added successfully!');
-            window.location.href='manage_services.php';
-        </script>";
+        $_SESSION['success'] = 'Service added successfully!';
+        header('Location: manage_services.php');
         exit();
-    } else {
-        die("Insert failed: " . $stmt->error);
     }
+
+    die('Insert failed: ' . htmlspecialchars($stmt->error));
 }
 ?>
 
@@ -50,7 +50,7 @@ if (isset($_POST['submit'])) {
 
 .service-card{
     width:100%;
-    max-width:700px;
+    max-width:none;
 
     border-radius:28px;
     padding:40px;
@@ -108,7 +108,7 @@ if (isset($_POST['submit'])) {
     font-size:2rem;
     font-weight:800;
     margin-bottom:6px;
-    font-family:'Pacifico', cursive;
+    font-family:'Outfit', sans-serif;
 }
 
 .subtitle{
@@ -178,20 +178,21 @@ textarea{
 </style>
 </head>
 
-<body class="<?= htmlspecialchars($theme) ?>-theme">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<?php include 'admin_sidebar.php'; ?>
+<div class="main-content">
+<div class="page-wrap">
 
-<a href="manage_services.php" class="back-btn ms-5 mt-5">
-    <i class="bi bi-arrow-left"></i>
-</a>
-
-<div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="page-header">
+        <div>
+            <h1>Add Service</h1>
+            <p>Create a new community program or service</p>
+        </div>
+    </div>
 
     <div class="service-card">
 
         <div class="content">
-
-            <h1 class="title">Add Service</h1>
-            <p class="subtitle">Create a new community program or service</p>
 
             <form method="POST">
 
@@ -216,15 +217,15 @@ textarea{
                 </div>
                 <div class="mb-4">
                     <label class="form-label">Start Time</label>
-                    <input type="time" name="time" class="form-control" required>
+                    <input type="time" name="start_time" class="form-control" required>
                 </div>
                 <div class="mb-4">
                     <label class="form-label">End Time</label>
-                    <input type="time" name="time" class="form-control" required>
+                    <input type="time" name="end_time" class="form-control" required>
                 </div>
                 <div class="mb-4">
                     <label class="form-label">Slots Available</label>
-                    <input type="number" name="slots" min="1" class="form-control" required>
+                    <input type="number" name="slots_available" min="1" class="form-control" required>
                 </div>
                 <div class="mb-4">
                     <label class="form-label">Category</label>
@@ -248,6 +249,7 @@ textarea{
         </div>
     </div>
 
+</div>
 </div>
 
 </body>

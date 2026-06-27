@@ -1,46 +1,49 @@
 <?php
 session_start();
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-if (!isset($_SESSION['user_id'])){
-    header("Location: ../auth/login.php");
-    exit();
-}
 include "../db.php";
+include "../includes/auth.php";
+requireLogin();
+
 include "../includes/theme.php";
 include "../includes/header.php";
-include "user_sidebar.php";
+
 $user_id = $_SESSION['user_id'];
 $user_name = htmlspecialchars($_SESSION['name'] ?? 'User');
 $theme = getTheme($conn, $user_id);
+
 try {
     $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id = ?");
     $stmt->bind_param("i", $user_id);
     $stmt->execute();
     $totalRequests = $stmt->get_result()->fetch_assoc()['total'] ?? 0;
     $stmt->close();
+
     $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id = ? AND status = 'approved'");
     $stmt->bind_param("i", $user_id);
     $stmt->execute();
     $totalApproved = $stmt->get_result()->fetch_assoc()['total'] ?? 0;
     $stmt->close();
+
     $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id = ? AND status = 'pending'");
     $stmt->bind_param("i", $user_id);
     $stmt->execute();
     $totalPending = $stmt->get_result()->fetch_assoc()['total'] ?? 0;
     $stmt->close();
+
     $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id = ? AND status = 'rejected'");
     $stmt->bind_param("i", $user_id);
     $stmt->execute();
     $totalRejected = $stmt->get_result()->fetch_assoc()['total'] ?? 0;
     $stmt->close();
-    if ($totalRequests > 0){
-        $approvedPercent = ($totalApproved / $totalRequests) * 100;
-        $pendingPercent  = ($totalPending  / $totalRequests) * 100;
-        $rejectedPercent = ($totalRejected / $totalRequests) * 100;
+
+    if ($totalRequests > 0) {
+        $approvedPercent = round(($totalApproved / $totalRequests) * 100);
+        $pendingPercent  = round(($totalPending / $totalRequests) * 100);
+        $rejectedPercent = round(($totalRejected / $totalRequests) * 100);
     } else {
         $approvedPercent = $pendingPercent = $rejectedPercent = 0;
     }
+
     $stmt = $conn->prepare("
         SELECT s.*, r.status
         FROM requests r
@@ -54,691 +57,633 @@ try {
     $stmt->bind_param("i", $user_id);
     $stmt->execute();
     $upcomingServices = $stmt->get_result();
+
+    $featured = $conn->query("
+        SELECT id, title, description, image, event_date
+        FROM services
+        ORDER BY event_date ASC
+        LIMIT 8
+    ");
 } catch (Exception $e) {
     die("Database Error: " . htmlspecialchars($e->getMessage()));
 }
+
+$firstName = explode(' ', $user_name)[0];
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Dashboard - Community Connect</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
-        ::-webkit-scrollbar-thumb { background: #22c55e; border-radius: 10px; }
-        .main-content {
-            margin-left: 260px;
-            width: calc(100vw - 260px);
-            min-height: 100vh;
-            padding: 0;
-            box-sizing: border-box;
-            overflow-x: hidden;
-            transition: all 0.3s ease;
-        }
-        .main-content.full { margin-left: 0; width: 100vw; }
-        /* ── Themes ── */
-        .dark-theme {
-            background: radial-gradient(circle at top left, #0f172a, #020617);
-            color: white;
-        }
-        .light-theme {
-            background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
-            color: #0f172a;
-        }
-        .dark-theme .dashboard-header {
-            background: rgba(255,255,255,0.06);
-            border: 1px solid rgba(255,255,255,0.08);
-            box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-        }
-        .light-theme .dashboard-header {
-            background: rgba(255,255,255,0.88);
-            border: 1px solid rgba(15,23,42,0.06);
-            box-shadow: 0 20px 50px rgba(15,23,42,0.08);
-        }
-        .dark-theme .stat-card {
-            background: rgba(255,255,255,0.06);
-            border: 1px solid rgba(255,255,255,0.08);
-            color: white;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
-        }
-        .light-theme .stat-card {
-            background: rgba(255,255,255,0.88);
-            border: 1px solid rgba(15,23,42,0.06);
-            color: #0f172a;
-            box-shadow: 0 15px 35px rgba(15,23,42,0.08);
-        }
-        .dark-theme .hero-badge {
-            background: rgba(34,197,94,0.15);
-            color: #bbf7d0;
-            border: 1px solid rgba(34,197,94,0.25);
-        }
-        .light-theme .hero-badge {
-            background: rgba(34,197,94,0.12);
-            color: #15803d;
-            border: 1px solid rgba(34,197,94,0.18);
-        }
-        .dark-theme .empty-box {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.08);
-        }
-        .light-theme .empty-box {
-            background: rgba(255,255,255,0.88);
-            border: 1px solid rgba(15,23,42,0.06);
-        }
-        /* ── Dashboard Header ── */
-        .dashboard-header {
-            border-radius: 30px;
-            padding: 55px;
-            margin-bottom: 40px;
-            position: relative;
-            overflow: hidden;
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            transition: 0.35s ease;
-        }
-        .dashboard-header::before {
-            content: "";
-            position: absolute;
-            top: -80px; right: -80px;
-            width: 240px; height: 240px;
-            background: rgba(34,197,94,0.25);
-            filter: blur(100px);
-            z-index: 1;
-        }
-        .dashboard-header .row { position: relative; z-index: 2; }
-        .dashboard-header h1 {
-            font-weight: 800;
-            font-size: 2.4rem;
-            line-height: 1.2;
-            font-family: 'Pacifico', cursive;
-        }
-        .dashboard-header p { font-size: 1.1rem; opacity: 0.9; }
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 10px 18px;
-            border-radius: 50px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            font-family:'Pacifico', cursive;
-        }
-        .hero-badge i { margin-right: 8px; }
-        .btn-hero {
-            border: 1.5px solid rgba(34,197,94,0.25);
-            padding: 12px 20px;
-            text-decoration: none;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 14px;
-            transition: 0.3s ease;
-            background-color: transparent;
-            color: #22c55e;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-hero:hover {
-            background: linear-gradient(135deg, #22c55e, #14b8a6);
-            color: white;
-            border-color: transparent;
-            transform: translateY(-2px);
-        }
-        .image-glow-wrapper {
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .glow-circle {
-            position: absolute;
-            width: 320px; height: 320px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(34,197,94,0.45) 0%, rgba(16,185,129,0.18) 40%, transparent 75%);
-            filter: blur(45px);
-            animation: pulseGlow 4s ease-in-out infinite;
-            z-index: 1;
-        }
-        .dashboard-img {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            max-width: 370px;
-            animation: floatImage 4s ease-in-out infinite;
-            filter: drop-shadow(0 25px 45px rgba(34,197,94,0.35));
-        }
-        .stat-card {
-            border-radius: 28px;
-            padding: 28px;
-            opacity: 0;
-            transform: translateY(25px);
-            cursor: pointer;
-            transition: 0.35s ease;
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-        }
-        .stat-card.show { opacity: 1; transform: translateY(0); }
-        .stat-card:hover { transform: translateY(-8px); }
-        .stat-card i { font-size: 1.2rem; }
-        .card-title { font-size: 2rem; font-weight: 800; margin-top: 8px; }
-        .circle {
-            width: 180px; height: 180px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: auto;
-            position: relative;
-            background: radial-gradient(circle, rgba(255,255,255,0.06), transparent 70%);
-        }
-        .circle::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            background: conic-gradient(
-                #22c55e 0% var(--approved),
-                #facc15 var(--approved) calc(var(--approved) + var(--pending)),
-                #ef4444 calc(var(--approved) + var(--pending)) 100%
-            );
-            -webkit-mask: radial-gradient(circle, transparent 58%, black 59%);
-            mask: radial-gradient(circle, transparent 58%, black 59%);
-        }
-        .circle-inner {
-            width: 120px; height: 120px;
-            border-radius: 50%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            z-index: 2;
-            backdrop-filter: blur(12px);
-        }
-        .light-theme .circle-inner { background: white; }
-        .dark-theme .circle-inner  { background: #0f172a; }
-        .dashboard-top {
-            display: flex;
-            justify-content: flex-end;
-            margin-bottom: 20px;
-            gap: 15px;
-        }
-        .notification-btn,
-        .about-btn {
-            width: 55px; height: 55px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 18px;
-            text-decoration: none;
-            position: relative;
-            transition: 0.35s ease;
-        }
-        .notification-btn:hover,
-        .about-btn:hover { transform: translateY(-4px) scale(1.03); }
-        .dark-theme .notification-btn,
-        .dark-theme .about-btn {
-            background: rgba(255,255,255,0.06);
-            border: 1px solid rgba(255,255,255,0.08);
-            color: white;
-        }
-        .light-theme .notification-btn,
-        .light-theme .about-btn {
-            background: white;
-            border: 1px solid rgba(15,23,42,0.06);
-            color: #0f172a;
-            box-shadow: 0 10px 25px rgba(15,23,42,0.06);
-        }
-        .notification-dot {
-            position: absolute;
-            top: 12px; right: 12px;
-            width: 10px; height: 10px;
-            border-radius: 50%;
-            background: #22c55e;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - Community Connect</title>
 
-        .featured-services-section {
-            margin-bottom: 30px;}
-        .section-title { text-align: center; margin-bottom: 30px; }
-        .section-title span {
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: #22c55e;
-        }
-
-        .services-slider-wrapper {
-            padding:5px 0 10px 0;
-    border-radius:30px;
-    background:rgba(255,255,255,0.05);
-    backdrop-filter:blur(15px);
-    position:relative;
-    overflow:visible;
-    max-width:1100px;
-    margin:0 auto;
-        }
-
-        .featuredSwiper {
-            width: 100%;
-            padding-bottom: 0 !important;
-            overflow: visible;
-            height:auto !important;
-        }
-        .featuredSwiper .swiper-wrapper{
-    align-items:center;
-}
-        .featuredSwiper .swiper-slide {
-            margin-top : -400px;
-            width: 320px !important;
-            height: 420px;
-            border-radius: 24px;
-            overflow: hidden;
-            position: relative;
-            transition: all 0.5s ease;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
-        }
-
-        .featuredSwiper .swiper-slide-active {
-    box-shadow: 0 30px 70px rgba(0,0,0,0.5), 0 0 40px rgba(34,197,94,0.25) !important;
-    z-index: 10;
-    transform: scale(1.05);
-    transition: all 0.5s ease;
-}
-.featuredSwiper .swiper-slide:not(.swiper-slide-active) {
-    opacity: 0.6;
-    filter: brightness(0.75);
-    transition: all 0.5s ease;
+<style>
+.page-wrap {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 52px 1rem 3rem;
 }
 
-        .slide-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to top, rgba(0,0,0,0.92), rgba(0,0,0,0.25), transparent);
-        }
-        
-        .slide-info {
-            position: absolute;
-            left: 20px; right: 20px; bottom: 20px;
-            color: white;
-        }
-        .slide-info small { color: #4ade80; font-weight: 600; font-size: 0.78rem; }
-        .slide-info h3 { margin-top: 8px; margin-bottom: 8px; font-size: 1.2rem; font-weight: 800; }
-        .slide-info p  { opacity: 0.85; margin-bottom: 14px; color: white; font-size: 0.85rem; line-height: 1.4; }
-        .slide-btn {
-            display: inline-block;
-            padding: 10px 20px;
-            border-radius: 12px;
-            text-decoration: none;
-            background: linear-gradient(135deg, #22c55e, #14b8a6);
-            color: white;
-            font-weight: 700;
-            font-size: 0.85rem;
-            transition: 0.3s;
-        }
-        .slide-btn:hover { transform: translateY(-3px); color: white; }
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 1.5rem;
+}
 
-        .swiper-controls-bar {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            margin-top: -400px;
-    padding-bottom: 20px;
-        }
+.top-greeting {
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
 
-        .custom-prev,
-        .custom-next {
-            position: static !important;           /* take out of Swiper absolute positioning */
-            width: 44px !important;
-            height: 44px !important;
-            border-radius: 50% !important;
-            background: rgba(255,255,255,0.12) !important;
-            border: 1px solid rgba(255,255,255,0.2) !important;
-            backdrop-filter: blur(10px);
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            color: white !important;
-            cursor: pointer;
-            transition: background 0.3s;
-            flex-shrink: 0;
-            margin: 0 !important;
-        }
-        .custom-prev:hover,
-        .custom-next:hover {
-            background: rgba(34,197,94,0.35) !important;
-        }
-        .custom-prev::after,
-        .custom-next::after { display: none !important; }
-        .custom-prev i,
-        .custom-next i { font-size: 18px; pointer-events: none; }
+.top-bar h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin: 4px 0 0;
+}
 
-        .featuredSwiper .swiper-pagination {
-            margin-bottom:0px;
-            position: static !important;          
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            bottom: auto !important;
+.icon-btn {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    text-decoration: none;
+    position: relative;
+    transition: 0.2s ease;
+}
 
-        }
-        
-        .light-theme .swiper-pagination-bullet {
-    background: rgba(0, 0, 0, 0.35) !important;  /* darker for visibility */
-    opacity: 1 !important;
-    width: 8px !important;
-    height: 8px !important;
+.dark-theme .icon-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f1f5f9;
+}
+
+.light-theme .icon-btn {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.icon-btn:hover {
+    transform: translateY(-2px);
+    color: #22c55e;
+}
+
+.notif-dot {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+.hero-card {
+    border-radius: 20px;
+    padding: 1.75rem;
+    margin-bottom: 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.dark-theme .hero-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.light-theme .hero-card {
+    background: linear-gradient(135deg, #ffffff, #f0fdf4);
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
     border-radius: 999px;
-    transition: width 0.3s, background 0.3s;
-    margin: 0 !important;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+    margin-bottom: 10px;
 }
 
-.dark-theme .swiper-pagination-bullet {
-    background: rgba(255, 255, 255, 0.45) !important;
-    opacity: 1 !important;
-    width: 8px !important;
-    height: 8px !important;
-    border-radius: 999px;
-    transition: width 0.3s, background 0.3s;
-    margin: 0 !important;
+.hero-card h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
 }
-.swiper-pagination-bullet-active {
-    background: #4ade80 !important;
-    width: 22px !important;
+
+.hero-card p {
+    margin: 0;
+    max-width: 520px;
+    line-height: 1.6;
+    font-size: 0.92rem;
+}
+
+.dark-theme .hero-card p { color: #94a3b8; }
+.light-theme .hero-card p { color: #64748b; }
+
+.hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+}
+
+.btn-primary-dash,
+.btn-outline-dash {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.btn-primary-dash {
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    border: none;
+}
+
+.btn-primary-dash:hover { color: white; filter: brightness(1.05); }
+
+.btn-outline-dash {
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #22c55e;
+    background: rgba(34, 197, 94, 0.08);
+}
+
+.btn-outline-dash:hover {
+    background: rgba(34, 197, 94, 0.14);
+    color: #16a34a;
+}
+
+.hero-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+    flex-shrink: 0;
+}
+
+.section-head {
+    margin-bottom: 1rem;
+}
+
+.section-head h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    border-radius: 16px;
+    padding: 1.1rem 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    transition: 0.2s ease;
+}
+
+.dark-theme .stat-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.light-theme .stat-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(34, 197, 94, 0.35);
+}
+
+.stat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    margin-bottom: 12px;
+}
+
+.stat-card.total .stat-icon { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
+.stat-card.approved .stat-icon { background: rgba(34, 197, 94, 0.12); color: #22c55e; }
+.stat-card.pending .stat-icon { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+.stat-card.rejected .stat-icon { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0.7;
+}
+
+.stat-bar {
+    height: 4px;
+    border-radius: 999px;
+    margin-top: 12px;
+    background: rgba(148, 163, 184, 0.2);
+    overflow: hidden;
+}
+
+.stat-bar span {
+    display: block;
+    height: 100%;
     border-radius: 999px;
 }
-        /* ── Empty Box ── */
-        .empty-box {
-            border-radius: 25px;
-            padding: 50px;
-            text-align: center;
-            transition: 0.35s ease;
-        }
-        .empty-box i { font-size: 3rem; color: #22c55e; }
 
-        /* ── Badges ── */
-        .badge-approved {
-            display: inline-block; padding: 6px 12px; border-radius: 999px;
-            font-size: 0.8rem; font-weight: 600;
-            background: rgba(34,197,94,0.15); color: #22c55e;
-            border: 1px solid rgba(34,197,94,0.25);
-        }
-        .badge-pending {
-            display: inline-block; padding: 6px 12px; border-radius: 999px;
-            font-size: 0.8rem; font-weight: 600;
-            background: rgba(245,158,11,0.15); color: #f59e0b;
-            border: 1px solid rgba(245,158,11,0.25);
-        }
-        .badge-rejected {
-            display: inline-block; padding: 6px 12px; border-radius: 999px;
-            font-size: 0.8rem; font-weight: 600;
-            background: rgba(239,68,68,0.15); color: #ef4444;
-            border: 1px solid rgba(239,68,68,0.25);
-        }
+.stat-card.approved .stat-bar span { background: #22c55e; width: var(--pct); }
+.stat-card.pending .stat-bar span { background: #f59e0b; width: var(--pct); }
+.stat-card.rejected .stat-bar span { background: #ef4444; width: var(--pct); }
 
-        /* ── Animations ── */
-        @keyframes floatImage {
-            0%   { transform: translateY(0px); }
-            50%  { transform: translateY(-14px); }
-            100% { transform: translateY(0px); }
-        }
-        @keyframes pulseGlow {
-            0%   { transform: scale(1); }
-            50%  { transform: scale(1.08); }
-            100% { transform: scale(1); }
-        }
+.programs-scroll {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 2rem;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+}
 
+.programs-scroll::-webkit-scrollbar { height: 6px; }
+.programs-scroll::-webkit-scrollbar-thumb { background: #22c55e; border-radius: 999px; }
 
-        .content-wrapper { padding: 30px; }
-    </style>
+.program-card {
+    flex: 0 0 260px;
+    scroll-snap-align: start;
+    border-radius: 16px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: 0.2s ease;
+}
+
+.dark-theme .program-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.light-theme .program-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.program-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(34, 197, 94, 0.35);
+}
+
+.program-img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    display: block;
+}
+
+.program-body {
+    padding: 14px;
+}
+
+.program-date {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #22c55e;
+    margin-bottom: 6px;
+}
+
+.program-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.3;
+}
+
+.program-desc {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.dark-theme .program-desc { color: #94a3b8; }
+.light-theme .program-desc { color: #64748b; }
+
+.activity-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.activity-card {
+    border-radius: 16px;
+    overflow: hidden;
+    transition: 0.2s ease;
+}
+
+.dark-theme .activity-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.light-theme .activity-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.activity-card:hover {
+    border-color: rgba(34, 197, 94, 0.35);
+}
+
+.activity-img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    display: block;
+}
+
+.activity-body {
+    padding: 1rem 1.1rem 1.1rem;
+}
+
+.activity-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.activity-meta {
+    font-size: 0.82rem;
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+
+.dark-theme .activity-meta { color: #94a3b8; }
+.light-theme .activity-meta { color: #64748b; }
+
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-status.approved {
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+}
+
+.badge-status.pending {
+    background: rgba(245, 158, 11, 0.12);
+    color: #f59e0b;
+}
+
+.empty-card {
+    border-radius: 18px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.dark-theme .empty-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.light-theme .empty-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+
+.empty-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+}
+
+.empty-card h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.empty-card p {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+.dark-theme .empty-card p { color: #94a3b8; }
+.light-theme .empty-card p { color: #64748b; }
+
+@media (max-width: 992px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .activity-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 576px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .hero-card { flex-direction: column; align-items: flex-start; }
+}
+</style>
 </head>
-<body class="<?= htmlspecialchars(trim(bodyTheme($theme))) ?>">
+
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<?php include "user_sidebar.php"; ?>
 <div class="main-content">
-    <div class="content-wrapper">
-    <div class="container-fluid py-5">
-        <!-- Top Navigation Buttons -->
-        <div class="dashboard-top">
-            <a href="user_notifications.php" class="notification-btn" title="Notifications">
-                <i class="bi bi-bell"></i>
-                <span class="notification-dot"></span>
+<div class="page-wrap">
+
+    <div class="top-bar">
+        <div>
+            <div class="top-greeting">Dashboard</div>
+            <h1>Hi, <?= $firstName ?></h1>
+        </div>
+        <a href="user_notifications.php" class="icon-btn" title="Notifications">
+            <i class="bi bi-bell"></i>
+            <span class="notif-dot"></span>
+        </a>
+    </div>
+
+    <div class="hero-card">
+        <div>
+            <span class="hero-badge"><i class="bi bi-stars"></i> Community Connect</span>
+            <h2>Make an impact in your community</h2>
+            <p>Browse programs, join volunteer activities, and track your requests all in one place.</p>
+            <div class="hero-actions">
+                <a href="services.php" class="btn-primary-dash">
+                    <i class="bi bi-grid"></i> Browse Services
+                </a>
+                <a href="user_requests.php" class="btn-outline-dash">
+                    <i class="bi bi-list-check"></i> My Requests
+                </a>
+                <a href="user_feedback.php" class="btn-outline-dash">
+                    <i class="bi bi-chat-dots"></i> Feedback
+                </a>
+            </div>
+        </div>
+        <div class="hero-icon">
+            <i class="bi bi-heart-fill"></i>
+        </div>
+    </div>
+
+    <div class="section-head">
+        <h3>Your requests</h3>
+    </div>
+
+    <div class="stats-grid">
+        <a href="user_requests.php" class="stat-card total">
+            <div class="stat-icon"><i class="bi bi-collection"></i></div>
+            <div class="stat-value"><?= (int) $totalRequests ?></div>
+            <div class="stat-label">Total requests</div>
+        </a>
+        <a href="approved.php" class="stat-card approved" style="--pct: <?= $approvedPercent ?>%">
+            <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+            <div class="stat-value"><?= (int) $totalApproved ?></div>
+            <div class="stat-label">Approved · <?= $approvedPercent ?>%</div>
+            <div class="stat-bar"><span></span></div>
+        </a>
+        <a href="pending.php" class="stat-card pending" style="--pct: <?= $pendingPercent ?>%">
+            <div class="stat-icon"><i class="bi bi-clock"></i></div>
+            <div class="stat-value"><?= (int) $totalPending ?></div>
+            <div class="stat-label">Pending · <?= $pendingPercent ?>%</div>
+            <div class="stat-bar"><span></span></div>
+        </a>
+        <a href="rejected.php" class="stat-card rejected" style="--pct: <?= $rejectedPercent ?>%">
+            <div class="stat-icon"><i class="bi bi-x-circle"></i></div>
+            <div class="stat-value"><?= (int) $totalRejected ?></div>
+            <div class="stat-label">Rejected · <?= $rejectedPercent ?>%</div>
+            <div class="stat-bar"><span></span></div>
+        </a>
+    </div>
+
+    <div class="section-head">
+        <h3>Featured programs</h3>
+    </div>
+
+    <?php if ($featured && $featured->num_rows > 0): ?>
+        <div class="programs-scroll">
+            <?php while ($service = $featured->fetch_assoc()):
+                $img = !empty($service['image'])
+                    ? '../' . htmlspecialchars($service['image'])
+                    : '../uploads/default.jpg';
+                $eventDate = date('j M Y', strtotime($service['event_date']));
+            ?>
+                <a href="services.php" class="program-card">
+                    <img src="<?= $img ?>" alt="" class="program-img">
+                    <div class="program-body">
+                        <div class="program-date"><i class="bi bi-calendar-event me-1"></i><?= $eventDate ?></div>
+                        <div class="program-title"><?= htmlspecialchars($service['title']) ?></div>
+                        <p class="program-desc"><?= htmlspecialchars($service['description']) ?></p>
+                    </div>
+                </a>
+            <?php endwhile; ?>
+        </div>
+    <?php else: ?>
+        <div class="empty-card" style="margin-bottom:2rem;">
+            <div class="empty-icon"><i class="bi bi-grid"></i></div>
+            <h4>No programs available</h4>
+            <p>Check back soon for new community activities.</p>
+        </div>
+    <?php endif; ?>
+
+    <div class="section-head">
+        <h3>Upcoming activities</h3>
+    </div>
+
+    <?php if ($upcomingServices && $upcomingServices->num_rows > 0): ?>
+        <div class="activity-grid">
+            <?php while ($service = $upcomingServices->fetch_assoc()):
+                $imgPath = !empty($service['image']) ? '../uploads/' . basename($service['image']) : '';
+                $status = $service['status'];
+            ?>
+                <div class="activity-card">
+                    <?php if ($imgPath !== ''): ?>
+                        <img src="<?= htmlspecialchars($imgPath) ?>" alt="" class="activity-img">
+                    <?php endif; ?>
+                    <div class="activity-body">
+                        <div class="activity-title"><?= htmlspecialchars($service['title']) ?></div>
+                        <div class="activity-meta">
+                            <div><i class="bi bi-calendar-event me-1"></i><?= htmlspecialchars($service['event_date']) ?></div>
+                            <div><i class="bi bi-clock me-1"></i><?= htmlspecialchars($service['start_time']) ?> – <?= htmlspecialchars($service['end_time']) ?></div>
+                            <div><i class="bi bi-geo-alt me-1"></i><?= htmlspecialchars($service['location']) ?></div>
+                        </div>
+                        <span class="badge-status <?= htmlspecialchars($status) ?>">
+                            <i class="bi bi-<?= $status === 'approved' ? 'check' : 'clock' ?>-circle"></i>
+                            <?= ucfirst(htmlspecialchars($status)) ?>
+                        </span>
+                    </div>
+                </div>
+            <?php endwhile; ?>
+        </div>
+    <?php else: ?>
+        <div class="empty-card">
+            <div class="empty-icon"><i class="bi bi-calendar-check"></i></div>
+            <h4>No upcoming activities</h4>
+            <p>Join a service to see your schedule here.</p>
+            <a href="services.php" class="btn-primary-dash">
+                <i class="bi bi-search"></i> Browse Services
             </a>
-            
         </div>
+    <?php endif; ?>
 
-        <!-- Dashboard Header -->
-        <div class="dashboard-header">
-            <div class="row align-items-center">
-                <div class="col-lg-7 text-lg-start text-center">
-                    <span class="hero-badge">
-                        <i class="bi bi-stars"></i>
-                        Community Service
-                    </span>
-                    <h1 class="mt-3">Welcome back, <?= $user_name ?>!</h1>
-                    <p class="hero-text mt-4">
-                        Community Connect is a digital platform designed to help users join community services and stay connected with local programs easily.
-                    </p>
-                    <div class="d-flex gap-3 mt-4 flex-wrap">
-                        <a href="user_feedback.php" class="btn-hero">
-                            <i class="bi bi-chat-dots"></i> Give Feedback
-                        </a>
-                    </div>
-                </div>
-                <div class="col-lg-5 text-center mt-4 mt-lg-0">
-                    <div class="image-glow-wrapper">
-                        <div class="glow-circle"></div>
-                        <img src="../images/dashboard.png" class="dashboard-img" alt="Dashboard Image">
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Featured Services Swiper -->
-        <div class="featured-services-section">
-            <div class="section-title">
-                <span>Featured Programs</span>
-            </div>
-
-            <div class="services-slider-wrapper">
-                <!-- Swiper -->
-                <div class="swiper featuredSwiper">
-                    <div class="swiper-wrapper">
-                        <?php
-                        $featured = $conn->query("
-                            SELECT id, title, description, image, event_date
-                            FROM services
-                            ORDER BY event_date ASC
-                            LIMIT 10
-                        ");
-                        if ($featured && $featured->num_rows > 0) {
-                            while ($service = $featured->fetch_assoc()):
-                                $img = !empty($service['image'])
-                                    ? "../" . htmlspecialchars($service['image'])
-                                    : "../uploads/default-service.jpg";
-                                $event_date  = date("d M Y", strtotime($service['event_date']));
-                                $title       = htmlspecialchars($service['title']);
-                                $description = htmlspecialchars(substr($service['description'], 0, 100));
-                        ?>
-                        <div class="swiper-slide">
-                            <img src="<?= $img ?>" alt="<?= $title ?>" style="width:100%;height:100%;object-fit:cover;">
-                            <div class="slide-overlay"></div>
-                            <div class="slide-info">
-                                <small><i class="bi bi-calendar-event"></i> <?= $event_date ?></small>
-                                <h3><?= $title ?></h3>
-                                <p><?= $description ?></p>
-                            </div>
-                        </div>
-                        <?php
-                            endwhile;
-                        } else {
-                            echo '<div class="col-12 mt-5"><div class="empty-box"><i class="bi bi-inbox"></i><h5 class="mt-3">No services available</h5></div></div>';
-                        }
-                        ?>
-                    </div>
-                    <div class="swiper-pagination"></div>
-                </div>
-
-                <!-- Controls bar: prev | dots | next -->
-                <div class="swiper-controls-bar">
-                    <div class="swiper-button-prev custom-prev"><i class="bi bi-arrow-left"></i></div>
-                    <div class="swiper-pagination" id="featuredPagination"></div>
-                    <div class="swiper-button-next custom-next"><i class="bi bi-arrow-right"></i></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Statistics Section -->
-        <div class="stat-card text-center mb-4">
-            <h5 class="mb-3">
-                <i class="bi bi-pie-chart me-2"></i>
-                Total Requests Overview
-            </h5>
-            <div class="circle mx-auto mb-4"
-                 style="--approved:<?= $approvedPercent ?>%;--pending:<?= $pendingPercent ?>%;--rejected:<?= $rejectedPercent ?>%;">
-                <div class="circle-inner">
-                    <div class="card-title counter" data-target="<?= $totalRequests ?>">0</div>
-                    <small>Total</small>
-                </div>
-            </div>
-            <div class="d-flex justify-content-center gap-2 flex-wrap">
-                <a href="approved.php" class="btn p-0">
-                    <span class="badge-approved">
-                        <i class="bi bi-check-circle me-1"></i>
-                        Approved <?= round($approvedPercent) ?>%
-                    </span>
-                </a>
-                <a href="pending.php" class="btn p-0">
-                    <span class="badge-pending">
-                        <i class="bi bi-clock me-1"></i>
-                        Pending <?= round($pendingPercent) ?>%
-                    </span>
-                </a>
-                <a href="rejected.php" class="btn p-0">
-                    <span class="badge-rejected">
-                        <i class="bi bi-x-circle me-1"></i>
-                        Rejected <?= round($rejectedPercent) ?>%
-                    </span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Upcoming Activities -->
-        <div class="mt-5">
-            <h3 class="mb-4">
-                <i class="bi bi-calendar-check me-2"></i>
-                My Upcoming Activities
-            </h3>
-            <div class="row g-4">
-                <?php if ($upcomingServices && $upcomingServices->num_rows > 0): ?>
-                    <?php while ($service = $upcomingServices->fetch_assoc()):
-                        $img_path   = !empty($service['image']) ? "../uploads/" . basename($service['image']) : "";
-                        $title      = htmlspecialchars($service['title']);
-                        $description= htmlspecialchars(substr($service['description'], 0, 120));
-                        $location   = htmlspecialchars($service['location']);
-                        $event_date = htmlspecialchars($service['event_date']);
-                        $start_time = htmlspecialchars($service['start_time']);
-                        $end_time   = htmlspecialchars($service['end_time']);
-                        $status     = htmlspecialchars($service['status']);
-                    ?>
-                    <div class="col-md-6">
-                        <div class="stat-card h-100">
-                            <?php if (!empty($img_path)): ?>
-                                <img src="<?= $img_path ?>" alt="<?= $title ?>"
-                                     style="width:100%;height:220px;object-fit:cover;border-radius:20px;margin-bottom:15px;">
-                            <?php endif; ?>
-                            <h5 class="mb-2"><?= $title ?></h5>
-                            <p class="text-muted"><?= $description ?></p>
-                            <div class="mt-3">
-                                <p class="mb-2"><i class="bi bi-calendar-event"></i> <?= $event_date ?></p>
-                                <p class="mb-2"><i class="bi bi-clock"></i> <?= $start_time ?> - <?= $end_time ?></p>
-                                <p class="mb-3"><i class="bi bi-geo-alt"></i> <?= $location ?></p>
-                            </div>
-                            <span class="<?= $status == 'approved' ? 'badge-approved' : 'badge-pending' ?>">
-                                <i class="bi bi-<?= $status == 'approved' ? 'check' : 'clock' ?>-circle me-1"></i>
-                                <?= ucfirst($status) ?>
-                            </span>
-                        </div>
-                    </div>
-                    <?php endwhile; ?>
-                <?php else: ?>
-                    <div class="col-12">
-                        <div class="empty-box">
-                            <i class="bi bi-calendar-x"></i>
-                            <h5 class="mt-3">No upcoming activities</h5>
-                            <p>Join a service to see your schedule here.</p>
-                            <a href="services.php" class="btn btn-success mt-3">Browse Services</a>
-                        </div>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
-
-    </div>
-    </div>
-    <?php include "../includes/footer.php"; ?>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-<script>
-// Animate counters
-function animateCounters() {
-    document.querySelectorAll(".counter").forEach(counter => {
-        let target = +counter.dataset.target;
-        let current = 0;
-        let step = target / 60;
-        let timer = setInterval(() => {
-            current += step;
-            if (current >= target) {
-                counter.innerText = target;
-                clearInterval(timer);
-            } else {
-                counter.innerText = Math.floor(current);
-            }
-        }, 16);
-    });
-}
-
-// Reveal stat cards
-function revealCards() {
-    document.querySelectorAll(".stat-card").forEach((card, i) => {
-        setTimeout(() => card.classList.add("show"), i * 120);
-    });
-}
-
-window.addEventListener("load", () => {
-    animateCounters();
-    revealCards();
-});
-
-const featuredSwiper = new Swiper(".featuredSwiper", {
-    effect: "coverflow",
-    centeredSlides: true,
-    loop: true,
-    slidesPerView: "auto",
-    autoplay: { delay: 5000, disableOnInteraction: false },
-    coverflowEffect: {
-        rotate: 0,
-        stretch: 0,
-        depth: 180,
-        scale: 0.75,
-        modifier: 1,
-        slideShadows: true
-    },
-    pagination: {
-        el: "#featuredPagination",   
-        clickable: true
-    },
-    navigation: {
-        nextEl: ".swiper-button-next",
-        prevEl: ".swiper-button-prev"
-    }
-});
-</script>
+<?php include "../includes/footer.php"; ?>
+</div>
 </body>
 </html>

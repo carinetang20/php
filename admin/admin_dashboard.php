@@ -116,7 +116,7 @@ $recentPending = mysqli_query($conn, "
 ");
 
 $quickLinks = [
-    ['href' => 'manage_requests.php', 'icon' => 'bi-check2-square', 'label' => 'Review Pending', 'primary' => true],
+    ['href' => 'manage_requests.php', 'icon' => 'bi-check2-square', 'label' => 'Manage Requests', 'primary' => true],
     ['href' => 'manage_services.php', 'icon' => 'bi-grid', 'label' => 'Manage Services'],
     ['href' => 'view_feedback.php', 'icon' => 'bi-chat-left-text', 'label' => 'Feedback', 'badge' => $unreadFeedback],
     ['href' => 'recently_deleted.php', 'icon' => 'bi-trash', 'label' => 'Recently Deleted Services'],
@@ -135,6 +135,12 @@ $quickLinks = [
 <style>
 body {
     font-family: 'Plus Jakarta Sans', sans-serif;
+    background: url('https://img.freepik.com/free-vector/botanical-copy-space-social-ads-template-vector_53876-136525.jpg?semt=ais_hybrid&w=740&q=80');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    
 }
 
 .top-actions {
@@ -394,19 +400,34 @@ body {
 }
 
 .quick-link.primary {
+    background: transparent;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #16a34a;
+}
+
+.dark-theme .quick-link.primary { color: #4ade80; }
+
+.quick-link.primary:hover {
     background: linear-gradient(135deg, #22c55e, #14b8a6);
     color: white;
+    border-color: transparent;
+    filter: brightness(1.05);
 }
-
-.quick-link.primary:hover { filter: brightness(1.05); color: white; }
 
 .quick-link.secondary {
-    border: 1px solid rgba(34, 197, 94, 0.22);
-    color: #22c55e;
+    background: transparent;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #16a34a;
 }
 
-.dark-theme .quick-link.secondary { background: rgba(255, 255, 255, 0.04); }
-.light-theme .quick-link.secondary { background: rgba(34, 197, 94, 0.06); }
+.dark-theme .quick-link.secondary { color: #4ade80; }
+
+.quick-link.secondary:hover {
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    border-color: transparent;
+    filter: brightness(1.05);
+}
 
 .queue-list {
     display: flex;
@@ -954,12 +975,36 @@ body {
     const pieLabels = <?= json_encode($pieLabels) ?>;
     const pieData = <?= json_encode($pieData) ?>;
     const totalParticipants = <?= (int) $total ?>;
-    const isLight = document.body.classList.contains('light-theme');
-    const tickColor = isLight ? '#64748b' : '#94a3b8';
-    const legendTextColor = isLight ? '#334155' : '#e2e8f0';
-    const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)';
-    const tooltipBg = isLight ? '#ffffff' : '#1e293b';
-    const tooltipBorder = isLight ? '#e2e8f0' : 'rgba(255, 255, 255, 0.1)';
+
+    function getChartTheme() {
+        const isLight = document.body.classList.contains('light-theme');
+        return {
+            isLight: isLight,
+            tickColor: isLight ? '#64748b' : '#94a3b8',
+            legendTextColor: isLight ? '#334155' : '#e2e8f0',
+            gridColor: isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)',
+            tooltipBg: isLight ? '#ffffff' : '#1e293b',
+            tooltipBorder: isLight ? '#e2e8f0' : 'rgba(255, 255, 255, 0.1)',
+            tooltipTitleColor: isLight ? '#0f172a' : '#f1f5f9',
+            centerValueColor: isLight ? '#0f172a' : '#f1f5f9',
+            pieBorderColor: isLight ? '#ffffff' : '#0f172a'
+        };
+    }
+
+    function getTooltipOptions() {
+        const theme = getChartTheme();
+        return {
+            backgroundColor: theme.tooltipBg,
+            titleColor: theme.tooltipTitleColor,
+            bodyColor: theme.tickColor,
+            borderColor: theme.tooltipBorder,
+            borderWidth: 1,
+            padding: 12,
+            cornerRadius: 10,
+            displayColors: true,
+            boxPadding: 6
+        };
+    }
 
     const palette = [
         '#22c55e', '#14b8a6', '#3b82f6', '#f59e0b', '#8b5cf6',
@@ -981,21 +1026,16 @@ body {
         return Math.round((value / total) * 100) + '%';
     }
 
-    const sharedTooltip = {
-        backgroundColor: tooltipBg,
-        titleColor: isLight ? '#0f172a' : '#f1f5f9',
-        bodyColor: tickColor,
-        borderColor: tooltipBorder,
-        borderWidth: 1,
-        padding: 12,
-        cornerRadius: 10,
-        displayColors: true,
-        boxPadding: 6
+    const sharedTooltipCallbacks = {
+        title: function (items) {
+            return items[0]?.label ?? '';
+        }
     };
 
     const centerTextPlugin = {
         id: 'centerText',
         beforeDraw(chart) {
+            const theme = getChartTheme();
             const { ctx, chartArea } = chart;
             if (!chartArea) {
                 return;
@@ -1006,17 +1046,17 @@ body {
             ctx.save();
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = isLight ? '#0f172a' : '#f1f5f9';
+            ctx.fillStyle = theme.centerValueColor;
             ctx.font = '800 1.65rem Outfit, Plus Jakarta Sans, sans-serif';
             ctx.fillText(String(totalParticipants), centerX, centerY - 8);
-            ctx.fillStyle = tickColor;
+            ctx.fillStyle = theme.tickColor;
             ctx.font = '600 0.75rem Plus Jakarta Sans, sans-serif';
             ctx.fillText('Participants', centerX, centerY + 16);
             ctx.restore();
         }
     };
 
-    new Chart(document.getElementById('barChart'), {
+    const barChart = new Chart(document.getElementById('barChart'), {
         type: 'bar',
         data: {
             labels: barLabels,
@@ -1047,11 +1087,9 @@ body {
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    ...sharedTooltip,
+                    ...getTooltipOptions(),
                     callbacks: {
-                        title: function (items) {
-                            return items[0]?.label ?? '';
-                        },
+                        ...sharedTooltipCallbacks,
                         label: function (context) {
                             const value = context.parsed.x ?? 0;
                             return value + ' participants (' + formatPercent(value, totalParticipants) + ')';
@@ -1063,15 +1101,24 @@ body {
                 x: {
                     beginAtZero: true,
                     ticks: {
-                        color: tickColor,
+                        color: function () {
+                            return getChartTheme().tickColor;
+                        },
                         precision: 0,
                         font: { size: 11 }
                     },
-                    grid: { color: gridColor, drawBorder: false }
+                    grid: {
+                        color: function () {
+                            return getChartTheme().gridColor;
+                        },
+                        drawBorder: false
+                    }
                 },
                 y: {
                     ticks: {
-                        color: tickColor,
+                        color: function () {
+                            return getChartTheme().tickColor;
+                        },
                         font: { size: 11, weight: '600' },
                         autoSkip: false
                     },
@@ -1083,7 +1130,7 @@ body {
 
     const pieColors = getColors(pieLabels.length);
 
-    new Chart(document.getElementById('pieChart'), {
+    const pieChart = new Chart(document.getElementById('pieChart'), {
         type: 'doughnut',
         data: {
             labels: pieLabels,
@@ -1091,7 +1138,7 @@ body {
                 data: pieData,
                 backgroundColor: pieColors,
                 borderWidth: 2,
-                borderColor: isLight ? '#ffffff' : '#0f172a',
+                borderColor: getChartTheme().pieBorderColor,
                 hoverOffset: 10
             }]
         },
@@ -1106,7 +1153,9 @@ body {
                     position: 'bottom',
                     align: 'start',
                     labels: {
-                        color: legendTextColor,
+                        color: function () {
+                            return getChartTheme().legendTextColor;
+                        },
                         boxWidth: 10,
                         padding: 14,
                         font: { size: 11, weight: '600' },
@@ -1125,7 +1174,6 @@ body {
                                     text: label + ' — ' + value + ' (' + pct + ')',
                                     fillStyle: dataset.backgroundColor[i],
                                     strokeStyle: 'transparent',
-                                    fontColor: legendTextColor,
                                     lineWidth: 0,
                                     hidden: false,
                                     index: i,
@@ -1136,11 +1184,9 @@ body {
                     }
                 },
                 tooltip: {
-                    ...sharedTooltip,
+                    ...getTooltipOptions(),
                     callbacks: {
-                        title: function (items) {
-                            return items[0]?.label ?? '';
-                        },
+                        ...sharedTooltipCallbacks,
                         label: function (context) {
                             const value = context.parsed ?? 0;
                             const sum = context.dataset.data.reduce(function (acc, val) {
@@ -1156,6 +1202,26 @@ body {
             }
         }
     });
+
+    function refreshChartThemes() {
+        const theme = getChartTheme();
+        pieChart.data.datasets[0].borderColor = theme.pieBorderColor;
+        pieChart.options.plugins.tooltip = {
+            ...getTooltipOptions(),
+            callbacks: pieChart.options.plugins.tooltip.callbacks
+        };
+        barChart.options.plugins.tooltip = {
+            ...getTooltipOptions(),
+            callbacks: barChart.options.plugins.tooltip.callbacks
+        };
+        pieChart.update();
+        barChart.update();
+    }
+
+    const themeObserver = new MutationObserver(function () {
+        refreshChartThemes();
+    });
+    themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 

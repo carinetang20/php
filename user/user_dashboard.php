@@ -314,6 +314,22 @@ body {
 
 .btn-sdg-primary:hover { color: white; filter: brightness(1.05); }
 
+/* Hero CTA: outline by default, gradient fill on hover */
+.sdg-actions .btn-sdg-primary {
+    background: transparent;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #16a34a;
+}
+
+.dark-theme .sdg-actions .btn-sdg-primary { color: #4ade80; }
+
+.sdg-actions .btn-sdg-primary:hover {
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    border-color: transparent;
+    filter: brightness(1.05);
+}
+
 .btn-sdg-outline {
     border: 1px solid rgba(34, 197, 94, 0.35);
     color: #16a34a;
@@ -324,6 +340,18 @@ body {
 
 .btn-sdg-outline:hover {
     background: rgba(34, 197, 94, 0.16);
+}
+
+/* Hero CTA: outline by default, gradient fill on hover */
+.sdg-actions .btn-sdg-outline {
+    background: transparent;
+}
+
+.sdg-actions .btn-sdg-outline:hover {
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    border-color: transparent;
+    filter: brightness(1.05);
 }
 
 .sdg-emblem {
@@ -752,7 +780,7 @@ body {
                 </p>
                 <div class="sdg-actions">
                     <a href="services.php" class="btn-sdg-primary">
-                        <i class="bi bi-grid"></i> Explore Programmes
+                        <i class="bi bi-grid"></i> Explore Services
                     </a>
                     <a href="user_feedback.php" class="btn-sdg-outline">
                         <i class="bi bi-chat-dots"></i> Give Feedback

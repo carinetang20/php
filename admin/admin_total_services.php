@@ -60,7 +60,7 @@ if ($search !== '') {
     $types .= 'ssss';
 }
 
-$sql .= ' ORDER BY event_date ASC, start_time ASC';
+$sql .= ' ORDER BY id ASC';
 
 $stmt = $conn->prepare($sql);
 if ($params !== []) {
@@ -86,43 +86,19 @@ body {
 
 
 .search-form {
-    margin-bottom: 0;
-}
-
-.search-box {
-    position: relative;
     width: 100%;
+    margin-bottom: 2rem;
 }
 
-.search-box input {
-    width: 100%;
-    padding: 13px 46px 13px 16px;
-    border-radius: 14px;
-    border: 1px solid rgba(34, 197, 94, 0.2);
-    outline: none;
-    background: transparent;
-    color: inherit;
-    font-family: inherit;
-    font-size: 0.92rem;
-}
-
-.search-box input:focus {
-    border-color: #22c55e;
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
-}
-
-.search-box i {
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #22c55e;
+.search-form.standalone-search {
+    margin-bottom: 2rem;
 }
 
 .cards-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     gap: 16px;
+    margin-top: 0;
 }
 
 .service-card {
@@ -304,7 +280,7 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> no-sidebar">
 
 <a href="admin_dashboard.php" class="back-btn ms-4 mt-4">
     <i class="bi bi-arrow-left"></i>

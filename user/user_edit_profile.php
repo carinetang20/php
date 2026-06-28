@@ -1,56 +1,79 @@
 <?php
 session_start();
-include "../db.php";
-include "../includes/auth.php";
+include '../db.php';
+include '../includes/auth.php';
 requireLogin();
 
-include "../includes/theme.php";
-include "../includes/header.php";
-$user_id = $_SESSION['user_id'];
-$theme = strtolower(trim(getTheme($conn, $user_id)));
+include '../includes/theme.php';
+include '../includes/header.php';
 
-$stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
-$stmt->bind_param("i", $user_id);
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
+$errorMessage = '';
+
+$stmt = $conn->prepare('
+    SELECT firstName, lastName, email, phone, gender, dateOfBirth, address, occupation
+    FROM users
+    WHERE id = ?
+    LIMIT 1
+');
+$stmt->bind_param('i', $user_id);
 $stmt->execute();
-$result = $stmt->get_result();
-$user = $result->fetch_assoc();
+$user = $stmt->get_result()->fetch_assoc() ?: [];
 
 if (isset($_POST['submit'])) {
+    $firstName   = trim($_POST['firstName'] ?? '');
+    $lastName    = trim($_POST['lastName'] ?? '');
+    $email       = trim($_POST['email'] ?? '');
+    $phone       = trim($_POST['phone'] ?? '');
+    $gender      = $_POST['gender'] ?? '';
+    $dateOfBirth = trim($_POST['dateOfBirth'] ?? '');
+    $address     = trim($_POST['address'] ?? '');
+    $occupation  = trim($_POST['occupation'] ?? '');
 
-    $firstName  = trim($_POST['firstName']);
-    $lastName   = trim($_POST['lastName']);
-    $email      = trim($_POST['email']);
-    $phone      = trim($_POST['phone']);
-    $gender     = $_POST['gender'];
-    $age        = intval($_POST['age']);
-    $address    = trim($_POST['address']);
-    $occupation = trim($_POST['occupation']);
+    if ($firstName === '' || $lastName === '' || $email === '') {
+        $errorMessage = 'First name, last name, and email are required.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errorMessage = 'Please enter a valid email address.';
+    } elseif (!in_array($gender, ['Male', 'Female'], true)) {
+        $errorMessage = 'Please select a valid gender.';
+    } elseif ($dateOfBirth === '') {
+        $errorMessage = 'Please enter your date of birth.';
+    } else {
+        $update = $conn->prepare('
+            UPDATE users
+            SET firstName = ?, lastName = ?, email = ?, phone = ?, gender = ?,
+                dateOfBirth = ?, address = ?, occupation = ?
+            WHERE id = ?
+        ');
+        $update->bind_param(
+            'ssssssssi',
+            $firstName,
+            $lastName,
+            $email,
+            $phone,
+            $gender,
+            $dateOfBirth,
+            $address,
+            $occupation,
+            $user_id
+        );
 
-    $update = "
-        UPDATE users
-        SET firstName=?, lastName=?, email=?, phone=?, gender=?, age=?, address=?, occupation=?
-        WHERE id=?
-    ";
+        if ($update->execute()) {
+            $_SESSION['name']    = trim($firstName . ' ' . $lastName);
+            $_SESSION['email']   = $email;
+            $_SESSION['success'] = 'Profile updated successfully!';
+            header('Location: user_profile.php');
+            exit();
+        }
 
-    $stmt = $conn->prepare($update);
-    $stmt->bind_param(
-        "sssssissi",
-        $firstName,
-        $lastName,
-        $email,
-        $phone,
-        $gender,
-        $age,
-        $address,
-        $occupation,
-        $user_id
-    );
-
-    if ($stmt->execute()) {
-        $_SESSION['success'] = "Profile updated successfully!";
-        header("Location: user_profile.php");
-        exit();
+        $errorMessage = 'Could not update profile. Please try again.';
     }
+}
+
+$dobValue = $user['dateOfBirth'] ?? '';
+if ($dobValue === '0000-00-00') {
+    $dobValue = '';
 }
 ?>
 
@@ -59,437 +82,365 @@ if (isset($_POST['submit'])) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Edit Profile</title>
-
+<title>Edit Profile | Community Connect</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <style>
-
-:root {
-    --primary: #22c55e;
-    --secondary: #14b8a6;
-    --dark: #0f172a;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background:
-        linear-gradient(
-            135deg,
-            rgba(236,253,245,0.70),
-            rgba(220,252,231,0.60)
-        ),
-        url(../images/welcome.png);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    padding: 40px 20px;
-    animation: pageIn 0.8s ease;
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-.dark-theme body {
-    background:
-        linear-gradient(
-            135deg,
-            rgba(15,23,42,0.85),
-            rgba(15,23,42,0.90)
-        ),
-        url(../images/welcome.png);
-    background-size: cover;
-    background-position: center;
+.settings-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 2rem;
 }
 
-@keyframes pageIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
-.main-wrapper {
-    width: 1100px;
-    max-width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1.6fr;
-    background: rgba(255,255,255,0.18);
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
-    border-radius: 35px;
-    overflow: hidden;
+.settings-hero {
+    border-radius: 24px;
+    padding: 2rem 1.75rem;
+    margin-bottom: 1.5rem;
     position: relative;
-    border: 1px solid rgba(255,255,255,0.35);
-    box-shadow:
-        0 25px 70px rgba(0,0,0,0.10),
-        inset 0 1px 0 rgba(255,255,255,0.4),
-        0 0 35px rgba(34,197,94,0.18);
-    animation: floatGlass 6s ease-in-out infinite;
+    overflow: hidden;
 }
 
-.dark-theme .main-wrapper {
-    background: rgba(15,23,42,0.55);
-    border: 1px solid rgba(255,255,255,0.08);
+.dark-theme .settings-hero {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
 }
 
-.main-wrapper::after {
+.light-theme .settings-hero {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+
+.settings-hero::before {
     content: "";
     position: absolute;
-    inset: 0;
-    border-radius: 35px;
-    background: radial-gradient(
-        circle at top left,
-        rgba(34,197,94,0.20),
-        transparent 60%
-    );
-    pointer-events: none;
-    opacity: 0.6;
-}
-
-@keyframes floatGlass {
-    0%   { transform: translateY(0px); }
-    50%  { transform: translateY(-8px); }
-    100% { transform: translateY(0px); }
-}
-
-/* ── Left Panel ── */
-.left-panel {
-    background: linear-gradient(135deg, #22c55e, #14b8a6);
-    color: white;
-    padding: 70px 50px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.left-panel::before {
-    content: '';
-    position: absolute;
-    width: 320px;
-    height: 320px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.1);
-    top: -120px;
-    right: -120px;
-}
-
-.left-panel::after {
-    content: '';
-    position: absolute;
+    top: -70px;
+    right: -70px;
     width: 200px;
     height: 200px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.07);
-    bottom: -80px;
-    left: -60px;
+    background: rgba(34, 197, 94, 0.12);
+    filter: blur(80px);
 }
 
-.brand {
-    font-size: 2.4rem;
-    font-weight: 700;
-    margin-bottom: 10px;
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    margin-bottom: 0.75rem;
+    position: relative;
+}
+
+.settings-hero h1 {
     font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    margin-bottom: 0.35rem;
+    position: relative;
 }
 
-.tagline {
-    font-size: 1rem;
-    opacity: 0.92;
-    margin-bottom: 40px;
+.dark-theme .settings-hero h1 { color: #f8fafc; }
+.light-theme .settings-hero h1 { color: #0f172a; }
+
+.settings-hero p {
+    font-size: 0.9rem;
     line-height: 1.6;
+    position: relative;
+    margin: 0;
 }
 
-.feature {
+.dark-theme .settings-hero p { color: #94a3b8; }
+.light-theme .settings-hero p { color: #64748b; }
+
+.settings-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+}
+
+.panel {
+    border-radius: 20px;
+    padding: 1.35rem 1.4rem;
+}
+
+.dark-theme .panel {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.light-theme .panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+.panel-head {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 22px;
-    font-size: 1rem;
+    gap: 10px;
+    margin-bottom: 1.1rem;
 }
 
-.feature i {
-    font-size: 1.3rem;
+.panel-head i {
+    color: #22c55e;
+    font-size: 1.15rem;
 }
 
-/* ── Form Section ── */
-.form-section {
-    padding: 50px 45px;
-}
-
-.form-title {
-    font-size: 2rem;
+.panel-head h2 {
+    font-size: 0.95rem;
     font-weight: 700;
-    font-family: 'Outfit', sans-serif;
-    margin-bottom: 6px;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #22c55e;
 }
 
-.dark-theme .form-title,
-.dark-theme label {
-    color: #e2e8f0;
+.alert-error {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    font-size: 0.88rem;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.22);
+    color: #dc2626;
 }
 
-.light-theme .form-title,
-.light-theme label {
-    color: #0f172a;
-}
-
-.form-subtitle {
-    color: #64748b;
-    margin-bottom: 28px;
-    font-size: 0.95rem;
-}
-
-.dark-theme .form-subtitle {
-    color: #94a3b8;
-}
-
-label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 5px;
-    display: block;
-}
-
-.form-control,
-.form-select {
-    height: 52px;
-    border-radius: 14px;
-    background: transparent;
-    border: 1px solid #22c55e;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-    transition: all 0.3s ease;
-    font-size: 0.95rem;
-}
-
-.dark-theme .form-control,
-.dark-theme .form-select {
-    color: #e2e8f0;
-    background: rgba(255,255,255,0.05);
-    border-color: rgba(34,197,94,0.5);
-}
-
-.dark-theme .form-control::placeholder {
-    color: #64748b;
-}
-
-.form-control:focus,
-.form-select:focus {
-    box-shadow: 0 0 0 4px rgba(34,197,94,0.15);
-    transform: translateY(-2px);
-    outline: none;
-    border-color: #22c55e;
-}
-
-.dark-theme .form-select option {
-    background: #1e293b;
-    color: #e2e8f0;
-}
-
-/* Gender cards */
-.gender-title {
-    font-weight: 600;
-    margin-bottom: 10px;
-    font-size: 0.85rem;
-}
-
-.gender-box {
-    display: flex;
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
 }
 
-.gender-card {
-    flex: 1;
-    border: 1px solid #22c55e;
-    border-radius: 14px;
-    padding: 12px;
-    text-align: center;
-    cursor: pointer;
-    transition: 0.3s;
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.dark-theme .form-group label { color: #cbd5e1; }
+.light-theme .form-group label { color: #475569; }
+
+.form-group label .req { color: #ef4444; }
+
+.form-control-custom {
+    width: 100%;
+    border-radius: 12px;
+    padding: 12px 14px;
     font-size: 0.9rem;
+    font-family: inherit;
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    outline: none;
+    transition: 0.2s ease;
 }
 
-.dark-theme .gender-card {
-    color: #e2e8f0;
-    border-color: rgba(34,197,94,0.5);
+.dark-theme .form-control-custom {
+    background: rgba(255, 255, 255, 0.04);
+    color: #f1f5f9;
+    border-color: rgba(255, 255, 255, 0.1);
 }
 
-.gender-card:hover {
-    background: rgba(34,197,94,0.1);
-    transform: translateY(-2px);
+.light-theme .form-control-custom {
+    background: #f8fafc;
+    color: #0f172a;
 }
 
-.gender-card input {
-    margin-right: 6px;
-    accent-color: #22c55e;
+.form-control-custom:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
 }
 
-/* Button */
+.dark-theme .form-control-custom option {
+    background: #1e293b;
+    color: #f1f5f9;
+}
+
 .btn-save {
     width: 100%;
-    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
     border: none;
-    border-radius: 16px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
     background: linear-gradient(135deg, #22c55e, #14b8a6);
     color: white;
-    font-weight: 700;
-    font-size: 1rem;
-    margin-top: 10px;
-    transition: 0.3s;
-    cursor: pointer;
+    transition: 0.2s ease;
+    margin-top: 0.25rem;
 }
 
-.btn-save:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 15px 30px rgba(34,197,94,0.3);
+.btn-save:hover { filter: brightness(1.05); }
+
+.form-footer {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.85rem;
 }
 
-/* Success alert */
-.alert-success-custom {
-    background: rgba(34,197,94,0.15);
-    border: 1px solid rgba(34,197,94,0.3);
+.dark-theme .form-footer { color: #94a3b8; }
+.light-theme .form-footer { color: #64748b; }
+
+.form-footer a {
     color: #22c55e;
-    border-radius: 14px;
-    padding: 12px 16px;
-    margin-bottom: 20px;
-    font-size: 0.9rem;
+    text-decoration: none;
+    font-weight: 600;
 }
 
-@media (max-width: 992px) {
-    .main-wrapper {
-        grid-template-columns: 1fr;
-    }
-    .left-panel {
-        display: none;
-    }
-    .form-section {
-        padding: 35px 25px;
-    }
-}
+.form-footer a:hover { text-decoration: underline; }
 
+@media (max-width: 640px) {
+    .settings-hero h1 { font-size: 1.65rem; }
+    .form-row { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 
-<body class="<?= $theme ?>-theme">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
 
-<div class="main-wrapper">
+<a href="user_profile.php" class="back-btn ms-4 mt-4">
+    <i class="bi bi-arrow-left"></i>
+</a>
 
-    <!-- Left Panel -->
-    <div class="left-panel">
-        <div class="brand">Community Connect</div>
-        <div class="tagline">
-            Keep your profile up to date so the community knows who you are.
-        </div>
-        <div class="feature">
-            <i class="bi bi-person-check"></i> Personal Information
-        </div>
-        <div class="feature">
-            <i class="bi bi-telephone"></i> Contact Details
-        </div>
-        <div class="feature">
-            <i class="bi bi-geo-alt"></i> Your Location
-        </div>
-        <div class="feature">
-            <i class="bi bi-briefcase"></i> Occupation
-        </div>
-    </div>
+<div class="settings-page">
 
-    <!-- Form Section -->
-    <div class="form-section">
+    <section class="settings-hero">
+        <span class="hero-badge"><i class="bi bi-person-gear"></i> Account</span>
+        <h1>Edit Profile</h1>
+        <p>Update your personal information and contact details.</p>
+    </section>
 
-        <a href="user_profile.php" class="back-btn mb-4">
-            <i class="bi bi-arrow-left"></i>
-        </a>
+    <div class="settings-stack">
 
-        <div class="form-title">Edit Profile</div>
-        <div class="form-subtitle">Update your personal information below.</div>
+        <div class="panel">
 
-        <?php if (isset($_SESSION['success'])): ?>
-            <div class="alert-success-custom">
-                <i class="bi bi-check-circle me-2"></i>
-                <?= $_SESSION['success'] ?>
+            <div class="panel-head">
+                <i class="bi bi-pencil-square"></i>
+                <h2>Personal Details</h2>
             </div>
-            <?php unset($_SESSION['success']); ?>
-        <?php endif; ?>
 
-        <form method="POST">
+            <?php if ($errorMessage !== ''): ?>
+                <div class="alert-error"><?= htmlspecialchars($errorMessage) ?></div>
+            <?php endif; ?>
 
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label>First Name</label>
-                    <input type="text" name="firstName" class="form-control"
-                        value="<?= htmlspecialchars($user['firstName']) ?>" required>
+            <form method="POST">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name <span class="req">*</span></label>
+                        <input type="text"
+                               id="firstName"
+                               name="firstName"
+                               class="form-control-custom"
+                               value="<?= htmlspecialchars($user['firstName'] ?? '') ?>"
+                               required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name <span class="req">*</span></label>
+                        <input type="text"
+                               id="lastName"
+                               name="lastName"
+                               class="form-control-custom"
+                               value="<?= htmlspecialchars($user['lastName'] ?? '') ?>"
+                               required>
+                    </div>
                 </div>
-                <div class="col-md-6 mb-3">
-                    <label>Last Name</label>
-                    <input type="text" name="lastName" class="form-control"
-                        value="<?= htmlspecialchars($user['lastName']) ?>" required>
+
+                <div class="form-group">
+                    <label for="email">Email <span class="req">*</span></label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           class="form-control-custom"
+                           value="<?= htmlspecialchars($user['email'] ?? '') ?>"
+                           required>
                 </div>
-            </div>
 
-            <div class="mb-3">
-                <label>Email</label>
-                <input type="email" name="email" class="form-control"
-                    value="<?= htmlspecialchars($user['email']) ?>" required>
-            </div>
-
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label>Phone</label>
-                    <input type="text" name="phone" class="form-control"
-                        value="<?= htmlspecialchars($user['phone']) ?>">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="text"
+                               id="phone"
+                               name="phone"
+                               class="form-control-custom"
+                               value="<?= htmlspecialchars($user['phone'] ?? '') ?>">
+                    </div>
+                    <div class="form-group">
+                        <label for="dateOfBirth">Date of Birth <span class="req">*</span></label>
+                        <input type="date"
+                               id="dateOfBirth"
+                               name="dateOfBirth"
+                               class="form-control-custom"
+                               value="<?= htmlspecialchars($dobValue) ?>"
+                               required>
+                    </div>
                 </div>
-                <div class="col-md-6 mb-3">
-                    <label>Age</label>
-                    <input type="number" name="age" class="form-control"
-                        value="<?= htmlspecialchars($user['age']) ?>">
+
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" class="form-control-custom" required>
+                        <option value="Male" <?= ($user['gender'] ?? '') === 'Male' ? 'selected' : '' ?>>Male</option>
+                        <option value="Female" <?= ($user['gender'] ?? '') === 'Female' ? 'selected' : '' ?>>Female</option>
+                    </select>
                 </div>
-            </div>
 
-            <div class="mb-3">
-                <div class="gender-title">Gender</div>
-                <div class="gender-box">
-                    <label class="gender-card">
-                        <input type="radio" name="gender" value="Male"
-                            <?= $user['gender'] == "Male" ? "checked" : "" ?> required>
-                        Male
-                    </label>
-                    <label class="gender-card">
-                        <input type="radio" name="gender" value="Female"
-                            <?= $user['gender'] == "Female" ? "checked" : "" ?>>
-                        Female
-                    </label>
+                <div class="form-group">
+                    <label for="occupation">Occupation</label>
+                    <input type="text"
+                           id="occupation"
+                           name="occupation"
+                           class="form-control-custom"
+                           value="<?= htmlspecialchars($user['occupation'] ?? '') ?>">
                 </div>
-            </div>
 
-            <div class="mb-3">
-                <label>Occupation</label>
-                <input type="text" name="occupation" class="form-control"
-                    value="<?= htmlspecialchars($user['occupation']) ?>">
-            </div>
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <input type="text"
+                           id="address"
+                           name="address"
+                           class="form-control-custom"
+                           value="<?= htmlspecialchars($user['address'] ?? '') ?>">
+                </div>
 
-            <div class="mb-3">
-                <label>Address</label>
-                <input type="text" name="address" class="form-control"
-                    value="<?= htmlspecialchars($user['address']) ?>">
-            </div>
+                <button type="submit" name="submit" class="btn-save">
+                    <i class="bi bi-check-lg"></i> Save Changes
+                </button>
 
-            <button type="submit" name="submit" class="btn-save">
-                <i class="bi bi-check-circle me-2"></i>
-                Save Changes
-            </button>
+            </form>
 
-        </form>
+            <p class="form-footer">
+                Want to change your photo?
+                <a href="user_update_profile.php">Update profile photo</a>
+            </p>
+
+        </div>
+
     </div>
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include '../includes/footer.php'; ?>
+
 </body>
 </html>

@@ -42,7 +42,7 @@ $initials = strtoupper(substr($nameParts[0] ?? 'A', 0, 1) . substr($nameParts[1]
 <style>
 .profile-card {
     width: 100%;
-    max-width: 820px;
+    max-width: 1000px;
     border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);

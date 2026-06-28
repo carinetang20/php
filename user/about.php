@@ -61,7 +61,7 @@ body {
 }
 
 .about-page {
-    max-width: 1100px;
+    max-width: 1320px;
     margin: 0 auto;
     padding: 52px 1.25rem 0;
 }
@@ -135,7 +135,7 @@ body {
     font-size: 1rem;
     line-height: 1.75;
     margin-bottom: 1.75rem;
-    max-width: 480px;
+    max-width: 600px;
 }
 
 .dark-theme .about-hero-lead { color: #94a3b8; }
@@ -261,7 +261,7 @@ body {
 }
 
 .section-head p {
-    max-width: 560px;
+    max-width: 720px;
     margin: 0 auto;
     font-size: 0.95rem;
     line-height: 1.6;
@@ -499,7 +499,7 @@ body {
 }
 
 .about-cta p {
-    max-width: 480px;
+    max-width: 600px;
     margin: 0 auto 1.25rem;
     font-size: 0.92rem;
     line-height: 1.6;

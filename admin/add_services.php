@@ -1,41 +1,76 @@
 <?php
 session_start();
 
-include "../db.php";
-include "../includes/auth.php";
+include '../db.php';
+include '../includes/auth.php';
 requireAdmin();
 
-include "../includes/theme.php";
-include "../includes/header.php";
+include '../includes/theme.php';
+include '../includes/admin_service_categories.php';
+include '../includes/admin_calendar.php';
+include '../includes/header.php';
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
+$errorMessage = '';
+
+$categories = adminServiceCategories();
+$categoryValues = adminServiceCategoryValues();
 
 if (isset($_POST['submit'])) {
-    $title = trim($_POST['title'] ?? '');
-    $desc = trim($_POST['description'] ?? '');
+    $title    = trim($_POST['title'] ?? '');
+    $desc     = trim($_POST['description'] ?? '');
     $location = trim($_POST['location'] ?? '');
-    $date = $_POST['date'] ?? '';
-    $starttime = $_POST['start_time'] ?? '';
-    $endtime = $_POST['end_time'] ?? '';
-    $slots = (int) ($_POST['slots_available'] ?? 0);
-    $category = trim($_POST['category'] ?? '');
-    $image = 'uploads/default.jpg';
+    $date     = trim($_POST['date'] ?? '');
+    $starttime = trim($_POST['start_time'] ?? '');
+    $endtime   = trim($_POST['end_time'] ?? '');
+    $slots     = (int) ($_POST['slots_available'] ?? 0);
+    $category  = trim($_POST['category'] ?? '');
+    $image     = 'uploads/default.jpg';
 
-    $stmt = $conn->prepare(
-        'INSERT INTO services (title, description, location, event_date, start_time, end_time, slots_available, category, image, participants)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)'
-    );
-    $stmt->bind_param('ssssssiss', $title, $desc, $location, $date, $starttime, $endtime, $slots, $category, $image);
+    if ($title === '' || $desc === '' || $location === '' || $date === '' || $starttime === '' || $endtime === '') {
+        $errorMessage = 'Please fill in all required fields.';
+    } elseif ($slots < 1) {
+        $errorMessage = 'Slots available must be at least 1.';
+    } elseif (!in_array($category, $categoryValues, true)) {
+        $errorMessage = 'Please select a valid category.';
+    } elseif ($endtime <= $starttime) {
+        $errorMessage = 'End time must be after start time.';
+    } else {
+        $stmt = $conn->prepare(
+            'INSERT INTO services (title, description, location, event_date, start_time, end_time, slots_available, category, image, participants)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)'
+        );
+        $stmt->bind_param('ssssssiss', $title, $desc, $location, $date, $starttime, $endtime, $slots, $category, $image);
 
-    if ($stmt->execute()) {
-        $_SESSION['success'] = 'Service added successfully!';
-        header('Location: manage_services.php');
-        exit();
+        if ($stmt->execute()) {
+            $_SESSION['success'] = 'Service added successfully!';
+            header('Location: manage_services.php');
+            exit();
+        }
+
+        $errorMessage = 'Could not add service. Please try again.';
     }
-
-    die('Insert failed: ' . htmlspecialchars($stmt->error));
 }
+
+$form = [
+    'title'           => $_POST['title'] ?? '',
+    'description'     => $_POST['description'] ?? '',
+    'location'        => $_POST['location'] ?? '',
+    'date'            => $_POST['date'] ?? '',
+    'start_time'      => $_POST['start_time'] ?? '',
+    'end_time'        => $_POST['end_time'] ?? '',
+    'slots_available' => $_POST['slots_available'] ?? '',
+    'category'        => $_POST['category'] ?? '',
+];
+
+$calYear  = (int) ($_GET['year'] ?? date('Y'));
+$calMonth = (int) ($_GET['month'] ?? date('n'));
+$cal = adminCalendarBuildContext($conn, $calYear, $calMonth);
+$calBasePage = 'add_services.php';
+$calEmbedded = true;
+$calFillDate = true;
+$calShowManageLink = false;
 ?>
 
 <!DOCTYPE html>
@@ -43,214 +78,170 @@ if (isset($_POST['submit'])) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Add Service</title>
-
-<style>
-
-.service-card{
-    width:100%;
-    max-width:none;
-
-    border-radius:28px;
-    padding:40px;
-
-    backdrop-filter:blur(22px);
-    -webkit-backdrop-filter:blur(22px);
-
-    position:relative;
-    overflow:hidden;
-
-    box-shadow:
-        0 20px 50px rgba(0,0,0,0.35);
-}
-
-.dark-theme .service-card{
-    background:rgba(255,255,255,0.06);
-    border:1px solid rgba(34,197,94,0.18);
-}
-
-.light-theme .service-card{
-    background:rgba(255,255,255,0.92);
-    border:1px solid rgba(15,23,42,0.08);
-}
-
-.service-card::before{
-    content:"";
-    position:absolute;
-    width:240px;
-    height:240px;
-    background:rgba(34,197,94,0.18);
-    border-radius:50%;
-    top:-90px;
-    right:-90px;
-    filter:blur(70px);
-}
-
-.service-card::after{
-    content:"";
-    position:absolute;
-    width:220px;
-    height:220px;
-    background:rgba(20,184,166,0.15);
-    border-radius:50%;
-    bottom:-90px;
-    left:-90px;
-    filter:blur(70px);
-}
-
-.content{
-    position:relative;
-    z-index:2;
-}
-
-.title{
-    font-size:2rem;
-    font-weight:800;
-    margin-bottom:6px;
-    font-family:'Outfit', sans-serif;
-}
-
-.subtitle{
-    opacity:0.7;
-    margin-bottom:30px;
-}
-
-.form-label{
-    font-weight:600;
-    margin-bottom:10px;
-}
-
-.dark-theme .form-label{
-    color:#e2e8f0;
-}
-
-.light-theme .form-label{
-    color:#0f172a;
-}
-
-.form-control{
-    border-radius:16px;
-    padding:14px;
-
-    background:rgba(255,255,255,0.06) !important;
-    border:1px solid rgba(34,197,94,0.5) !important;
-
-    color:white !important;
-}
-
-.light-theme .form-control{
-    background:white !important;
-    color:#0f172a !important;
-}
-
-.form-control:focus{
-    box-shadow:0 0 0 0.2rem rgba(34,197,94,0.25);
-    border-color:#22c55e !important;
-}
-
-textarea{
-    resize:none;
-}
-
-.submit-btn{
-    width:100%;
-    margin-top:25px;
-    padding:14px;
-
-    border:none;
-    border-radius:16px;
-
-    font-weight:700;
-    color:white;
-
-    background:linear-gradient(135deg,#22c55e,#14b8a6,#10b981);
-
-    transition:0.3s;
-    box-shadow:0 10px 25px rgba(34,197,94,0.25);
-}
-
-.submit-btn:hover{
-    transform:translateY(-3px);
-    box-shadow:0 15px 35px rgba(34,197,94,0.35);
-}
-
-</style>
+<title>Add Service | Community Connect</title>
+<link rel="stylesheet" href="../includes/admin_service_form.css">
+<link rel="stylesheet" href="../includes/admin_calendar.css">
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
-<?php include 'admin_sidebar.php'; ?>
-<div class="main-content">
-<div class="page-wrap">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> no-sidebar admin-form-page">
 
-    <div class="page-header">
-        <div>
-            <h1>Add Service</h1>
-            <p>Create a new community program or service</p>
-        </div>
+<a href="manage_services.php" class="back-btn ms-4 mt-4">
+    <i class="bi bi-arrow-left"></i>
+</a>
+
+<div class="settings-page add-service-page">
+
+    <section class="settings-hero">
+        <span class="hero-badge"><i class="bi bi-plus-circle"></i> New Programme</span>
+        <h1>Add Service</h1>
+        <p>Publish a new community service so members can discover and apply to volunteer. Use the schedule calendar to check existing dates before picking yours.</p>
+    </section>
+
+    <div class="add-service-layout">
+
+    <div class="settings-stack">
+
+        <form method="POST">
+
+            <div class="panel">
+                <div class="panel-head">
+                    <i class="bi bi-info-circle"></i>
+                    <h2>Service Details</h2>
+                </div>
+
+                <?php if ($errorMessage !== ''): ?>
+                    <div class="alert-error"><?= htmlspecialchars($errorMessage) ?></div>
+                <?php endif; ?>
+
+                <div class="form-group">
+                    <label for="title">Title <span class="req">*</span></label>
+                    <input type="text"
+                           id="title"
+                           name="title"
+                           class="form-control-custom"
+                           value="<?= htmlspecialchars($form['title']) ?>"
+                           placeholder="e.g. Community Cleanup Drive"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description <span class="req">*</span></label>
+                    <textarea id="description"
+                              name="description"
+                              class="form-control-custom"
+                              placeholder="Describe what volunteers will do and who it helps..."
+                              required><?= htmlspecialchars($form['description']) ?></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location <span class="req">*</span></label>
+                    <input type="text"
+                           id="location"
+                           name="location"
+                           class="form-control-custom"
+                           value="<?= htmlspecialchars($form['location']) ?>"
+                           placeholder="Venue or area"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Category <span class="req">*</span></label>
+                    <input type="hidden" name="category" id="categoryInput" value="<?= htmlspecialchars($form['category']) ?>">
+                    <div class="category-chips" role="group" aria-label="Select category">
+                        <?php foreach ($categories as $cat): ?>
+                            <button type="button"
+                                    class="category-chip <?= $form['category'] === $cat['value'] ? 'active' : '' ?>"
+                                    data-category="<?= htmlspecialchars($cat['value']) ?>">
+                                <i class="bi <?= htmlspecialchars($cat['icon']) ?>"></i>
+                                <?= htmlspecialchars($cat['value']) ?>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
+                    <p class="category-error" id="categoryError">Please select a category.</p>
+                    <p class="form-hint">Tap a category to classify this service.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <i class="bi bi-calendar-event"></i>
+                    <h2>Schedule</h2>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Event Date <span class="req">*</span></label>
+                    <input type="date"
+                           id="date"
+                           name="date"
+                           class="form-control-custom"
+                           value="<?= htmlspecialchars($form['date']) ?>"
+                           required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_time">Start Time <span class="req">*</span></label>
+                        <input type="time"
+                               id="start_time"
+                               name="start_time"
+                               class="form-control-custom"
+                               value="<?= htmlspecialchars($form['start_time']) ?>"
+                               required>
+                    </div>
+                    <div class="form-group">
+                        <label for="end_time">End Time <span class="req">*</span></label>
+                        <input type="time"
+                               id="end_time"
+                               name="end_time"
+                               class="form-control-custom"
+                               value="<?= htmlspecialchars($form['end_time']) ?>"
+                               required>
+                    </div>
+                </div>
+                <p class="form-hint">End time must be after the start time.</p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <i class="bi bi-people"></i>
+                    <h2>Capacity</h2>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="slots_available">Slots Available <span class="req">*</span></label>
+                    <input type="number"
+                           id="slots_available"
+                           name="slots_available"
+                           class="form-control-custom"
+                           min="1"
+                           value="<?= htmlspecialchars($form['slots_available']) ?>"
+                           placeholder="Maximum number of participants"
+                           required>
+                    <p class="form-hint">How many volunteers can join this service.</p>
+                </div>
+            </div>
+
+            <button type="submit" name="submit" class="btn-save">
+                <i class="bi bi-check-lg"></i> Publish Service
+            </button>
+
+        </form>
+
     </div>
 
-    <div class="service-card">
-
-        <div class="content">
-
-            <form method="POST">
-
-                <div class="mb-4">
-                    <label class="form-label">Title</label>
-                    <input type="text" name="title" class="form-control" required>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label">Description</label>
-                    <textarea name="description" rows="4" class="form-control" required></textarea>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label">Location</label>
-                    <input type="text" name="location" class="form-control" required>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label">Date</label>
-                    <input type="date" name="date" class="form-control" required>
-                </div>
-                <div class="mb-4">
-                    <label class="form-label">Start Time</label>
-                    <input type="time" name="start_time" class="form-control" required>
-                </div>
-                <div class="mb-4">
-                    <label class="form-label">End Time</label>
-                    <input type="time" name="end_time" class="form-control" required>
-                </div>
-                <div class="mb-4">
-                    <label class="form-label">Slots Available</label>
-                    <input type="number" name="slots_available" min="1" class="form-control" required>
-                </div>
-                <div class="mb-4">
-                    <label class="form-label">Category</label>
-                    <select name="category" class="form-control" required>
-                        <option value="">Select Category</option>
-                        <option>Cleaning</option>
-                        <option>Education</option>
-                        <option>Health</option>
-                        <option>Workshop</option>
-                        <option>Donation</option>
-                    </select>
-                </div>
-
-                <button type="submit" name="submit" class="submit-btn">
-                    <i class="bi bi-plus-circle me-2"></i>
-                    Add Service
-                </button>
-
-            </form>
-
+    <aside class="calendar-sidebar">
+        <div class="calendar-sidebar-intro">
+            <h2><i class="bi bi-calendar3"></i> Schedule Calendar</h2>
+            <p>See what's already booked. Click a date to fill the event date field.</p>
         </div>
+        <?php include '../includes/admin_calendar_widget.php'; ?>
+    </aside>
+
     </div>
 
 </div>
-</div>
 
+<script src="../includes/admin_service_form.js"></script>
+<script src="../includes/admin_calendar.js"></script>
 </body>
 </html>

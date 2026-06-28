@@ -61,14 +61,6 @@ $helpTopics = [
     ],
 ];
 
-$quickActions = [
-    ['icon' => 'bi-question-circle', 'label' => 'FAQ',              'link' => 'faq.php'],
-    ['icon' => 'bi-envelope',        'label' => 'Contact Us',       'link' => 'contact_us.php'],
-    ['icon' => 'bi-shield-lock',     'label' => 'Privacy Policy',   'link' => 'privacy_policy.php'],
-    ['icon' => 'bi-cookie',          'label' => 'Cookies',          'link' => 'cookies.php'],
-    ['icon' => 'bi-universal-access','label' => 'Accessibility',    'link' => 'accessibility.php'],
-    ['icon' => 'bi-newspaper',       'label' => 'Community News',   'link' => 'community_news.php'],
-];
 
 $faqs = [
     [
@@ -106,7 +98,7 @@ body {
 }
 
 .support-page {
-    max-width: 1100px;
+    max-width: 1320px;
     margin: 0 auto;
     padding: 52px 1.25rem 0;
 }
@@ -443,47 +435,6 @@ body {
 
 .faq-item.open .faq-answer { display: block; }
 
-/* Quick actions */
-.actions-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 2rem;
-}
-
-.action-card {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0.9rem 1rem;
-    border-radius: 14px;
-    text-decoration: none;
-    font-size: 0.88rem;
-    font-weight: 600;
-    transition: 0.2s ease;
-    color: inherit;
-}
-
-.dark-theme .action-card {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.light-theme .action-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-}
-
-.action-card:hover {
-    border-color: rgba(34, 197, 94, 0.35);
-    color: #22c55e;
-    transform: translateX(3px);
-}
-
-.action-card i {
-    font-size: 1.1rem;
-    color: #22c55e;
-}
 
 /* CTA */
 .support-cta {
@@ -538,13 +489,11 @@ body {
 
 @media (max-width: 992px) {
     .topics-grid { grid-template-columns: repeat(2, 1fr); }
-    .actions-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 576px) {
     .support-hero h1 { font-size: 1.75rem; }
     .topics-grid { grid-template-columns: 1fr; }
-    .actions-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -621,20 +570,6 @@ body {
                 </button>
                 <div class="faq-answer"><?= htmlspecialchars($faq['a']) ?></div>
             </div>
-        <?php endforeach; ?>
-    </div>
-
-    <div class="section-head">
-        <h2>Quick links</h2>
-        <p>Jump to policies, FAQ, and other resources.</p>
-    </div>
-
-    <div class="actions-grid">
-        <?php foreach ($quickActions as $action): ?>
-            <a href="<?= htmlspecialchars($action['link']) ?>" class="action-card">
-                <i class="bi <?= htmlspecialchars($action['icon']) ?>"></i>
-                <?= htmlspecialchars($action['label']) ?>
-            </a>
         <?php endforeach; ?>
     </div>
 

@@ -119,7 +119,6 @@ $quickLinks = [
     ['href' => 'manage_requests.php', 'icon' => 'bi-check2-square', 'label' => 'Review Pending', 'primary' => true],
     ['href' => 'manage_services.php', 'icon' => 'bi-grid', 'label' => 'Manage Services'],
     ['href' => 'view_feedback.php', 'icon' => 'bi-chat-left-text', 'label' => 'Feedback', 'badge' => $unreadFeedback],
-    ['href' => 'admin_notifications.php', 'icon' => 'bi-bell', 'label' => 'Notifications', 'badge' => $notifCount],
     ['href' => 'recently_deleted.php', 'icon' => 'bi-trash', 'label' => 'Recently Deleted Services'],
 ];
 ?>
@@ -473,19 +472,6 @@ body {
     border: 1px dashed rgba(34, 197, 94, 0.18);
 }
 
-.view-all {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: 12px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: #22c55e;
-    text-decoration: none;
-}
-
-.view-all:hover { color: #16a34a; }
-
 .mini-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -521,7 +507,7 @@ body {
     grid-template-columns: repeat(2, 1fr);
     gap: 14px;
     margin-bottom: 16px;
-    max-width: 420px;
+    max-width: 560px;
 }
 
 .stat-chip {
@@ -575,13 +561,18 @@ body {
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
+.dark-theme .chart-panel h3 { color: #f1f5f9; }
+.light-theme .chart-panel h3 { color: #0f172a; }
+
 .chart-panel h3 i { color: #22c55e; margin-right: 6px; }
 
 .chart-subtitle {
     font-size: 0.8rem;
-    opacity: 0.65;
     margin: 0 0 16px;
 }
+
+.dark-theme .chart-subtitle { color: #94a3b8; }
+.light-theme .chart-subtitle { color: #64748b; }
 
 .chart-wrap {
     position: relative;
@@ -741,7 +732,7 @@ body {
 
     <div class="page-header">
         <div>
-            <h1>Dashboard</h1>
+            <h1>Admin Dashboard</h1>
             <p>Welcome back, <?= htmlspecialchars($adminName) ?> · <?= date('l, j M Y') ?></p>
         </div>
         <div class="top-actions">
@@ -855,9 +846,6 @@ body {
                         </a>
                     <?php endwhile; ?>
                 </div>
-                <a href="manage_requests.php" class="view-all">
-                    View all pending <i class="bi bi-arrow-right"></i>
-                </a>
             <?php else: ?>
                 <div class="queue-empty">
                     <i class="bi bi-check-circle text-success d-block mb-2 fs-4"></i>
@@ -905,7 +893,7 @@ body {
             </div>
         </div>
         <div class="chart-panel">
-            <h3><i class="bi bi-pie-chart-fill"></i>Share Breakdown</h3>
+            <h3><i class="bi bi-pie-chart-fill"></i>Services Breakdown</h3>
             <p class="chart-subtitle">Percentage of participants across services</p>
             <div class="chart-wrap pie-wrap">
                 <canvas id="pieChart"></canvas>
@@ -921,14 +909,9 @@ body {
     </div>
 
     <div class="panel">
-        <div class="panel-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
-            <div>
-                <h2><i class="bi bi-trophy me-1" style="color:#22c55e;"></i> Top Services</h2>
-                <p>Most popular by approved requests</p>
-            </div>
-            <a href="admin_total_services.php" class="view-all" style="margin-top:0;">
-                View all <i class="bi bi-arrow-right"></i>
-            </a>
+        <div class="panel-head">
+            <h2><i class="bi bi-trophy me-1" style="color:#22c55e;"></i> Top Services</h2>
+            <p>Most popular by approved requests</p>
         </div>
 
         <?php if (!empty($summaryServices)): ?>
@@ -973,6 +956,7 @@ body {
     const totalParticipants = <?= (int) $total ?>;
     const isLight = document.body.classList.contains('light-theme');
     const tickColor = isLight ? '#64748b' : '#94a3b8';
+    const legendTextColor = isLight ? '#334155' : '#e2e8f0';
     const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)';
     const tooltipBg = isLight ? '#ffffff' : '#1e293b';
     const tooltipBorder = isLight ? '#e2e8f0' : 'rgba(255, 255, 255, 0.1)';
@@ -1122,7 +1106,7 @@ body {
                     position: 'bottom',
                     align: 'start',
                     labels: {
-                        color: tickColor,
+                        color: legendTextColor,
                         boxWidth: 10,
                         padding: 14,
                         font: { size: 11, weight: '600' },
@@ -1141,6 +1125,7 @@ body {
                                     text: label + ' — ' + value + ' (' + pct + ')',
                                     fillStyle: dataset.backgroundColor[i],
                                     strokeStyle: 'transparent',
+                                    fontColor: legendTextColor,
                                     lineWidth: 0,
                                     hidden: false,
                                     index: i,

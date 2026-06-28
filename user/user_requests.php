@@ -103,7 +103,7 @@ body {
 }
 
 .requests-page {
-    max-width: 1100px;
+    max-width: 1320px;
     margin: 0 auto;
     padding: 52px 1.25rem 0;
 }
@@ -166,7 +166,7 @@ body {
 .requests-hero p {
     font-size: 0.92rem;
     line-height: 1.6;
-    max-width: 480px;
+    max-width: 600px;
     margin: 0 auto;
     position: relative;
 }
@@ -259,7 +259,7 @@ body {
 
 .request-card {
     display: grid;
-    grid-template-columns: 200px 1fr;
+    grid-template-columns: 240px 1fr;
     gap: 0;
     border-radius: 20px;
     overflow: hidden;
@@ -477,7 +477,6 @@ body {
 <div class="requests-page">
 
     <section class="requests-hero">
-        <span class="hero-badge"><i class="bi bi-list-check"></i> Application Tracker</span>
         <h1>My Requests</h1>
         <p>Track the status of every community service you have applied for.</p>
         <div class="hero-stats">

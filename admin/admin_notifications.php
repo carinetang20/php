@@ -100,8 +100,8 @@ body {
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-.main-content .notif-page {
-    max-width: 780px;
+.notif-page {
+    max-width: 940px;
     margin: 0 auto;
     padding: 0 0 2rem;
 }
@@ -479,9 +479,12 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
-<?php include 'admin_sidebar.php'; ?>
-<div class="main-content">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> no-sidebar">
+
+<a href="admin_dashboard.php" class="back-btn ms-4 mt-4">
+    <i class="bi bi-arrow-left"></i>
+</a>
+
 <div class="page-wrap">
 
 <div class="notif-page">
@@ -566,17 +569,13 @@ body {
         <div class="empty-card">
             <div class="empty-icon"><i class="bi bi-bell-slash"></i></div>
             <h4>No notifications yet</h4>
-            <p>System alerts and platform updates will appear here when there is activity to review.</p>
-            <a href="admin_dashboard.php" class="btn-notif">
-                <i class="bi bi-speedometer2"></i> Back to Dashboard
-            </a>
+            
         </div>
 
     <?php endif; ?>
 
 </div>
 
-</div>
 </div>
 
 <?php if (count($notifications) > 0): ?>

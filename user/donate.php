@@ -49,13 +49,6 @@ $stats = [
     ['value' => '8',         'label' => 'Active campaigns'],
 ];
 
-$quickLinks = [
-    ['icon' => 'bi-megaphone',       'label' => 'Fundraising News', 'link' => 'fundraising.php'],
-    ['icon' => 'bi-grid',            'label' => 'Our Services',     'link' => 'services.php'],
-    ['icon' => 'bi-envelope',        'label' => 'Contact Us',       'link' => 'contact_us.php'],
-    ['icon' => 'bi-question-circle', 'label' => 'FAQ',              'link' => 'faq.php'],
-];
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     $name    = trim($_POST['name'] ?? '');
     $email   = trim($_POST['email'] ?? '');
@@ -124,7 +117,7 @@ body {
 }
 
 .donate-page {
-    max-width: 960px;
+    max-width: 1140px;
     margin: 0 auto;
     padding: 1.5rem 1.25rem 0;
 }
@@ -604,47 +597,11 @@ body {
 .dark-theme .trust-card p { color: #94a3b8; }
 .light-theme .trust-card p { color: #64748b; }
 
-/* Quick links */
-.quick-links {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 1.75rem;
-}
 
-.quick-link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 1rem 0.5rem;
-    border-radius: 16px;
-    text-decoration: none;
-    text-align: center;
-    transition: 0.2s ease;
-}
 
-.dark-theme .quick-link {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #e2e8f0;
-}
 
-.light-theme .quick-link {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    color: #334155;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-}
 
-.quick-link:hover {
-    border-color: rgba(34, 197, 94, 0.35);
-    color: #22c55e;
-    transform: translateY(-2px);
-}
 
-.quick-link i { font-size: 1.25rem; color: #22c55e; }
-.quick-link span { font-size: 0.78rem; font-weight: 600; }
 
 .updated-note {
     text-align: center;
@@ -657,7 +614,6 @@ body {
     .donate-grid { grid-template-columns: 1fr; }
     .form-row { grid-template-columns: 1fr; }
     .purpose-grid { grid-template-columns: 1fr; }
-    .quick-links { grid-template-columns: repeat(2, 1fr); }
     .donate-hero h1 { font-size: 1.65rem; }
     .hero-stats { gap: 1.25rem; }
 }
@@ -830,15 +786,6 @@ body {
             </div>
         </div>
 
-    </div>
-
-    <div class="quick-links">
-        <?php foreach ($quickLinks as $link): ?>
-            <a href="<?= htmlspecialchars($link['link']) ?>" class="quick-link">
-                <i class="bi <?= htmlspecialchars($link['icon']) ?>"></i>
-                <span><?= htmlspecialchars($link['label']) ?></span>
-            </a>
-        <?php endforeach; ?>
     </div>
 
     <p class="updated-note">Thank you for supporting our community.</p>

@@ -76,7 +76,7 @@ if ($search !== '') {
     $types .= 'ssss';
 }
 
-$sql .= ' ORDER BY event_date ASC, start_time ASC';
+$sql .= ' ORDER BY id ASC';
 
 $stmt = $conn->prepare($sql);
 if ($params !== []) {
@@ -123,7 +123,30 @@ body {
 
 .search-form {
     width: 100%;
+    margin: 0;
+}
+
+.search-form.standalone-search {
     margin-bottom: 0;
+}
+
+.results-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.results-section .empty-box {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    margin-top: 0;
 }
 
 .search-box {
@@ -168,12 +191,6 @@ body {
     background: rgba(34, 197, 94, 0.12);
     border: 1px solid rgba(34, 197, 94, 0.25);
     color: #22c55e;
-}
-
-.cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 16px;
 }
 
 .service-card {
@@ -316,7 +333,7 @@ body {
     border-radius: 22px;
     text-align: center;
     max-width: 520px;
-    margin: 24px auto 0;
+    margin: 0 auto;
 }
 
 .dark-theme .empty-box {
@@ -415,7 +432,7 @@ body {
         <h1>Manage Services</h1>
         <p>
             <?php if ($filter === 'all'): ?>
-                Create, edit, and manage all community service listings.
+                Create, edit, and manage all community services.
             <?php else: ?>
                 Services in the <?= htmlspecialchars($filter) ?> category.
             <?php endif; ?>
@@ -457,6 +474,7 @@ body {
         </div>
     <?php endif; ?>
 
+    <div class="results-section">
     <form method="GET" class="search-form standalone-search">
         <input type="hidden" name="filter" value="<?= htmlspecialchars($filter) ?>">
         <div class="search-box">
@@ -570,6 +588,8 @@ body {
             <?php endif; ?>
         </div>
     <?php endif; ?>
+
+    </div>
 
 </div>
 </div>

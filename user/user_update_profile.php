@@ -1,57 +1,60 @@
 <?php
 session_start();
-include "../db.php";
-include "../includes/auth.php";
+include '../db.php';
+include '../includes/auth.php';
 requireLogin();
 
-include "../includes/theme.php";
-include "../includes/header.php";
+include '../includes/theme.php';
+include '../includes/header.php';
 
 $user_id = $_SESSION['user_id'];
-$theme   = strtolower(trim(getTheme($conn, $user_id)));
+$theme = getTheme($conn, $user_id);
 
-$conn->set_charset("utf8mb4");
-$conn->query("SET SESSION max_allowed_packet = 67108864");
+$conn->set_charset('utf8mb4');
+$conn->query('SET SESSION max_allowed_packet = 67108864');
 
-// Get user
-$resultUser = $conn->query("SELECT * FROM users WHERE id='$user_id'");
-$user       = $resultUser->fetch_assoc();
+$userStmt = $conn->prepare('SELECT firstName, lastName, profile_picture FROM users WHERE id = ? LIMIT 1');
+$userStmt->bind_param('i', $user_id);
+$userStmt->execute();
+$user = $userStmt->get_result()->fetch_assoc() ?: [];
 
-// Get avatar from separate table
-$avatarResult = $conn->query("SELECT avatar FROM user_avatars WHERE user_id='$user_id'");
-$avatarRow    = $avatarResult->fetch_assoc();
-$avatarSrc    = $avatarRow['avatar'] ?? null;
+$avatarStmt = $conn->prepare('SELECT avatar FROM user_avatars WHERE user_id = ? LIMIT 1');
+$avatarStmt->bind_param('i', $user_id);
+$avatarStmt->execute();
+$avatarRow = $avatarStmt->get_result()->fetch_assoc();
+$avatarSrc = $avatarRow['avatar'] ?? null;
 
-// Fallback
 if (!$avatarSrc) {
-    $oldPic    = $user['profile_picture'] ?? '';
-    $avatarSrc = strpos($oldPic, 'data:') === 0
-        ? $oldPic
-        : '../uploads/' . ($oldPic ?: 'default.jpg');
+    $oldPic = $user['profile_picture'] ?? '';
+    if (is_string($oldPic) && strpos($oldPic, 'data:') === 0) {
+        $avatarSrc = $oldPic;
+    } elseif (!empty($oldPic)) {
+        $avatarSrc = '../uploads/' . $oldPic;
+    }
 }
 
-$error   = "";
-$success = "";
+$userName = trim(($user['firstName'] ?? '') . ' ' . ($user['lastName'] ?? ''));
+$nameParts = preg_split('/\s+/', trim($userName));
+$initials = strtoupper(substr($nameParts[0] ?? 'U', 0, 1) . substr($nameParts[1] ?? '', 0, 1));
+$hasAvatar = !empty($avatarSrc);
+
+$errorMessage = '';
+$successMessage = '';
 
 if (isset($_POST['save'])) {
-
-    if (isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] == 0) {
-
+    if (isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] === UPLOAD_ERR_OK) {
         $tmpName  = $_FILES['profile_picture']['tmp_name'];
         $fileSize = $_FILES['profile_picture']['size'];
         $fileExt  = strtolower(pathinfo($_FILES['profile_picture']['name'], PATHINFO_EXTENSION));
         $allowed  = ['jpg', 'jpeg', 'png', 'gif'];
 
-        if (!in_array($fileExt, $allowed)) {
-            $error = "Only JPG, JPEG, PNG, GIF allowed.";
-
+        if (!in_array($fileExt, $allowed, true)) {
+            $errorMessage = 'Only JPG, JPEG, PNG, and GIF files are allowed.';
         } elseif ($fileSize > 5000000) {
-            $error = "File too large. Max 5MB.";
-
+            $errorMessage = 'File too large. Maximum size is 5MB.';
         } else {
-
             $mimeType = mime_content_type($tmpName);
-            $src      = null;
+            $src = null;
 
             if ($mimeType === 'image/jpeg') {
                 $src = imagecreatefromjpeg($tmpName);
@@ -60,27 +63,26 @@ if (isset($_POST['save'])) {
             } elseif ($mimeType === 'image/gif') {
                 $src = imagecreatefromgif($tmpName);
             } else {
-                $error = "Unsupported image type.";
+                $errorMessage = 'Unsupported image type.';
             }
 
-            if (empty($error) && $src) {
-
+            if ($errorMessage === '' && $src) {
                 $origW   = imagesx($src);
                 $origH   = imagesy($src);
                 $maxSize = 120;
 
                 if ($origW > $origH) {
                     $newW = $maxSize;
-                    $newH = intval($origH * $maxSize / $origW);
+                    $newH = (int) ($origH * $maxSize / $origW);
                 } else {
                     $newH = $maxSize;
-                    $newW = intval($origW * $maxSize / $origH);
+                    $newW = (int) ($origW * $maxSize / $origH);
                 }
 
-                $newW    = max(1, $newW);
-                $newH    = max(1, $newH);
+                $newW = max(1, $newW);
+                $newH = max(1, $newH);
                 $resized = imagecreatetruecolor($newW, $newH);
-                $white   = imagecolorallocate($resized, 255, 255, 255);
+                $white = imagecolorallocate($resized, 255, 255, 255);
                 imagefill($resized, 0, 0, $white);
                 imagecopyresampled($resized, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
 
@@ -92,42 +94,38 @@ if (isset($_POST['save'])) {
                 imagedestroy($resized);
 
                 $base64Image = 'data:image/jpeg;base64,' . base64_encode($imageData);
-                $byteSize    = strlen($base64Image);
 
-                if ($byteSize > 200000) {
-                    $error = "Image too large after compression (" . round($byteSize/1000) . "KB). Please use a smaller image.";
+                if (strlen($base64Image) > 200000) {
+                    $errorMessage = 'Image too large after compression. Please use a smaller image.';
                 } else {
-
-                    $stmt = $conn->prepare("
+                    $stmt = $conn->prepare('
                         INSERT INTO user_avatars (user_id, avatar)
                         VALUES (?, ?)
                         ON DUPLICATE KEY UPDATE avatar = VALUES(avatar)
-                    ");
-                    $stmt->bind_param("is", $user_id, $base64Image);
+                    ');
+                    $stmt->bind_param('is', $user_id, $base64Image);
 
                     if ($stmt->execute()) {
-                        $stmt->close();
-                        $success    = "Profile picture updated successfully!";
-                        $avatarSrc  = $base64Image;
+                        $successMessage = 'Profile picture updated successfully!';
+                        $avatarSrc = $base64Image;
+                        $hasAvatar = true;
                     } else {
-                        $error = "Database update failed: " . $conn->error;
-                        $stmt->close();
+                        $errorMessage = 'Could not save profile picture. Please try again.';
                     }
                 }
             }
         }
-
     } else {
-        $uploadErrCode = $_FILES['profile_picture']['error'] ?? -1;
-        $uploadErrors  = [
-            1 => "File exceeds server limit.",
-            2 => "File exceeds form limit.",
-            3 => "File only partially uploaded.",
-            4 => "Please choose an image.",
-            6 => "No temp folder on server.",
-            7 => "Cannot write file to disk.",
+        $uploadErrCode = $_FILES['profile_picture']['error'] ?? UPLOAD_ERR_NO_FILE;
+        $uploadErrors = [
+            UPLOAD_ERR_INI_SIZE   => 'File exceeds server limit.',
+            UPLOAD_ERR_FORM_SIZE  => 'File exceeds form limit.',
+            UPLOAD_ERR_PARTIAL    => 'File only partially uploaded.',
+            UPLOAD_ERR_NO_FILE    => 'Please choose an image.',
+            UPLOAD_ERR_NO_TMP_DIR => 'No temp folder on server.',
+            UPLOAD_ERR_CANT_WRITE => 'Cannot write file to disk.',
         ];
-        $error = $uploadErrors[$uploadErrCode] ?? "Upload error (code $uploadErrCode).";
+        $errorMessage = $uploadErrors[$uploadErrCode] ?? 'Upload failed. Please try again.';
     }
 }
 ?>
@@ -137,446 +135,451 @@ if (isset($_POST['save'])) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Upload Profile Picture</title>
-
+<title>Update Photo | Community Connect</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <style>
-
-:root {
-    --primary: #22c55e;
-    --secondary: #14b8a6;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background:
-        linear-gradient(
-            135deg,
-            rgba(236,253,245,0.70),
-            rgba(220,252,231,0.60)
-        ),
-        url(../images/welcome.png);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    padding: 40px 20px;
-    animation: pageIn 0.8s ease;
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-@keyframes pageIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: translateY(0); }
+.settings-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 2rem;
 }
 
-.main-wrapper {
-    width: 950px;
-    max-width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    background: rgba(255,255,255,0.18);
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
-    border-radius: 35px;
-    overflow: hidden;
+.settings-hero {
+    border-radius: 24px;
+    padding: 2rem 1.75rem;
+    margin-bottom: 1.5rem;
     position: relative;
-    border: 1px solid rgba(255,255,255,0.35);
-    box-shadow:
-        0 25px 70px rgba(0,0,0,0.10),
-        inset 0 1px 0 rgba(255,255,255,0.4),
-        0 0 35px rgba(34,197,94,0.18);
-    animation: floatGlass 6s ease-in-out infinite;
+    overflow: hidden;
 }
 
-.main-wrapper::after {
+.dark-theme .settings-hero {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+}
+
+.light-theme .settings-hero {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+
+.settings-hero::before {
     content: "";
     position: absolute;
-    inset: 0;
-    border-radius: 35px;
-    background: radial-gradient(
-        circle at top left,
-        rgba(34,197,94,0.20),
-        transparent 60%
-    );
-    pointer-events: none;
-    opacity: 0.6;
-}
-
-@keyframes floatGlass {
-    0%   { transform: translateY(0px); }
-    50%  { transform: translateY(-8px); }
-    100% { transform: translateY(0px); }
-}
-
-/* ── Left Panel ── */
-.left-panel {
-    background: linear-gradient(135deg, #22c55e, #14b8a6);
-    color: white;
-    padding: 70px 50px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-}
-
-.left-panel::before {
-    content: '';
-    position: absolute;
-    width: 300px;
-    height: 300px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.1);
-    top: -120px;
-    right: -120px;
-}
-
-.left-panel::after {
-    content: '';
-    position: absolute;
+    top: -70px;
+    right: -70px;
     width: 200px;
     height: 200px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.07);
-    bottom: -80px;
-    left: -60px;
+    background: rgba(34, 197, 94, 0.12);
+    filter: blur(80px);
 }
 
-.avatar-preview-wrap {
-    position: relative;
-    z-index: 2;
-    margin-bottom: 24px;
-}
-
-.avatar-preview {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 4px solid rgba(255,255,255,0.6);
-    box-shadow: 0 10px 35px rgba(0,0,0,0.2);
-}
-
-.avatar-badge {
-    position: absolute;
-    bottom: 6px;
-    right: 6px;
-    background: white;
-    color: #22c55e;
-    border-radius: 50%;
-    width: 34px;
-    height: 34px;
-    display: flex;
+.hero-badge {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-
-.brand {
-    font-size: 1.8rem;
-    font-weight: 700;
-    font-family: 'Outfit', sans-serif;
-    margin-bottom: 8px;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    margin-bottom: 0.75rem;
     position: relative;
-    z-index: 2;
 }
 
-.tagline {
-    font-size: 0.95rem;
-    opacity: 0.92;
+.settings-hero h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    margin-bottom: 0.35rem;
+    position: relative;
+}
+
+.dark-theme .settings-hero h1 { color: #f8fafc; }
+.light-theme .settings-hero h1 { color: #0f172a; }
+
+.settings-hero p {
+    font-size: 0.9rem;
     line-height: 1.6;
     position: relative;
-    z-index: 2;
-    margin-bottom: 30px;
+    margin: 0;
 }
 
-.feature {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
-    font-size: 0.95rem;
-    position: relative;
-    z-index: 2;
-    width: 100%;
-}
+.dark-theme .settings-hero p { color: #94a3b8; }
+.light-theme .settings-hero p { color: #64748b; }
 
-.feature i {
-    font-size: 1.2rem;
-}
-
-/* ── Form Section ── */
-.form-section {
-    padding: 55px 45px;
+.settings-stack {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
 }
 
-.form-title {
-    font-size: 2rem;
-    font-weight: 700;
-    font-family: 'Outfit', sans-serif;
-    margin-bottom: 6px;
+.panel {
+    border-radius: 20px;
+    padding: 1.35rem 1.4rem;
 }
 
-.dark-theme .form-title {
-    color: #e2e8f0;
+.dark-theme .panel {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.light-theme .form-title {
-    color: #0f172a;
+.light-theme .panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
 }
 
-.form-subtitle {
-    color: #64748b;
-    margin-bottom: 28px;
+.panel-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.1rem;
+}
+
+.panel-head i {
+    color: #22c55e;
+    font-size: 1.15rem;
+}
+
+.panel-head h2 {
     font-size: 0.95rem;
+    font-weight: 700;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #22c55e;
 }
 
-.dark-theme .form-subtitle {
-    color: #94a3b8;
-}
-
-/* Alerts */
 .alert-error {
-    background: rgba(239,68,68,0.12);
-    border: 1px solid rgba(239,68,68,0.25);
-    color: #f87171;
-    border-radius: 14px;
-    padding: 12px 16px;
-    margin-bottom: 20px;
-    font-size: 0.9rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    font-size: 0.88rem;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.22);
+    color: #dc2626;
 }
 
 .alert-success {
-    background: rgba(34,197,94,0.12);
-    border: 1px solid rgba(34,197,94,0.25);
-    color: #22c55e;
-    border-radius: 14px;
-    padding: 12px 16px;
-    margin-bottom: 20px;
-    font-size: 0.9rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    font-size: 0.88rem;
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    color: #16a34a;
 }
 
-/* File input */
-.file-label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 8px;
+.form-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px;
+    align-items: start;
+    margin-bottom: 1rem;
+}
+
+.photo-preview {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #22c55e;
     display: block;
 }
 
-.dark-theme .file-label {
-    color: #e2e8f0;
-}
-
-.light-theme .file-label {
-    color: #0f172a;
-}
-
-.form-control {
-    border-radius: 14px;
-    padding: 12px;
-    background: transparent;
-    border: 1px solid #22c55e;
-    transition: all 0.3s ease;
-    font-size: 0.95rem;
-    width: 100%;
-}
-
-.dark-theme .form-control {
-    background: rgba(255,255,255,0.05);
-    border-color: rgba(34,197,94,0.5);
-    color: #e2e8f0;
-}
-
-.light-theme .form-control {
-    background: rgba(255,255,255,0.9);
-    color: #0f172a;
-}
-
-.form-control:focus {
-    box-shadow: 0 0 0 4px rgba(34,197,94,0.15);
-    outline: none;
-    border-color: #22c55e;
-}
-
-.form-control::file-selector-button {
+.photo-preview-fallback {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: linear-gradient(135deg, #22c55e, #14b8a6);
     color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 10px;
-    margin-right: 12px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: 0.2s;
-}
-
-.form-control::file-selector-button:hover {
-    opacity: 0.9;
-}
-
-/* Button */
-.btn-upload {
-    width: 100%;
-    height: 56px;
-    border: none;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #22c55e, #14b8a6);
-    color: white;
+    font-size: 1.25rem;
     font-weight: 700;
-    font-size: 1rem;
-    margin-top: 16px;
-    transition: 0.3s;
+    border: 2px solid #22c55e;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.dark-theme .form-group label { color: #cbd5e1; }
+.light-theme .form-group label { color: #475569; }
+
+.form-control-custom {
+    width: 100%;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.dark-theme .form-control-custom {
+    background: rgba(255, 255, 255, 0.04);
+    color: #f1f5f9;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.light-theme .form-control-custom {
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+.form-control-custom:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
+}
+
+.file-upload-wrap {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    transition: 0.2s ease;
+}
+
+.dark-theme .file-upload-wrap {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.light-theme .file-upload-wrap {
+    background: #f8fafc;
+}
+
+.file-upload-wrap:focus-within {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
+}
+
+.file-input-styled {
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-size: 0.88rem;
+    font-family: inherit;
     cursor: pointer;
+    outline: none;
 }
 
-.btn-upload:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 15px 30px rgba(34,197,94,0.3);
+.dark-theme .file-input-styled { color: #cbd5e1; }
+.light-theme .file-input-styled { color: #475569; }
+
+.file-input-styled::file-selector-button {
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: #ffffff;
+    border: none;
+    padding: 12px 18px;
+    margin-right: 14px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.2s ease;
 }
 
-.hint {
-    font-size: 0.8rem;
-    opacity: 0.6;
-    margin-top: 8px;
+.file-input-styled::file-selector-button:hover {
+    filter: brightness(1.06);
+}
+
+.file-input-styled::-webkit-file-upload-button {
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: #ffffff;
+    border: none;
+    padding: 12px 18px;
+    margin-right: 14px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.file-input-styled::-webkit-file-upload-button:hover {
+    filter: brightness(1.06);
+}
+
+.form-hint {
+    font-size: 0.78rem;
+    margin-top: 6px;
+    margin-bottom: 0;
+}
+
+.dark-theme .form-hint { color: #64748b; }
+.light-theme .form-hint { color: #94a3b8; }
+
+.btn-save {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    transition: 0.2s ease;
+    margin-top: 0.25rem;
+}
+
+.btn-save:hover { filter: brightness(1.05); }
+
+.form-footer {
+    margin-top: 1rem;
     text-align: center;
+    font-size: 0.85rem;
 }
 
-.dark-theme .hint { color: #94a3b8; }
-.light-theme .hint { color: #64748b; }
+.dark-theme .form-footer { color: #94a3b8; }
+.light-theme .form-footer { color: #64748b; }
 
-@media (max-width: 992px) {
-    .main-wrapper {
-        grid-template-columns: 1fr;
-    }
-    .left-panel {
-        display: none;
-    }
-    .form-section {
-        padding: 35px 25px;
-    }
+.form-footer a {
+    color: #22c55e;
+    text-decoration: none;
+    font-weight: 600;
 }
 
+.form-footer a:hover { text-decoration: underline; }
+
+@media (max-width: 640px) {
+    .settings-hero h1 { font-size: 1.65rem; }
+    .form-row { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+}
 </style>
 </head>
 
-<body class="<?= htmlspecialchars($theme) ?>-theme">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
 
-<div class="main-wrapper">
+<a href="user_profile.php" class="back-btn ms-4 mt-4">
+    <i class="bi bi-arrow-left"></i>
+</a>
 
-    <!-- Left Panel -->
-    <div class="left-panel">
+<div class="settings-page">
 
-        <div class="avatar-preview-wrap">
-            <img
-                src="<?= htmlspecialchars($avatarSrc) ?>"
-                class="avatar-preview"
-                alt="Current Avatar"
-                id="avatarPreview"
-            >
-            <div class="avatar-badge">
-                <i class="bi bi-camera"></i>
+    <section class="settings-hero">
+        <span class="hero-badge"><i class="bi bi-camera"></i> Profile</span>
+        <h1>Update Photo</h1>
+        <p>Choose a new profile picture.</p>
+    </section>
+
+    <div class="settings-stack">
+
+        <div class="panel">
+
+            <div class="panel-head">
+                <i class="bi bi-image"></i>
+                <h2>Profile Picture</h2>
             </div>
+
+            <?php if ($errorMessage !== ''): ?>
+                <div class="alert-error"><?= htmlspecialchars($errorMessage) ?></div>
+            <?php endif; ?>
+
+            <?php if ($successMessage !== ''): ?>
+                <div class="alert-success"><?= htmlspecialchars($successMessage) ?></div>
+            <?php endif; ?>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                <div class="form-row">
+                    <div>
+                        <?php if ($hasAvatar): ?>
+                            <img src="<?= htmlspecialchars($avatarSrc) ?>"
+                                 alt="Profile preview"
+                                 class="photo-preview"
+                                 id="avatarPreview">
+                        <?php else: ?>
+                            <div class="photo-preview-fallback" id="avatarFallback"><?= htmlspecialchars($initials) ?></div>
+                            <img src=""
+                                 alt="Profile preview"
+                                 class="photo-preview"
+                                 id="avatarPreview"
+                                 style="display:none;">
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="pictureInput">Select Image</label>
+                        <div class="file-upload-wrap">
+                            <input type="file"
+                                   name="profile_picture"
+                                   id="pictureInput"
+                                   class="file-input-styled"
+                                   accept="image/*"
+                                   required>
+                        </div>
+                        <p class="form-hint">JPG, PNG, or GIF · Max 5MB</p>
+                    </div>
+                </div>
+
+                <button type="submit" name="save" class="btn-save">
+                    <i class="bi bi-check-lg"></i> Save Changes
+                </button>
+
+            </form>
+
+            <p class="form-footer">
+                Want to change your details?
+                <a href="user_edit_profile.php">Edit profile</a>
+            </p>
+
         </div>
-
-        <div class="brand">Your Avatar</div>
-        <div class="tagline">
-            A great profile picture helps people recognize you in the community.
-        </div>
-
-        <div class="feature">
-            <i class="bi bi-image"></i> JPG, PNG or GIF
-        </div>
-        <div class="feature">
-            <i class="bi bi-file-earmark-arrow-up"></i> Max 5MB
-        </div>
-        <div class="feature">
-            <i class="bi bi-aspect-ratio"></i> Auto resized & compressed
-        </div>
-        <div class="feature">
-            <i class="bi bi-shield-check"></i> Stored securely
-        </div>
-
-    </div>
-
-    <!-- Form Section -->
-    <div class="form-section">
-
-        <a href="user_profile.php" class="back-btn mb-4">
-            <i class="bi bi-arrow-left"></i>
-        </a>
-
-        <div class="form-title">Edit Profile Picture</div>
-        <div class="form-subtitle">Choose a new photo to represent yourself.</div>
-
-        <?php if (!empty($error)): ?>
-            <div class="alert-error">
-                <i class="bi bi-exclamation-circle me-2"></i>
-                <?= htmlspecialchars($error) ?>
-            </div>
-        <?php endif; ?>
-
-        <?php if (!empty($success)): ?>
-            <div class="alert-success">
-                <i class="bi bi-check-circle me-2"></i>
-                <?= htmlspecialchars($success) ?>
-            </div>
-        <?php endif; ?>
-
-        <form method="POST" enctype="multipart/form-data">
-
-            <label class="file-label">Select Image</label>
-
-            <input
-                type="file"
-                name="profile_picture"
-                id="pictureInput"
-                class="form-control mb-1"
-                accept="image/*"
-                required
-            >
-
-            <p class="hint">JPG, JPEG, PNG or GIF &mdash; max 5MB</p>
-
-            <button type="submit" name="save" class="btn-upload">
-                <i class="bi bi-upload me-2"></i>
-                Upload Picture
-            </button>
-
-        </form>
 
     </div>
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-// Live preview before upload
 document.getElementById('pictureInput').addEventListener('change', function () {
     const file = this.files[0];
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = e => {
-            document.getElementById('avatarPreview').src = e.target.result;
-        };
-        reader.readAsDataURL(file);
+    if (!file) {
+        return;
     }
+
+    const reader = new FileReader();
+    reader.onload = function (event) {
+        const preview = document.getElementById('avatarPreview');
+        const fallback = document.getElementById('avatarFallback');
+
+        preview.src = event.target.result;
+        preview.style.display = 'block';
+
+        if (fallback) {
+            fallback.style.display = 'none';
+        }
+    };
+    reader.readAsDataURL(file);
 });
 </script>
 

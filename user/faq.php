@@ -63,7 +63,7 @@ $faqs = [
         'category' => 'support',
         'icon'     => 'bi-shield-check',
         'q'        => 'Where can I read the privacy policy?',
-        'a'        => 'Our Privacy Policy, Terms & Conditions, Cookie Policy, and Accessibility statement are linked in the site footer and the Support Centre quick links section.',
+        'a'        => 'Our Privacy Policy, Terms & Conditions, Cookie Policy, and Accessibility statement are linked in the site footer and Support Centre help topics.',
     ],
     [
         'category' => 'services',
@@ -105,7 +105,7 @@ body {
 }
 
 .faq-page {
-    max-width: 820px;
+    max-width: 1000px;
     margin: 0 auto;
     padding: 1.5rem 1.25rem 0;
 }
@@ -464,7 +464,7 @@ body {
 .faq-cta p {
     font-size: 0.9rem;
     margin-bottom: 1rem;
-    max-width: 420px;
+    max-width: 560px;
     margin-left: auto;
     margin-right: auto;
 }

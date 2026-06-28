@@ -126,12 +126,6 @@ foreach ($sections as $section) {
     }
 }
 
-$quickLinks = [
-    ['icon' => 'bi-shield-check',    'label' => 'Privacy Policy',       'link' => 'privacy_policy.php'],
-    ['icon' => 'bi-file-text',       'label' => 'Terms & Conditions',   'link' => 'terms_conditions.php'],
-    ['icon' => 'bi-universal-access','label' => 'Accessibility',        'link' => 'accessibility.php'],
-    ['icon' => 'bi-envelope',        'label' => 'Contact Us',           'link' => 'contact_us.php'],
-];
 ?>
 
 <!DOCTYPE html>
@@ -150,7 +144,7 @@ body {
 }
 
 .cookies-page {
-    max-width: 900px;
+    max-width: 1080px;
     margin: 0 auto;
     padding: 1.5rem 1.25rem 0;
 }
@@ -521,46 +515,11 @@ body {
     color: #64748b;
 }
 
-.quick-links {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 1.75rem;
-}
 
-.quick-link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 1.1rem 0.75rem;
-    border-radius: 16px;
-    text-decoration: none;
-    text-align: center;
-    transition: 0.2s ease;
-}
 
-.dark-theme .quick-link {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #e2e8f0;
-}
 
-.light-theme .quick-link {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    color: #334155;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-}
 
-.quick-link:hover {
-    border-color: rgba(34, 197, 94, 0.35);
-    color: #22c55e;
-    transform: translateY(-2px);
-}
 
-.quick-link i { font-size: 1.35rem; color: #22c55e; }
-.quick-link span { font-size: 0.8rem; font-weight: 600; }
 
 .ck-cta {
     border-radius: 20px;
@@ -627,7 +586,6 @@ body {
 @media (max-width: 640px) {
     .ck-hero h1 { font-size: 1.65rem; }
     .ck-card-body { padding-left: 1.25rem; }
-    .quick-links { grid-template-columns: repeat(2, 1fr); }
     .hero-stats { gap: 1.25rem; }
 }
 </style>
@@ -747,15 +705,6 @@ body {
         <i class="bi bi-search fs-3 d-block mb-2" style="color:#22c55e;"></i>
         <h5>No matching sections</h5>
         <p>Try a different keyword or category, or browse all sections above.</p>
-    </div>
-
-    <div class="quick-links">
-        <?php foreach ($quickLinks as $link): ?>
-            <a href="<?= htmlspecialchars($link['link']) ?>" class="quick-link">
-                <i class="bi <?= htmlspecialchars($link['icon']) ?>"></i>
-                <span><?= htmlspecialchars($link['label']) ?></span>
-            </a>
-        <?php endforeach; ?>
     </div>
 
     <section class="ck-cta">

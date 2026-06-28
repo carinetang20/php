@@ -140,7 +140,7 @@ body::after{
 
 .card{
     width:100%;
-    max-width:420px;
+    max-width:560px;
 
     padding:40px 30px;
 

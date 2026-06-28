@@ -32,7 +32,7 @@ if ($category !== '') {
     $types .= 's';
 }
 
-$sql .= " ORDER BY event_date ASC";
+$sql .= " ORDER BY id ASC";
 
 $stmt = $conn->prepare($sql);
 if ($params !== []) {
@@ -81,7 +81,7 @@ body {
 }
 
 .services-page {
-    max-width: 1140px;
+    max-width: 1380px;
     margin: 0 auto;
     padding: 52px 1.25rem 0;
 }

@@ -4,19 +4,19 @@
 
 .main-content .page-wrap {
     width: 100%;
-    max-width: 1180px;
+    max-width: var(--page-max);
     margin: 0 auto;
     padding: 52px 24px 40px;
     box-sizing: border-box;
 }
 
 .main-content .page-wrap.narrow {
-    max-width: 560px;
+    max-width: var(--page-narrow);
 }
 
 .main-content .profile-wrap {
     width: 100%;
-    max-width: 420px;
+    max-width: var(--page-profile);
     margin: 0 auto;
     padding: 52px 24px 40px;
     box-sizing: border-box;
@@ -24,7 +24,7 @@
 
 .main-content .settings-page {
     width: 100%;
-    max-width: 720px;
+    max-width: var(--page-medium);
     margin: 0 auto;
     padding: 52px 24px 40px;
     box-sizing: border-box;

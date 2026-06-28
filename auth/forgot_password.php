@@ -1,66 +1,20 @@
 <?php
 session_start();
-include "../db.php";
+include '../db.php';
+require_once '../includes/password_reset.php';
 
-$success = "";
-$error = "";
+$success = '';
+$error = '';
+$devLink = '';
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $result = requestPasswordReset($conn, trim($_POST['email'] ?? ''));
 
-    $email = trim($_POST['email']);
-
-    if (empty($email)) {
-
-        $error = "Please enter your email.";
-
+    if ($result['ok']) {
+        $success = $result['message'];
+        $devLink = $result['dev_link'] ?? '';
     } else {
-
-        $check = $conn->prepare("SELECT * FROM users WHERE email=?");
-        $check->bind_param("s", $email);
-        $check->execute();
-
-        $result = $check->get_result();
-
-        if ($result->num_rows > 0) {
-
-            $token = bin2hex(random_bytes(32));
-
-            $expires = date("Y-m-d H:i:s", strtotime("+1 hour"));
-
-            $stmt = $conn->prepare("
-                INSERT INTO password_resets
-                (email, token, expires_at)
-                VALUES (?, ?, ?)
-            ");
-
-            $stmt->bind_param("sss", $email, $token, $expires);
-            $stmt->execute();
-
-            $resetlink = BASE_URL . '/auth/reset_password.php?token=' . urlencode($token);
-
-            $subject = "Community Connect Password Reset";
-
-            $message = "
-            Hello,
-
-            Click the link below to reset your password:
-
-            $resetlink
-
-            This link will expire in 1 hour.
-
-            - Community Connect
-            ";
-
-            $headers = "From: noreply@communityconnect.com";
-
-            mail($email, $subject, $message, $headers);
-
-            $success = "Password reset link sent successfully.";
-
-        } else {
-            $error = "Email not found.";
-        }
+        $error = $result['message'];
     }
 }
 ?>
@@ -281,6 +235,30 @@ h3{
     color:#fee2e2;
 }
 
+.alert-dev{
+    background:rgba(34,197,94,0.12);
+    border:1px solid rgba(34,197,94,0.25);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:1rem;
+    color:#14532d;
+    font-size:0.88rem;
+}
+
+.alert-dev strong{
+    display:block;
+    margin-bottom:6px;
+    color:#166534;
+}
+
+.dev-reset-link{
+    display:block;
+    word-break:break-all;
+    font-size:0.82rem;
+    color:#15803d;
+    font-weight:600;
+}
+
 a{
     color:#22c55e;
     text-decoration:none;
@@ -331,17 +309,24 @@ a:hover{
 
     <h3 class="text-center mb-4">Forgot Password</h3>
 
-    <?php if($success): ?>
+    <?php if ($success): ?>
         <div class="alert alert-success">
             <i class="bi bi-check-circle-fill me-2"></i>
-            <?= $success ?>
+            <?= htmlspecialchars($success) ?>
         </div>
+        <?php if ($devLink !== ''): ?>
+            <div class="alert alert-dev">
+                <strong>Development link</strong>
+                <p class="mb-2">Copy this link to reset your password (email is not sent on localhost):</p>
+                <a href="<?= htmlspecialchars($devLink) ?>" class="dev-reset-link"><?= htmlspecialchars($devLink) ?></a>
+            </div>
+        <?php endif; ?>
     <?php endif; ?>
 
-    <?php if($error): ?>
+    <?php if ($error): ?>
         <div class="alert alert-danger">
             <i class="bi bi-x-circle-fill me-2"></i>
-            <?= $error ?>
+            <?= htmlspecialchars($error) ?>
         </div>
     <?php endif; ?>
 

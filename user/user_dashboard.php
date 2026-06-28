@@ -1,39 +1,39 @@
 <?php
 session_start();
-include "../db.php";
-include "../includes/auth.php";
+include '../db.php';
+include '../includes/auth.php';
 requireLogin();
 
-include "../includes/theme.php";
-include "../includes/header.php";
+include '../includes/theme.php';
+include '../includes/header.php';
 
 $user_id = $_SESSION['user_id'];
 $user_name = htmlspecialchars($_SESSION['name'] ?? 'User');
 $theme = getTheme($conn, $user_id);
 
 try {
-    $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id = ?");
-    $stmt->bind_param("i", $user_id);
+    $stmt = $conn->prepare('SELECT COUNT(*) AS total FROM requests WHERE user_id = ?');
+    $stmt->bind_param('i', $user_id);
     $stmt->execute();
-    $totalRequests = $stmt->get_result()->fetch_assoc()['total'] ?? 0;
+    $totalRequests = (int) ($stmt->get_result()->fetch_assoc()['total'] ?? 0);
     $stmt->close();
 
-    $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id = ? AND status = 'approved'");
-    $stmt->bind_param("i", $user_id);
+    $stmt = $conn->prepare("SELECT COUNT(*) AS total FROM requests WHERE user_id = ? AND status = 'approved'");
+    $stmt->bind_param('i', $user_id);
     $stmt->execute();
-    $totalApproved = $stmt->get_result()->fetch_assoc()['total'] ?? 0;
+    $totalApproved = (int) ($stmt->get_result()->fetch_assoc()['total'] ?? 0);
     $stmt->close();
 
-    $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id = ? AND status = 'pending'");
-    $stmt->bind_param("i", $user_id);
+    $stmt = $conn->prepare("SELECT COUNT(*) AS total FROM requests WHERE user_id = ? AND status = 'pending'");
+    $stmt->bind_param('i', $user_id);
     $stmt->execute();
-    $totalPending = $stmt->get_result()->fetch_assoc()['total'] ?? 0;
+    $totalPending = (int) ($stmt->get_result()->fetch_assoc()['total'] ?? 0);
     $stmt->close();
 
-    $stmt = $conn->prepare("SELECT COUNT(*) as total FROM requests WHERE user_id = ? AND status = 'rejected'");
-    $stmt->bind_param("i", $user_id);
+    $stmt = $conn->prepare("SELECT COUNT(*) AS total FROM requests WHERE user_id = ? AND status = 'rejected'");
+    $stmt->bind_param('i', $user_id);
     $stmt->execute();
-    $totalRejected = $stmt->get_result()->fetch_assoc()['total'] ?? 0;
+    $totalRejected = (int) ($stmt->get_result()->fetch_assoc()['total'] ?? 0);
     $stmt->close();
 
     if ($totalRequests > 0) {
@@ -43,6 +43,7 @@ try {
     } else {
         $approvedPercent = $pendingPercent = $rejectedPercent = 0;
     }
+
 
     $stmt = $conn->prepare("
         SELECT s.*, r.status
@@ -54,21 +55,48 @@ try {
         ORDER BY s.event_date ASC
         LIMIT 6
     ");
-    $stmt->bind_param("i", $user_id);
+    $stmt->bind_param('i', $user_id);
     $stmt->execute();
     $upcomingServices = $stmt->get_result();
 
     $featured = $conn->query("
-        SELECT id, title, description, image, event_date
+        SELECT id, title, description, image, event_date, location, category
         FROM services
-        ORDER BY event_date ASC
+        ORDER BY id ASC
         LIMIT 8
     ");
 } catch (Exception $e) {
-    die("Database Error: " . htmlspecialchars($e->getMessage()));
+    die('Database Error: ' . htmlspecialchars($e->getMessage()));
 }
 
 $firstName = explode(' ', $user_name)[0];
+
+$sdgPillars = [
+    [
+        'icon'  => 'bi-people-fill',
+        'title' => 'Inclusive Communities',
+        'desc'  => 'Join programmes that welcome everyone and strengthen neighbourhood bonds.',
+        'link'  => 'services.php',
+    ],
+    [
+        'icon'  => 'bi-tree-fill',
+        'title' => 'Green Public Spaces',
+        'desc'  => 'Support clean-ups, tree planting, and activities that keep cities livable.',
+        'link'  => 'community_news.php',
+    ],
+    [
+        'icon'  => 'bi-house-heart-fill',
+        'title' => 'Local Welfare',
+        'desc'  => 'Volunteer for food drives, aid programmes, and community support initiatives.',
+        'link'  => 'donate.php',
+    ],
+    [
+        'icon'  => 'bi-shield-check',
+        'title' => 'Safe & Resilient',
+        'desc'  => 'Build safer neighbourhoods through training, preparedness, and shared action.',
+        'link'  => 'support_centre.php',
+    ],
+];
 ?>
 
 <!DOCTYPE html>
@@ -76,11 +104,18 @@ $firstName = explode(' ', $user_name)[0];
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard - Community Connect</title>
+<title>Dashboard | SDG 11 · Community Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
 .page-wrap {
-    max-width: 1140px;
+    max-width: 1380px;
     margin: 0 auto;
     padding: 52px 1rem 3rem;
 }
@@ -99,6 +134,7 @@ $firstName = explode(' ', $user_name)[0];
 }
 
 .top-bar h1 {
+    font-family: 'Outfit', sans-serif;
     font-size: 1.65rem;
     font-weight: 700;
     margin: 4px 0 0;
@@ -144,66 +180,130 @@ $firstName = explode(' ', $user_name)[0];
     background: #22c55e;
 }
 
-.hero-card {
-    border-radius: 20px;
-    padding: 1.75rem;
+/* SDG 11 Hero */
+.sdg-hero {
+    border-radius: 24px;
+    padding: 2rem 2rem 1.75rem;
     margin-bottom: 1.75rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.dark-theme .sdg-hero {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.14) 0%, rgba(20, 184, 166, 0.08) 100%);
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22);
+}
+
+.light-theme .sdg-hero {
+    background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 55%, #ffffff 100%);
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    box-shadow: 0 12px 40px rgba(34, 197, 94, 0.08);
+}
+
+.sdg-hero::before {
+    content: "";
+    position: absolute;
+    top: -80px;
+    right: -40px;
+    width: 260px;
+    height: 260px;
+    background: rgba(34, 197, 94, 0.15);
+    filter: blur(80px);
+    pointer-events: none;
+}
+
+.sdg-hero::after {
+    content: "";
+    position: absolute;
+    bottom: -60px;
+    left: -40px;
+    width: 200px;
+    height: 200px;
+    background: rgba(34, 197, 94, 0.1);
+    filter: blur(70px);
+    pointer-events: none;
+}
+
+.sdg-hero-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
     gap: 1.5rem;
+    align-items: center;
+    position: relative;
+}
+
+.sdg-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     flex-wrap: wrap;
+    margin-bottom: 0.85rem;
 }
 
-.dark-theme .hero-card {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+.sdg-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    color: white;
+    box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35);
 }
 
-.light-theme .hero-card {
-    background: linear-gradient(135deg, #ffffff, #f0fdf4);
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
-}
-
-.hero-badge {
+.sdg-label {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 12px;
+    padding: 6px 14px;
     border-radius: 999px;
     font-size: 0.78rem;
     font-weight: 600;
-    background: rgba(34, 197, 94, 0.12);
-    color: #22c55e;
-    margin-bottom: 10px;
+    background: rgba(34, 197, 94, 0.14);
+    color: #16a34a;
+    border: 1px solid rgba(34, 197, 94, 0.28);
 }
 
-.hero-card h2 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    margin-bottom: 8px;
+.dark-theme .sdg-label { color: #4ade80; }
+
+.sdg-hero h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 0.65rem;
+    max-width: 720px;
 }
 
-.hero-card p {
-    margin: 0;
-    max-width: 520px;
-    line-height: 1.6;
+.dark-theme .sdg-hero h2 { color: #f8fafc; }
+.light-theme .sdg-hero h2 { color: #0f172a; }
+
+.sdg-hero > .sdg-hero-inner > div > p,
+.sdg-hero p {
     font-size: 0.92rem;
+    line-height: 1.65;
+    margin: 0;
+    max-width: 580px;
 }
 
-.dark-theme .hero-card p { color: #94a3b8; }
-.light-theme .hero-card p { color: #64748b; }
+.dark-theme .sdg-hero p { color: #94a3b8; }
+.light-theme .sdg-hero p { color: #64748b; }
 
-.hero-actions {
+.sdg-actions {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
     margin-top: 1.25rem;
 }
 
-.btn-primary-dash,
-.btn-outline-dash {
+.btn-sdg-primary,
+.btn-sdg-outline {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -215,48 +315,142 @@ $firstName = explode(' ', $user_name)[0];
     transition: 0.2s ease;
 }
 
-.btn-primary-dash {
+.btn-sdg-primary {
     background: linear-gradient(135deg, #22c55e, #14b8a6);
     color: white;
     border: none;
 }
 
-.btn-primary-dash:hover { color: white; filter: brightness(1.05); }
+.btn-sdg-primary:hover { color: white; filter: brightness(1.05); }
 
-.btn-outline-dash {
-    border: 1px solid rgba(34, 197, 94, 0.3);
-    color: #22c55e;
+.btn-sdg-outline {
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #16a34a;
     background: rgba(34, 197, 94, 0.08);
 }
 
-.btn-outline-dash:hover {
-    background: rgba(34, 197, 94, 0.14);
-    color: #16a34a;
+.dark-theme .btn-sdg-outline { color: #4ade80; }
+
+.btn-sdg-outline:hover {
+    background: rgba(34, 197, 94, 0.16);
 }
 
-.hero-icon {
-    width: 72px;
-    height: 72px;
-    border-radius: 18px;
+.sdg-emblem {
+    width: 96px;
+    height: 96px;
+    border-radius: 22px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: 2rem;
-    background: rgba(34, 197, 94, 0.12);
-    color: #22c55e;
+    gap: 4px;
     flex-shrink: 0;
+    background: linear-gradient(145deg, #22c55e, #14b8a6);
+    color: white;
+    box-shadow: 0 8px 28px rgba(34, 197, 94, 0.4);
+}
+
+.sdg-emblem i { font-size: 2rem; }
+
+.sdg-emblem span {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     margin-bottom: 1rem;
+    flex-wrap: wrap;
 }
 
 .section-head h3 {
+    font-family: 'Outfit', sans-serif;
     font-size: 1.1rem;
     font-weight: 700;
     margin: 0;
 }
 
+.section-head p {
+    font-size: 0.82rem;
+    margin: 0;
+    opacity: 0.7;
+}
+
+.section-link {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #22c55e;
+    text-decoration: none;
+}
+
+.section-link:hover { text-decoration: underline; }
+
+/* SDG pillars */
+.pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 2rem;
+}
+
+.pillar-card {
+    border-radius: 16px;
+    padding: 1.15rem;
+    text-decoration: none;
+    color: inherit;
+    transition: 0.2s ease;
+}
+
+.dark-theme .pillar-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.light-theme .pillar-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.pillar-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(34, 197, 94, 0.4);
+}
+
+.pillar-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+}
+
+.pillar-card h4 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.3;
+}
+
+.pillar-card p {
+    font-size: 0.76rem;
+    line-height: 1.45;
+    margin: 0;
+    opacity: 0.75;
+}
+
+/* Stats */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -301,10 +495,11 @@ $firstName = explode(' ', $user_name)[0];
 
 .stat-card.total .stat-icon { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
 .stat-card.approved .stat-icon { background: rgba(34, 197, 94, 0.12); color: #22c55e; }
-.stat-card.pending .stat-icon { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+.stat-card.pending .stat-icon { background: rgba(20, 184, 166, 0.12); color: #14b8a6; }
 .stat-card.rejected .stat-icon { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
 
 .stat-value {
+    font-family: 'Outfit', sans-serif;
     font-size: 1.75rem;
     font-weight: 800;
     line-height: 1;
@@ -332,7 +527,7 @@ $firstName = explode(' ', $user_name)[0];
 }
 
 .stat-card.approved .stat-bar span { background: #22c55e; width: var(--pct); }
-.stat-card.pending .stat-bar span { background: #f59e0b; width: var(--pct); }
+.stat-card.pending .stat-bar span { background: #14b8a6; width: var(--pct); }
 .stat-card.rejected .stat-bar span { background: #ef4444; width: var(--pct); }
 
 .programs-scroll {
@@ -342,14 +537,13 @@ $firstName = explode(' ', $user_name)[0];
     padding-bottom: 8px;
     margin-bottom: 2rem;
     scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
 }
 
 .programs-scroll::-webkit-scrollbar { height: 6px; }
 .programs-scroll::-webkit-scrollbar-thumb { background: #22c55e; border-radius: 999px; }
 
 .program-card {
-    flex: 0 0 260px;
+    flex: 0 0 320px;
     scroll-snap-align: start;
     border-radius: 16px;
     overflow: hidden;
@@ -381,9 +575,20 @@ $firstName = explode(' ', $user_name)[0];
     display: block;
 }
 
-.program-body {
-    padding: 14px;
+.program-body { padding: 14px; }
+
+.program-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: rgba(34, 197, 94, 0.12);
+    color: #16a34a;
+    margin-bottom: 6px;
 }
+
+.dark-theme .program-tag { color: #4ade80; }
 
 .program-date {
     font-size: 0.75rem;
@@ -435,9 +640,7 @@ $firstName = explode(' ', $user_name)[0];
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
 }
 
-.activity-card:hover {
-    border-color: rgba(34, 197, 94, 0.35);
-}
+.activity-card:hover { border-color: rgba(34, 197, 94, 0.35); }
 
 .activity-img {
     width: 100%;
@@ -446,9 +649,7 @@ $firstName = explode(' ', $user_name)[0];
     display: block;
 }
 
-.activity-body {
-    padding: 1rem 1.1rem 1.1rem;
-}
+.activity-body { padding: 1rem 1.1rem 1.1rem; }
 
 .activity-title {
     font-size: 1rem;
@@ -481,16 +682,16 @@ $firstName = explode(' ', $user_name)[0];
 }
 
 .badge-status.pending {
-    background: rgba(245, 158, 11, 0.12);
-    color: #f59e0b;
+    background: rgba(20, 184, 166, 0.12);
+    color: #14b8a6;
 }
 
 .empty-card {
     border-radius: 18px;
     padding: 2.5rem 1.5rem;
     text-align: center;
-    max-width: 480px;
-    margin: 0 auto;
+    max-width: 600px;
+    margin: 0 auto 2rem;
 }
 
 .dark-theme .empty-card {
@@ -533,26 +734,29 @@ $firstName = explode(' ', $user_name)[0];
 .light-theme .empty-card p { color: #64748b; }
 
 @media (max-width: 992px) {
+    .pillars-grid { grid-template-columns: repeat(2, 1fr); }
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
     .activity-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 576px) {
+    .sdg-hero-inner { grid-template-columns: 1fr; }
+    .sdg-emblem { display: none; }
     .stats-grid { grid-template-columns: 1fr; }
-    .hero-card { flex-direction: column; align-items: flex-start; }
+    .pillars-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 
 <body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
-<?php include "user_sidebar.php"; ?>
+<?php include 'user_sidebar.php'; ?>
 <div class="main-content">
 <div class="page-wrap">
 
     <div class="top-bar">
         <div>
-            <div class="top-greeting">Dashboard</div>
-            <h1>Hi, <?= $firstName ?></h1>
+            <div class="top-greeting">Community Connect</div>
+            <h1>Welcome back , <?= $firstName ?></h1>
         </div>
         <a href="user_notifications.php" class="icon-btn" title="Notifications">
             <i class="bi bi-bell"></i>
@@ -560,60 +764,92 @@ $firstName = explode(' ', $user_name)[0];
         </a>
     </div>
 
-    <div class="hero-card">
-        <div>
-            <span class="hero-badge"><i class="bi bi-stars"></i> Community Connect</span>
-            <h2>Make an impact in your community</h2>
-            <p>Browse programs, join volunteer activities, and track your requests all in one place.</p>
-            <div class="hero-actions">
-                <a href="services.php" class="btn-primary-dash">
-                    <i class="bi bi-grid"></i> Browse Services
-                </a>
-                <a href="user_requests.php" class="btn-outline-dash">
-                    <i class="bi bi-list-check"></i> My Requests
-                </a>
-                <a href="user_feedback.php" class="btn-outline-dash">
-                    <i class="bi bi-chat-dots"></i> Feedback
-                </a>
+    <section class="sdg-hero">
+        <div class="sdg-hero-inner">
+            <div>
+                <div class="sdg-badge-row">
+                    <span class="sdg-number">11</span>
+                    <span class="sdg-label"><i class="bi bi-buildings"></i> SDG 11 · Sustainable Cities & Communities </span>
+                </div>
+                <h2>Building inclusive, safe &amp; sustainable communities</h2>
+                <p>
+                    Community Connect helps you take part in local community services that make neighbourhoods
+                    more inclusive, greener and resilient — aligned with SDG 11's mission for
+                    sustainable cities and communities.
+                </p>
+                <div class="sdg-actions">
+                    <a href="services.php" class="btn-sdg-primary">
+                        <i class="bi bi-grid"></i> Explore Programmes
+                    </a>
+                    <a href="user_feedback.php" class="btn-sdg-outline">
+                        <i class="bi bi-chat-dots"></i> Give Feedback
+                    </a>
+                </div>
+            </div>
+            <div class="sdg-emblem" aria-hidden="true">
+                <i class="bi bi-buildings"></i>
+                <span>SDG 11</span>
             </div>
         </div>
-        <div class="hero-icon">
-            <i class="bi bi-heart-fill"></i>
+    </section>
+
+    <div class="section-head">
+        <div>
+            <h3>SDG 11 focus areas</h3>
+            <p>How you can contribute to sustainable communities</p>
         </div>
     </div>
 
+    <div class="pillars-grid">
+        <?php foreach ($sdgPillars as $pillar): ?>
+            <a href="<?= htmlspecialchars($pillar['link']) ?>" class="pillar-card">
+                <div class="pillar-icon"><i class="bi <?= htmlspecialchars($pillar['icon']) ?>"></i></div>
+                <h4><?= htmlspecialchars($pillar['title']) ?></h4>
+                <p><?= htmlspecialchars($pillar['desc']) ?></p>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
     <div class="section-head">
-        <h3>Your requests</h3>
+        <div>
+            <h3>Your community participation</h3>
+            <p>Track how your volunteer applications are progressing</p>
+        </div>
+        <a href="user_requests.php" class="section-link">View all requests →</a>
     </div>
 
     <div class="stats-grid">
         <a href="user_requests.php" class="stat-card total">
             <div class="stat-icon"><i class="bi bi-collection"></i></div>
-            <div class="stat-value"><?= (int) $totalRequests ?></div>
-            <div class="stat-label">Total requests</div>
+            <div class="stat-value"><?= $totalRequests ?></div>
+            <div class="stat-label">Total Requests</div>
         </a>
         <a href="approved.php" class="stat-card approved" style="--pct: <?= $approvedPercent ?>%">
             <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
-            <div class="stat-value"><?= (int) $totalApproved ?></div>
+            <div class="stat-value"><?= $totalApproved ?></div>
             <div class="stat-label">Approved · <?= $approvedPercent ?>%</div>
             <div class="stat-bar"><span></span></div>
         </a>
         <a href="pending.php" class="stat-card pending" style="--pct: <?= $pendingPercent ?>%">
             <div class="stat-icon"><i class="bi bi-clock"></i></div>
-            <div class="stat-value"><?= (int) $totalPending ?></div>
+            <div class="stat-value"><?= $totalPending ?></div>
             <div class="stat-label">Pending · <?= $pendingPercent ?>%</div>
             <div class="stat-bar"><span></span></div>
         </a>
         <a href="rejected.php" class="stat-card rejected" style="--pct: <?= $rejectedPercent ?>%">
             <div class="stat-icon"><i class="bi bi-x-circle"></i></div>
-            <div class="stat-value"><?= (int) $totalRejected ?></div>
+            <div class="stat-value"><?= $totalRejected ?></div>
             <div class="stat-label">Rejected · <?= $rejectedPercent ?>%</div>
             <div class="stat-bar"><span></span></div>
         </a>
     </div>
 
     <div class="section-head">
-        <h3>Featured programs</h3>
+        <div>
+            <h3>Programmes for sustainable neighbourhoods</h3>
+            <p>Join local initiatives that strengthen your community</p>
+        </div>
+        <a href="services.php" class="section-link">Browse all →</a>
     </div>
 
     <?php if ($featured && $featured->num_rows > 0): ?>
@@ -627,7 +863,12 @@ $firstName = explode(' ', $user_name)[0];
                 <a href="services.php" class="program-card">
                     <img src="<?= $img ?>" alt="" class="program-img">
                     <div class="program-body">
-                        <div class="program-date"><i class="bi bi-calendar-event me-1"></i><?= $eventDate ?></div>
+                        <?php if (!empty($service['category'])): ?>
+                            <span class="program-tag"><?= htmlspecialchars($service['category']) ?></span>
+                        <?php endif; ?>
+                        <div class="program-date">
+                            <i class="bi bi-calendar-event me-1"></i><?= $eventDate ?>
+                        </div>
                         <div class="program-title"><?= htmlspecialchars($service['title']) ?></div>
                         <p class="program-desc"><?= htmlspecialchars($service['description']) ?></p>
                     </div>
@@ -635,15 +876,18 @@ $firstName = explode(' ', $user_name)[0];
             <?php endwhile; ?>
         </div>
     <?php else: ?>
-        <div class="empty-card" style="margin-bottom:2rem;">
-            <div class="empty-icon"><i class="bi bi-grid"></i></div>
-            <h4>No programs available</h4>
-            <p>Check back soon for new community activities.</p>
+        <div class="empty-card">
+            <div class="empty-icon"><i class="bi bi-buildings"></i></div>
+            <h4>No programmes available yet</h4>
+            <p>New community initiatives will appear here as they are published.</p>
         </div>
     <?php endif; ?>
 
     <div class="section-head">
-        <h3>Upcoming activities</h3>
+        <div>
+            <h3>Your upcoming community activities</h3>
+            <p>Events you are registered for in your neighbourhood</p>
+        </div>
     </div>
 
     <?php if ($upcomingServices && $upcomingServices->num_rows > 0): ?>
@@ -675,15 +919,15 @@ $firstName = explode(' ', $user_name)[0];
         <div class="empty-card">
             <div class="empty-icon"><i class="bi bi-calendar-check"></i></div>
             <h4>No upcoming activities</h4>
-            <p>Join a service to see your schedule here.</p>
-            <a href="services.php" class="btn-primary-dash">
-                <i class="bi bi-search"></i> Browse Services
+            <p>Apply for a community programme to start building a more sustainable neighbourhood.</p>
+            <a href="services.php" class="btn-sdg-primary">
+                <i class="bi bi-search"></i> Find Programmes
             </a>
         </div>
     <?php endif; ?>
 
 </div>
-<?php include "../includes/footer.php"; ?>
+<?php include '../includes/footer.php'; ?>
 </div>
 </body>
 </html>

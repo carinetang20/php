@@ -175,7 +175,7 @@ body {
 
 .deleted-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     gap: 16px;
 }
 
@@ -372,9 +372,12 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
-<?php include 'admin_sidebar.php'; ?>
-<div class="main-content">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> no-sidebar">
+
+<a href="admin_dashboard.php" class="back-btn ms-4 mt-4">
+    <i class="bi bi-arrow-left"></i>
+</a>
+
 <div class="page-wrap">
 
     <div class="page-header">
@@ -495,17 +498,11 @@ body {
                 <p class="empty-text">
                     When you remove a service from manage services, it will be archived and shown here.
                 </p>
-                <div class="empty-actions">
-                    <a href="manage_services.php" class="empty-link">
-                        <i class="bi bi-grid"></i>
-                        Manage services
-                    </a>
-                </div>
+                
             <?php endif; ?>
         </div>
     <?php endif; ?>
 
-</div>
 </div>
 </body>
 </html>

@@ -41,17 +41,6 @@ if (isset($_GET['success'])) {
     $successMessage = 'Thank you! Your feedback has been submitted.';
 }
 
-$pastFeedback = $conn->prepare('
-    SELECT id, type, message, rating, admin_reply, created_at, replied_at
-    FROM feedback
-    WHERE user_id = ?
-    ORDER BY created_at DESC
-    LIMIT 8
-');
-$pastFeedback->bind_param('i', $user_id);
-$pastFeedback->execute();
-$pastFeedbackResult = $pastFeedback->get_result();
-
 $feedbackTypes = [
     'Suggestion' => ['icon' => 'bi-lightbulb', 'desc' => 'Share an idea to improve the platform'],
     'Bug Report' => ['icon' => 'bi-bug', 'desc' => 'Report something that is not working'],
@@ -68,7 +57,7 @@ $feedbackTypes = [
 <style>
 
 .page-wrap{
-    max-width:960px;
+    max-width:800px;
     margin:0 auto;
     padding:52px 20px 60px;
 }
@@ -107,13 +96,6 @@ $feedbackTypes = [
     background:rgba(239,68,68,0.12);
     border:1px solid rgba(239,68,68,0.25);
     color:#ef4444;
-}
-
-.layout{
-    display:grid;
-    grid-template-columns:1.2fr 0.8fr;
-    gap:24px;
-    align-items:start;
 }
 
 .panel{
@@ -283,107 +265,7 @@ textarea.form-control{
     filter:brightness(1.05);
 }
 
-.history-list{
-    display:flex;
-    flex-direction:column;
-    gap:12px;
-}
-
-.history-item{
-    padding:16px;
-    border-radius:16px;
-}
-
-.dark-theme .history-item{
-    background:rgba(255,255,255,0.04);
-    border:1px solid rgba(255,255,255,0.07);
-}
-
-.light-theme .history-item{
-    background:rgba(15,23,42,0.03);
-    border:1px solid rgba(15,23,42,0.06);
-}
-
-.history-top{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    gap:10px;
-    margin-bottom:8px;
-}
-
-.history-type{
-    font-size:0.78rem;
-    font-weight:700;
-    padding:4px 10px;
-    border-radius:999px;
-    background:rgba(34,197,94,0.12);
-    color:#22c55e;
-}
-
-.history-date{
-    font-size:0.78rem;
-    opacity:0.6;
-    white-space:nowrap;
-}
-
-.history-stars{
-    color:#facc15;
-    font-size:0.85rem;
-    margin-bottom:8px;
-}
-
-.history-message{
-    font-size:0.88rem;
-    line-height:1.5;
-    opacity:0.85;
-    margin-bottom:10px;
-}
-
-.admin-reply{
-    padding:12px;
-    border-radius:12px;
-    font-size:0.85rem;
-    line-height:1.5;
-}
-
-.dark-theme .admin-reply{
-    background:rgba(34,197,94,0.08);
-    border-left:3px solid #22c55e;
-}
-
-.light-theme .admin-reply{
-    background:rgba(34,197,94,0.06);
-    border-left:3px solid #22c55e;
-}
-
-.admin-reply-label{
-    font-size:0.75rem;
-    font-weight:700;
-    color:#22c55e;
-    margin-bottom:4px;
-}
-
-.history-empty{
-    text-align:center;
-    padding:32px 16px;
-    border-radius:16px;
-    opacity:0.7;
-}
-
-.dark-theme .history-empty{
-    border:1px dashed rgba(255,255,255,0.15);
-}
-
-.light-theme .history-empty{
-    border:1px dashed rgba(15,23,42,0.15);
-}
-
 @media(max-width:900px){
-    .layout{
-        grid-template-columns:1fr;
-    }
-
     .type-grid{
         grid-template-columns:1fr;
     }
@@ -394,11 +276,11 @@ textarea.form-control{
 
 <body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
 
-<div class="page-wrap">
+<a href="user_dashboard.php" class="back-btn ms-4 mt-4">
+    <i class="bi bi-arrow-left"></i>
+</a>
 
-    <a href="user_dashboard.php" class="back-btn ms-4 mt-4">
-        <i class="bi bi-arrow-left"></i>
-    </a>
+<div class="page-wrap">
 
     <div class="page-header">
         <h1>Share Feedback</h1>
@@ -417,84 +299,46 @@ textarea.form-control{
         </div>
     <?php endif; ?>
 
-    <div class="layout">
+    <div class="panel">
+        <div class="panel-title">Submit Feedback</div>
+        <div class="panel-subtitle">Choose a category, rate your experience, and tell us more.</div>
 
-        <div class="panel">
-            <div class="panel-title">Submit Feedback</div>
-            <div class="panel-subtitle">Choose a category, rate your experience, and tell us more.</div>
-
-            <form method="POST">
-                <label class="form-label">What kind of feedback is this?</label>
-                <div class="type-grid">
-                    <?php foreach ($feedbackTypes as $typeName => $typeInfo): ?>
-                        <label class="type-option">
-                            <input type="radio" name="type" value="<?= htmlspecialchars($typeName) ?>" required>
-                            <div class="type-card">
-                                <i class="bi <?= htmlspecialchars($typeInfo['icon']) ?>"></i>
-                                <strong><?= htmlspecialchars($typeName) ?></strong>
-                                <span><?= htmlspecialchars($typeInfo['desc']) ?></span>
-                            </div>
-                        </label>
-                    <?php endforeach; ?>
-                </div>
-
-                <label class="form-label" for="feedback">Your message</label>
-                <textarea id="feedback" class="form-control" name="feedback" rows="5"
-                          placeholder="Describe your experience, idea, or issue in detail..." required></textarea>
-
-                <label class="form-label mt-4">How would you rate our services?</label>
-                <div class="star-rating" id="starRating">
-                    <?php for ($i = 1; $i <= 5; $i++): ?>
-                        <button type="button" class="star-btn" data-value="<?= $i ?>" aria-label="<?= $i ?> stars">
-                            <i class="bi bi-star-fill"></i>
-                        </button>
-                    <?php endfor; ?>
-                </div>
-                <input type="hidden" name="rating" id="ratingInput" value="4">
-                <div class="rating-hint" id="ratingHint">Good — 4 out of 5 stars</div>
-
-                <button type="submit" name="submit" class="submit-btn">
-                    <i class="bi bi-send me-2"></i>Submit Feedback
-                </button>
-            </form>
-        </div>
-
-        <div class="panel">
-            <div class="panel-title">Your Past Feedback</div>
-            <div class="panel-subtitle">Track submissions and admin responses.</div>
-
-            <?php if ($pastFeedbackResult->num_rows > 0): ?>
-                <div class="history-list">
-                    <?php while ($item = $pastFeedbackResult->fetch_assoc()): ?>
-                        <div class="history-item">
-                            <div class="history-top">
-                                <span class="history-type"><?= htmlspecialchars($item['type']) ?></span>
-                                <span class="history-date"><?= date('j M Y', strtotime($item['created_at'])) ?></span>
-                            </div>
-                            <div class="history-stars">
-                                <?php for ($s = 1; $s <= 5; $s++): ?>
-                                    <i class="bi bi-star<?= $s <= round($item['rating']) ? '-fill' : '' ?>"></i>
-                                <?php endfor; ?>
-                            </div>
-                            <div class="history-message"><?= nl2br(htmlspecialchars($item['message'])) ?></div>
-                            <?php if (!empty($item['admin_reply'])): ?>
-                                <div class="admin-reply">
-                                    <div class="admin-reply-label">Admin response</div>
-                                    <?= nl2br(htmlspecialchars($item['admin_reply'])) ?>
-                                </div>
-                            <?php endif; ?>
+        <form method="POST">
+            <label class="form-label">What kind of feedback is this?</label>
+            <div class="type-grid">
+                <?php foreach ($feedbackTypes as $typeName => $typeInfo): ?>
+                    <label class="type-option">
+                        <input type="radio" name="type" value="<?= htmlspecialchars($typeName) ?>" required>
+                        <div class="type-card">
+                            <i class="bi <?= htmlspecialchars($typeInfo['icon']) ?>"></i>
+                            <strong><?= htmlspecialchars($typeName) ?></strong>
+                            <span><?= htmlspecialchars($typeInfo['desc']) ?></span>
                         </div>
-                    <?php endwhile; ?>
-                </div>
-            <?php else: ?>
-                <div class="history-empty">
-                    <i class="bi bi-chat-left-text fs-2 d-block mb-2"></i>
-                    No feedback submitted yet.<br>Be the first to share your thoughts!
-                </div>
-            <?php endif; ?>
-        </div>
+                    </label>
+                <?php endforeach; ?>
+            </div>
 
+            <label class="form-label" for="feedback">Your message</label>
+            <textarea id="feedback" class="form-control" name="feedback" rows="5"
+                      placeholder="Describe your experience, idea, or issue in detail..." required></textarea>
+
+            <label class="form-label mt-4">How would you rate our services?</label>
+            <div class="star-rating" id="starRating">
+                <?php for ($i = 1; $i <= 5; $i++): ?>
+                    <button type="button" class="star-btn" data-value="<?= $i ?>" aria-label="<?= $i ?> stars">
+                        <i class="bi bi-star-fill"></i>
+                    </button>
+                <?php endfor; ?>
+            </div>
+            <input type="hidden" name="rating" id="ratingInput" value="4">
+            <div class="rating-hint" id="ratingHint">Good — 4 out of 5 stars</div>
+
+            <button type="submit" name="submit" class="submit-btn">
+                <i class="bi bi-send me-2"></i>Submit Feedback
+            </button>
+        </form>
     </div>
+
 </div>
 
 <script>

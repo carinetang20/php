@@ -86,7 +86,7 @@ body {
 }
 
 .notif-page {
-    max-width: 780px;
+    max-width: 940px;
     margin: 0 auto;
     padding: 1.5rem 1.25rem 0;
 }

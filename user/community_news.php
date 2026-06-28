@@ -110,7 +110,7 @@ body {
 }
 
 .news-page {
-    max-width: 1100px;
+    max-width: 1320px;
     margin: 0 auto;
     padding: 52px 1.25rem 0;
 }

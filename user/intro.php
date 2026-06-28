@@ -94,7 +94,7 @@ body::before{
 
 .welcome-card{
     width:70%;
-    max-width:780px;
+    max-width:940px;
 
     padding:80px 70px;
 

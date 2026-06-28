@@ -5,6 +5,12 @@
     --sidebar-width: 260px;
     --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+    --page-max: 1400px;
+    --page-wide: 1320px;
+    --page-medium: 1080px;
+    --page-narrow: 900px;
+    --page-form: 800px;
+    --page-profile: 640px;
 }
 
 /* Display typography — titles, brand, hero headings */
@@ -65,7 +71,7 @@ h3 { font-weight: 600; }
 .support-page,
 .news-page {
     width: 100%;
-    max-width: 1180px;
+    max-width: var(--page-max);
     margin-left: auto;
     margin-right: auto;
     padding: 52px 24px 40px;
@@ -79,7 +85,7 @@ body.no-sidebar {
 /* Standalone drill-down pages (no sidebar) — centered content column */
 body.no-sidebar > .page-wrap {
     width: 100%;
-    max-width: 1180px;
+    max-width: var(--page-max);
     margin-left: auto;
     margin-right: auto;
     padding: 64px 40px 56px;
@@ -93,7 +99,7 @@ body.no-sidebar > .page-wrap > .back-btn {
 /* Profile sub-pages — centered column, no sidebar */
 body.no-sidebar > .page-wrap.narrow {
     width: 100%;
-    max-width: 560px;
+    max-width: var(--page-narrow);
     margin-left: auto;
     margin-right: auto;
     padding: 52px 24px 40px;
@@ -102,7 +108,7 @@ body.no-sidebar > .page-wrap.narrow {
 
 body.no-sidebar > .settings-page {
     width: 100%;
-    max-width: 720px;
+    max-width: var(--page-medium);
     margin-left: auto;
     margin-right: auto;
     padding: 52px 24px 40px;
@@ -112,7 +118,7 @@ body.no-sidebar > .settings-page {
 body.no-sidebar .page-wrap,
 body.no-sidebar .page-wrapper,
 body.no-sidebar .dashboard-wrap {
-    max-width: 1180px;
+    max-width: var(--page-max);
     margin-left: auto;
     margin-right: auto;
     padding: 52px 25px 40px;

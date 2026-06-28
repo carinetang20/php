@@ -59,12 +59,6 @@ $eligibility = [
     'Must complete orientation before first activity',
 ];
 
-$quickLinks = [
-    ['icon' => 'bi-grid',            'label' => 'Browse Services',  'link' => 'services.php'],
-    ['icon' => 'bi-newspaper',       'label' => 'Community News',   'link' => 'community_news.php'],
-    ['icon' => 'bi-list-check',      'label' => 'My Requests',      'link' => 'user_requests.php'],
-    ['icon' => 'bi-envelope',        'label' => 'Contact Us',       'link' => 'contact_us.php'],
-];
 ?>
 
 <!DOCTYPE html>
@@ -83,7 +77,7 @@ body {
 }
 
 .np-page {
-    max-width: 820px;
+    max-width: 1000px;
     margin: 0 auto;
     padding: 1.5rem 1.25rem 0;
 }
@@ -431,7 +425,7 @@ body {
 .np-cta p {
     font-size: 0.9rem;
     margin-bottom: 1rem;
-    max-width: 420px;
+    max-width: 560px;
     margin-left: auto;
     margin-right: auto;
 }
@@ -513,46 +507,11 @@ body {
     color: #22c55e;
 }
 
-.quick-links {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 1.75rem;
-}
 
-.quick-link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 1rem 0.5rem;
-    border-radius: 16px;
-    text-decoration: none;
-    text-align: center;
-    transition: 0.2s ease;
-}
 
-.dark-theme .quick-link {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #e2e8f0;
-}
 
-.light-theme .quick-link {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    color: #334155;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-}
 
-.quick-link:hover {
-    border-color: rgba(34, 197, 94, 0.35);
-    color: #22c55e;
-    transform: translateY(-2px);
-}
 
-.quick-link i { font-size: 1.25rem; color: #22c55e; }
-.quick-link span { font-size: 0.78rem; font-weight: 600; }
 
 .published-note {
     text-align: center;
@@ -567,7 +526,6 @@ body {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
     .features-grid,
     .steps-grid { grid-template-columns: 1fr; }
-    .quick-links { grid-template-columns: repeat(2, 1fr); }
 }
 </style>
 </head>
@@ -726,15 +684,6 @@ body {
         <button type="button" class="share-btn" id="copyLinkBtn">
             <i class="bi bi-link-45deg"></i> Copy Link
         </button>
-    </div>
-
-    <div class="quick-links">
-        <?php foreach ($quickLinks as $link): ?>
-            <a href="<?= htmlspecialchars($link['link']) ?>" class="quick-link">
-                <i class="bi <?= htmlspecialchars($link['icon']) ?>"></i>
-                <span><?= htmlspecialchars($link['label']) ?></span>
-            </a>
-        <?php endforeach; ?>
     </div>
 
     <p class="published-note">

@@ -165,54 +165,6 @@ body {
     border-color: rgba(148, 163, 184, 0.25);
 }
 
-.filter-nav {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-}
-
-.filter-link {
-    padding: 9px 16px;
-    border-radius: 12px;
-    text-decoration: none;
-    font-size: 0.88rem;
-    font-weight: 600;
-    transition: 0.2s ease;
-    border: 1px solid rgba(34, 197, 94, 0.2);
-}
-
-.dark-theme .filter-link {
-    color: #cbd5e1;
-    background: rgba(255, 255, 255, 0.04);
-}
-
-.light-theme .filter-link {
-    color: #475569;
-    background: rgba(255, 255, 255, 0.92);
-}
-
-.filter-link.active {
-    background: linear-gradient(135deg, #22c55e, #14b8a6);
-    color: white;
-    border-color: transparent;
-}
-
-.flash-msg {
-    padding: 14px 18px;
-    border-radius: 14px;
-    margin-bottom: 18px;
-    font-size: 0.92rem;
-    font-weight: 600;
-    background: rgba(34, 197, 94, 0.12);
-    border: 1px solid rgba(34, 197, 94, 0.25);
-    color: #22c55e;
-}
-
-.search-form {
-    margin-bottom: 22px;
-}
-
 .search-box {
     position: relative;
     width: 100%;
@@ -554,10 +506,6 @@ body {
             <h1>User Feedback</h1>
             <p><?= htmlspecialchars($filterDescriptions[$filter]) ?></p>
         </div>
-        <span class="count-badge <?= $listCount === 0 ? 'clear' : '' ?>">
-            <i class="bi bi-<?= $listCount === 0 ? 'inbox' : 'chat-dots' ?>"></i>
-            <?= (int) $listCount ?> total
-        </span>
     </div>
 
     <div class="filter-nav">
@@ -576,7 +524,7 @@ body {
         </div>
     <?php endif; ?>
 
-    <form method="GET" class="search-form">
+    <form method="GET" class="search-form standalone-search">
         <input type="hidden" name="filter" value="<?= htmlspecialchars($filter) ?>">
         <div class="search-box">
             <input type="text"

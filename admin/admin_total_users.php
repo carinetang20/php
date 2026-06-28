@@ -103,7 +103,12 @@ body {
 
 
 .search-form {
-    margin-bottom: 0;
+    width: 100%;
+    margin-bottom: 2rem;
+}
+
+.search-form.standalone-search {
+    margin-bottom: 2rem;
 }
 
 .search-box {
@@ -138,8 +143,9 @@ body {
 
 .user-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 16px;
+    margin-top: 0;
 }
 
 .user-card {
@@ -341,7 +347,7 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> no-sidebar">
 
 <a href="admin_dashboard.php" class="back-btn ms-4 mt-4">
     <i class="bi bi-arrow-left"></i>

@@ -64,7 +64,7 @@ body{
 
 .welcome-card{
     width:70%;
-    max-width:780px;
+    max-width:940px;
 
     padding:70px 60px;
 

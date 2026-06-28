@@ -1,11 +1,13 @@
 <?php
 session_start();
-include "../db.php";
-include "../includes/auth.php";
+
+include '../db.php';
+include '../includes/auth.php';
 requireAdmin();
 
-include "../includes/theme.php";
-include "../includes/header.php";
+include '../includes/theme.php';
+include '../includes/admin_service_categories.php';
+
 $id = isset($_POST['id']) ? (int) $_POST['id'] : (int) ($_GET['id'] ?? 0);
 
 if ($id <= 0) {
@@ -13,25 +15,44 @@ if ($id <= 0) {
     exit();
 }
 
+$user_id = $_SESSION['user_id'];
+$theme = getTheme($conn, $user_id);
+$errorMessage = '';
+$categories = adminServiceCategories();
+$categoryValues = adminServiceCategoryValues();
+
 if (isset($_POST['submit'])) {
-    $title = trim($_POST['title'] ?? '');
-    $desc = trim($_POST['description'] ?? '');
-    $location = trim($_POST['location'] ?? '');
-    $date = $_POST['date'] ?? '';
-    $starttime = $_POST['start_time'] ?? '';
-    $endtime = $_POST['end_time'] ?? '';
-    $slots = (int) ($_POST['slots_available'] ?? 0);
-    $category = trim($_POST['category'] ?? '');
+    $title     = trim($_POST['title'] ?? '');
+    $desc      = trim($_POST['description'] ?? '');
+    $location  = trim($_POST['location'] ?? '');
+    $date      = trim($_POST['date'] ?? '');
+    $starttime = trim($_POST['start_time'] ?? '');
+    $endtime   = trim($_POST['end_time'] ?? '');
+    $slots     = (int) ($_POST['slots_available'] ?? 0);
+    $category  = trim($_POST['category'] ?? '');
 
-    $stmt = $conn->prepare(
-        'UPDATE services SET title=?, description=?, location=?, event_date=?, start_time=?, end_time=?, slots_available=?, category=? WHERE id=?'
-    );
-    $stmt->bind_param('ssssssisi', $title, $desc, $location, $date, $starttime, $endtime, $slots, $category, $id);
-    $stmt->execute();
+    if ($title === '' || $desc === '' || $location === '' || $date === '' || $starttime === '' || $endtime === '') {
+        $errorMessage = 'Please fill in all required fields.';
+    } elseif ($slots < 1) {
+        $errorMessage = 'Slots available must be at least 1.';
+    } elseif (!in_array($category, $categoryValues, true)) {
+        $errorMessage = 'Please select a valid category.';
+    } elseif ($endtime <= $starttime) {
+        $errorMessage = 'End time must be after start time.';
+    } else {
+        $stmt = $conn->prepare(
+            'UPDATE services SET title=?, description=?, location=?, event_date=?, start_time=?, end_time=?, slots_available=?, category=? WHERE id=?'
+        );
+        $stmt->bind_param('ssssssisi', $title, $desc, $location, $date, $starttime, $endtime, $slots, $category, $id);
 
-    $_SESSION['success'] = 'Service updated successfully!';
-    header('Location: manage_services.php');
-    exit();
+        if ($stmt->execute()) {
+            $_SESSION['success'] = 'Service updated successfully!';
+            header('Location: manage_services.php');
+            exit();
+        }
+
+        $errorMessage = 'Could not update service. Please try again.';
+    }
 }
 
 $stmt = $conn->prepare(
@@ -46,230 +67,161 @@ if (!$row) {
     exit();
 }
 
-$user_id = $_SESSION['user_id'];
-$theme = getTheme($conn, $user_id);
+$form = [
+    'title'           => $_POST['title'] ?? $row['title'],
+    'description'     => $_POST['description'] ?? $row['description'],
+    'location'        => $_POST['location'] ?? $row['location'],
+    'date'            => $_POST['date'] ?? $row['event_date'],
+    'start_time'      => $_POST['start_time'] ?? substr($row['start_time'], 0, 5),
+    'end_time'        => $_POST['end_time'] ?? substr($row['end_time'], 0, 5),
+    'slots_available' => $_POST['slots_available'] ?? $row['slots_available'],
+    'category'        => $_POST['category'] ?? $row['category'],
+];
+
+include '../includes/header.php';
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Edit Service</title>
-
-<style>
-    h3{
-        font-family:'Outfit', sans-serif;
-    }
-    @keyframes pageIn{
-    from{
-        opacity:0;
-        transform:translateY(25px);
-    }
-
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-}
-.form-card{
-    max-width:none;
-    margin:0;
-    padding:35px;
-    border-radius:24px;
-
-    backdrop-filter:blur(18px);
-    -webkit-backdrop-filter:blur(18px);
-
-    transition:0.3s ease;
-    position:relative;
-    overflow:hidden;
-}
-
-.form-card::before{
-    content:"";
-    position:absolute;
-    top:-80px;
-    right:-80px;
-    width:220px;
-    height:220px;
-    border-radius:50%;
-    filter:blur(60px);
-    opacity:0.35;
-}
-
-.title{
-    font-weight:800;
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    -webkit-background-clip:text;
-    -webkit-text-fill-color:transparent;
-}
-
-label{
-    font-weight:600;
-    margin-bottom:8px;
-}
-
-.form-control{
-    border-radius:14px;
-    padding:12px;
-    transition:0.25s ease;
-}
-
-textarea.form-control{
-    resize:none;
-}
-
-
-.btn-custom{
-    width:100%;
-    padding:12px;
-    border-radius:14px;
-    font-weight:700;
-    border:none;
-    transition:0.3s ease;
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-    color:white;
-}
-
-.btn-custom:hover{
-    transform:translateY(-3px);
-    filter:brightness(1.1);
-}
-
-
-.dark-theme{
-    background:
-        radial-gradient(circle at top left, rgba(34,197,94,0.15), transparent 35%),
-        radial-gradient(circle at bottom right, rgba(20,184,166,0.15), transparent 35%),
-        #020617;
-    color:white;
-}
-
-.dark-theme .form-card{
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(255,255,255,0.08);
-    box-shadow:0 25px 60px rgba(0,0,0,0.45);
-}
-
-.dark-theme .form-card::before{
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-}
-
-.dark-theme label{
-    color:#e2e8f0;
-}
-
-.dark-theme .form-control{
-    background:rgba(255,255,255,0.06);
-    border:1px solid rgba(255,255,255,0.12);
-    color:white;
-}
-
-.dark-theme .form-control:focus{
-    border-color:#22c55e;
-    box-shadow:0 0 0 3px rgba(34,197,94,0.2);
-}
-
-
-.light-theme{
-    background:
-        linear-gradient(135deg,#ecfdf5,#f0fdf4);
-    color:#0f172a;
-}
-
-.light-theme .form-card{
-    background:rgba(255,255,255,0.9);
-    border:1px solid rgba(15,23,42,0.08);
-    box-shadow:0 20px 50px rgba(15,23,42,0.08);
-}
-
-.light-theme .form-card::before{
-    background:linear-gradient(135deg,#22c55e,#14b8a6);
-}
-
-.light-theme label{
-    color:black;
-}
-
-.light-theme .form-control{
-    background:white;
-    border:1px solid #dbe4ea;
-    color:#0f172a;
-}
-
-.light-theme .form-control:focus{
-    border-color:#22c55e;
-    box-shadow:0 0 0 3px rgba(34,197,94,0.15);
-}
-
-</style>
+<title>Edit Service | Community Connect</title>
+<link rel="stylesheet" href="../includes/admin_service_form.css">
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
-<?php include 'admin_sidebar.php'; ?>
-<div class="main-content">
-<div class="page-wrap">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> no-sidebar admin-form-page">
 
-    <div class="page-header">
-        <div>
-            <h1>Edit Service</h1>
-            <p>Update this community service listing.</p>
-        </div>
-    </div>
+<a href="manage_services.php" class="back-btn ms-4 mt-4">
+    <i class="bi bi-arrow-left"></i>
+</a>
 
-    <div class="form-card">
+<div class="settings-page">
+
+    <section class="settings-hero">
+        <span class="hero-badge"><i class="bi bi-pencil-square"></i> Edit Programme</span>
+        <h1>Edit Service</h1>
+        <p>Update this community service listing so members see accurate details.</p>
+    </section>
+
+    <div class="settings-stack">
 
         <form method="POST">
             <input type="hidden" name="id" value="<?= $id ?>">
 
-            <div class="mb-3">
-                <label>Title</label>
-                <input type="text" name="title" class="form-control"
-                       value="<?= htmlspecialchars($row['title']) ?>" required>
+            <div class="panel">
+                <div class="panel-head">
+                    <i class="bi bi-info-circle"></i>
+                    <h2>Service Details</h2>
+                </div>
+
+                <?php if ($errorMessage !== ''): ?>
+                    <div class="alert-error"><?= htmlspecialchars($errorMessage) ?></div>
+                <?php endif; ?>
+
+                <div class="form-group">
+                    <label for="title">Title <span class="req">*</span></label>
+                    <input type="text"
+                           id="title"
+                           name="title"
+                           class="form-control-custom"
+                           value="<?= htmlspecialchars($form['title']) ?>"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description <span class="req">*</span></label>
+                    <textarea id="description"
+                              name="description"
+                              class="form-control-custom"
+                              required><?= htmlspecialchars($form['description']) ?></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location <span class="req">*</span></label>
+                    <input type="text"
+                           id="location"
+                           name="location"
+                           class="form-control-custom"
+                           value="<?= htmlspecialchars($form['location']) ?>"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Category <span class="req">*</span></label>
+                    <input type="hidden" name="category" id="categoryInput" value="<?= htmlspecialchars($form['category']) ?>">
+                    <div class="category-chips" role="group" aria-label="Select category">
+                        <?php foreach ($categories as $cat): ?>
+                            <button type="button"
+                                    class="category-chip <?= $form['category'] === $cat['value'] ? 'active' : '' ?>"
+                                    data-category="<?= htmlspecialchars($cat['value']) ?>">
+                                <i class="bi <?= htmlspecialchars($cat['icon']) ?>"></i>
+                                <?= htmlspecialchars($cat['value']) ?>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
+                    <p class="category-error" id="categoryError">Please select a category.</p>
+                </div>
             </div>
 
-            <div class="mb-3">
-                <label>Description</label>
-                <textarea name="description" class="form-control" required><?= htmlspecialchars($row['description']) ?></textarea>
+            <div class="panel">
+                <div class="panel-head">
+                    <i class="bi bi-calendar-event"></i>
+                    <h2>Schedule</h2>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Event Date <span class="req">*</span></label>
+                    <input type="date"
+                           id="date"
+                           name="date"
+                           class="form-control-custom"
+                           value="<?= htmlspecialchars($form['date']) ?>"
+                           required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_time">Start Time <span class="req">*</span></label>
+                        <input type="time"
+                               id="start_time"
+                               name="start_time"
+                               class="form-control-custom"
+                               value="<?= htmlspecialchars($form['start_time']) ?>"
+                               required>
+                    </div>
+                    <div class="form-group">
+                        <label for="end_time">End Time <span class="req">*</span></label>
+                        <input type="time"
+                               id="end_time"
+                               name="end_time"
+                               class="form-control-custom"
+                               value="<?= htmlspecialchars($form['end_time']) ?>"
+                               required>
+                    </div>
+                </div>
             </div>
 
-            <div class="mb-3">
-                <label>Location</label>
-                <input type="text" name="location" class="form-control"
-                       value="<?= htmlspecialchars($row['location']) ?>" required>
+            <div class="panel">
+                <div class="panel-head">
+                    <i class="bi bi-people"></i>
+                    <h2>Capacity</h2>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="slots_available">Slots Available <span class="req">*</span></label>
+                    <input type="number"
+                           id="slots_available"
+                           name="slots_available"
+                           class="form-control-custom"
+                           min="1"
+                           value="<?= (int) $form['slots_available'] ?>"
+                           required>
+                </div>
             </div>
 
-            <div class="mb-3">
-                <label>Date</label>
-                <input type="date" name="date" class="form-control"
-                       value="<?= $row['event_date'] ?>" required>
-            </div>
-            <div class="mb-3">
-                <label>Start Time</label>
-                <input type="time" name="start_time" class="form-control"
-                       value="<?= htmlspecialchars(substr($row['start_time'], 0, 5)) ?>" required>
-            </div>
-            <div class="mb-3">
-                <label>End Time</label>
-                <input type="time" name="end_time" class="form-control"
-                       value="<?= htmlspecialchars(substr($row['end_time'], 0, 5)) ?>" required>
-            </div>
-            <div class="mb-3">
-                <label>Available Slots</label>
-                <input type="number" name="slots_available" min="1" class="form-control"
-                       value="<?= (int) $row['slots_available'] ?>" required>
-            </div>
-            <div class="mb-3">
-                <label>Category</label>
-                <input type="text" name="category" class="form-control"
-                       value="<?= htmlspecialchars($row['category']) ?>" required>
-            </div>
-            
-
-            <button type="submit" name="submit" class="btn-custom">
-                Commit Changes
+            <button type="submit" name="submit" class="btn-save">
+                <i class="bi bi-check-lg"></i> Save Changes
             </button>
 
         </form>
@@ -277,7 +229,7 @@ textarea.form-control{
     </div>
 
 </div>
-</div>
 
+<script src="../includes/admin_service_form.js"></script>
 </body>
 </html>

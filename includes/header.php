@@ -6,4 +6,5 @@
 <link rel="stylesheet" href="../includes/theme.css">
 <link rel="stylesheet" href="../includes/admin_layout.css">
 <link rel="stylesheet" href="../includes/standalone_page.css">
+<link rel="stylesheet" href="../includes/admin_components.css">
 <script src="../includes/theme-toggle.js"></script>

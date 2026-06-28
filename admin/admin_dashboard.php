@@ -120,7 +120,7 @@ $quickLinks = [
     ['href' => 'manage_services.php', 'icon' => 'bi-grid', 'label' => 'Manage Services'],
     ['href' => 'view_feedback.php', 'icon' => 'bi-chat-left-text', 'label' => 'Feedback', 'badge' => $unreadFeedback],
     ['href' => 'admin_notifications.php', 'icon' => 'bi-bell', 'label' => 'Notifications', 'badge' => $notifCount],
-    ['href' => 'recently_deleted.php', 'icon' => 'bi-trash', 'label' => 'Deleted'],
+    ['href' => 'recently_deleted.php', 'icon' => 'bi-trash', 'label' => 'Recently Deleted Services'],
 ];
 ?>
 

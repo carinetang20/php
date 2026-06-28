@@ -214,7 +214,7 @@ body {
                                name="current_password"
                                class="form-control-custom"
                                placeholder="Enter current password"
-                               autocomplete="current-password"
+                               autocomplete="new-password"
                                required>
                         <i class="bi bi-eye toggle-eye" onclick="togglePassword('current_password', this)"></i>
                     </div>

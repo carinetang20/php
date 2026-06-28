@@ -7,6 +7,7 @@ requireAdmin();
 
 include "../includes/theme.php";
 include "../includes/header.php";
+include "../includes/dashboard_helpers.php";
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
@@ -115,6 +116,25 @@ $recentPending = mysqli_query($conn, "
     LIMIT 4
 ");
 
+$requestsToday = (int) (mysqli_fetch_row(mysqli_query($conn,
+    'SELECT COUNT(*) FROM requests WHERE DATE(created_at) = CURDATE()'
+))[0] ?? 0);
+
+$approvedThisWeek = (int) (mysqli_fetch_row(mysqli_query($conn,
+    "SELECT COUNT(*) FROM requests WHERE status = 'approved' AND created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)"
+))[0] ?? 0);
+
+$recentActivity = mysqli_query($conn, "
+    SELECT r.firstName, r.lastName, r.status, r.created_at,
+           COALESCE(s.title, r.service_title, 'Unknown service') AS service_title
+    FROM requests r
+    LEFT JOIN services s ON s.id = r.service_id
+    ORDER BY r.created_at DESC
+    LIMIT 3
+");
+
+$timeGreeting = timeGreeting();
+
 $quickLinks = [
     ['href' => 'manage_requests.php', 'icon' => 'bi-check2-square', 'label' => 'Manage Requests', 'primary' => true],
     ['href' => 'manage_services.php', 'icon' => 'bi-grid', 'label' => 'Manage Services'],
@@ -133,14 +153,23 @@ $quickLinks = [
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    background: url('https://img.freepik.com/free-vector/botanical-copy-space-social-ads-template-vector_53876-136525.jpg?semt=ais_hybrid&w=740&q=80');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    
+.page-header h1 {
+    background: linear-gradient(135deg, currentColor 20%, #22c55e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.dark-theme .page-header h1 {
+    background: linear-gradient(135deg, #f8fafc 20%, #4ade80 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.light-theme .page-header h1 {
+    background: linear-gradient(135deg, #0f172a 20%, #16a34a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
 }
 
 .top-actions {
@@ -648,7 +677,24 @@ body {
 .top-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 5px;
+}
+
+.top-services-panel {
+    padding: 16px 18px;
+}
+
+.top-services-panel .panel-head {
+    margin-bottom: 10px;
+}
+
+.top-services-panel .top-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    min-width: 0;
 }
 
 .top-item {
@@ -666,11 +712,11 @@ body {
     border: 1px solid rgba(15, 23, 42, 0.06);
 }
 
-.top-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 8px;
+.top-services-panel .top-rank {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    font-size: 0.72rem;
 }
 
 .top-rank {
@@ -692,11 +738,31 @@ body {
     color: #94a3b8;
 }
 
+.top-services-panel .top-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .top-name {
     flex: 1;
     font-weight: 600;
     font-size: 0.88rem;
     line-height: 1.35;
+}
+
+.top-services-panel .top-bar-wrap {
+    width: 56px;
+    flex-shrink: 0;
+}
+
+.top-services-panel .bar-track {
+    height: 4px;
+    margin: 0;
 }
 
 .top-count {
@@ -707,6 +773,34 @@ body {
     background: rgba(34, 197, 94, 0.12);
     color: #22c55e;
     white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.top-services-panel .top-count {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    min-width: 22px;
+    text-align: center;
+}
+
+.dashboard-compact-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: start;
+}
+
+.panel-compact {
+    padding: 16px 18px;
+}
+
+.panel-compact .panel-head {
+    margin-bottom: 10px;
+}
+
+.panel-compact .panel-head p {
+    font-size: 0.78rem;
 }
 
 .bar-track {
@@ -736,6 +830,7 @@ body {
     .main-grid { grid-template-columns: 1fr; }
     .charts-row { grid-template-columns: 1fr; }
     .stats-row { max-width: none; }
+    .dashboard-compact-row { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 576px) {
@@ -751,10 +846,10 @@ body {
 <div class="main-content">
 <div class="page-wrap">
 
-    <div class="page-header">
+    <div class="page-header reveal-once">
         <div>
             <h1>Admin Dashboard</h1>
-            <p>Welcome back, <?= htmlspecialchars($adminName) ?> · <?= date('l, j M Y') ?></p>
+            <p><?= htmlspecialchars($timeGreeting) ?>, <?= htmlspecialchars($adminName) ?> · <?= date('l, j M Y') ?></p>
         </div>
         <div class="top-actions">
             <a href="admin_notifications.php" class="notif-btn" title="Notifications">
@@ -766,6 +861,35 @@ body {
         </div>
     </div>
 
+    <section class="admin-hero reveal-once">
+        <div class="admin-hero-inner">
+            <div>
+                <div class="admin-hero-badge"><i class="bi bi-shield-check"></i> Admin Control Centre</div>
+                <h2>Managing community impact at a glance</h2>
+                <p>Monitor requests, services, and engagement across Community Connect.</p>
+            </div>
+            <div class="admin-hero-stat">
+                <strong class="count-up" data-count="<?= $totalRequests ?>"><?= $totalRequests ?></strong>
+                <span>Total Requests</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="pulse-strip reveal-once">
+        <div class="pulse-item">
+            <strong class="count-up" data-count="<?= $requestsToday ?>"><?= $requestsToday ?></strong>
+            <span>Requests Today</span>
+        </div>
+        <div class="pulse-item">
+            <strong class="count-up" data-count="<?= $pendingRequests ?>"><?= $pendingRequests ?></strong>
+            <span>Awaiting Review</span>
+        </div>
+        <div class="pulse-item">
+            <strong class="count-up" data-count="<?= $approvedThisWeek ?>"><?= $approvedThisWeek ?></strong>
+            <span>Approved This Week</span>
+        </div>
+    </div>
+
     <?php if ($pendingRequests > 0): ?>
         <a href="manage_requests.php" class="alert-pill">
             <i class="bi bi-exclamation-circle"></i>
@@ -773,28 +897,28 @@ body {
         </a>
     <?php endif; ?>
 
-    <div class="kpi-grid">
+    <div class="kpi-grid reveal-stagger">
         <a href="admin_total_users.php" class="kpi-card">
             <div class="kpi-icon users"><i class="bi bi-people"></i></div>
             <div class="kpi-label">Registered Users</div>
-            <div class="kpi-value"><?= $totalUsers ?></div>
+            <div class="kpi-value count-up" data-count="<?= $totalUsers ?>"><?= $totalUsers ?></div>
             <div class="kpi-meta">Community members</div>
         </a>
         <a href="admin_total_services.php" class="kpi-card">
             <div class="kpi-icon services"><i class="bi bi-grid"></i></div>
             <div class="kpi-label">Active Services</div>
-            <div class="kpi-value"><?= $totalServices ?></div>
+            <div class="kpi-value count-up" data-count="<?= $totalServices ?>"><?= $totalServices ?></div>
             <div class="kpi-meta"><?= $upcomingServices ?> upcoming in 14 days</div>
         </a>
         <a href="admin_total_requests.php" class="kpi-card">
             <div class="kpi-icon requests"><i class="bi bi-inbox"></i></div>
             <div class="kpi-label">Total Requests</div>
-            <div class="kpi-value"><?= $totalRequests ?></div>
+            <div class="kpi-value count-up" data-count="<?= $totalRequests ?>"><?= $totalRequests ?></div>
             <div class="kpi-meta"><?= $approvedPct ?>% approval rate</div>
         </a>
     </div>
 
-    <div class="main-grid">
+    <div class="main-grid reveal-stagger">
         <div class="panel">
             <div class="panel-head">
                 <h2>Request Pipeline</h2>
@@ -904,7 +1028,7 @@ body {
         </div>
     </div>
 
-    <div class="charts-row">
+    <div class="charts-row reveal-stagger">
         <?php if ($hasChartData): ?>
         <div class="chart-panel">
             <h3><i class="bi bi-bar-chart-fill"></i>Participation by Service</h3>
@@ -929,36 +1053,64 @@ body {
         <?php endif; ?>
     </div>
 
-    <div class="panel">
-        <div class="panel-head">
-            <h2><i class="bi bi-trophy me-1" style="color:#22c55e;"></i> Top Services</h2>
-            <p>Most popular by approved requests</p>
+    <div class="dashboard-compact-row reveal-once">
+        <div class="panel panel-compact">
+            <div class="panel-head">
+                <h2><i class="bi bi-activity me-1" style="color:#22c55e;"></i> Live Activity</h2>
+                <p>Latest platform actions</p>
+            </div>
+
+            <?php if ($recentActivity && $recentActivity->num_rows > 0): ?>
+                <div class="activity-feed activity-feed-compact">
+                    <?php while ($activity = mysqli_fetch_assoc($recentActivity)):
+                        $actStatus = $activity['status'] ?? 'pending';
+                        $actIcon = $actStatus === 'approved' ? 'check-circle' : ($actStatus === 'rejected' ? 'x-circle' : 'clock');
+                    ?>
+                        <div class="activity-feed-item">
+                            <div class="activity-feed-dot <?= htmlspecialchars($actStatus) ?>">
+                                <i class="bi bi-<?= $actIcon ?>"></i>
+                            </div>
+                            <div class="activity-feed-body">
+                                <strong><?= htmlspecialchars(trim($activity['firstName'] . ' ' . $activity['lastName'])) ?></strong>
+                                <span><?= ucfirst(htmlspecialchars($actStatus)) ?> · <?= htmlspecialchars($activity['service_title']) ?></span>
+                            </div>
+                            <span class="activity-feed-time"><?= htmlspecialchars(timeAgo($activity['created_at'])) ?></span>
+                        </div>
+                    <?php endwhile; ?>
+                </div>
+            <?php else: ?>
+                <p class="panel-empty">No activity yet.</p>
+            <?php endif; ?>
         </div>
 
-        <?php if (!empty($summaryServices)): ?>
-            <div class="top-list">
-                <?php foreach ($summaryServices as $index => $service):
-                    $svcCount = (int) $service['total_participants'];
-                    $width = $maxApproved > 0 ? round(($svcCount / $maxApproved) * 100) : 0;
-                ?>
-                    <div class="top-item">
-                        <div class="top-row">
+        <div class="panel panel-compact top-services-panel">
+            <div class="panel-head">
+                <h2><i class="bi bi-trophy me-1" style="color:#22c55e;"></i> Top Services</h2>
+                <p>Most popular by approved requests</p>
+            </div>
+
+            <?php if (!empty($summaryServices)): ?>
+                <div class="top-list">
+                    <?php foreach ($summaryServices as $index => $service):
+                        $svcCount = (int) $service['total_participants'];
+                        $width = $maxApproved > 0 ? round(($svcCount / $maxApproved) * 100) : 0;
+                    ?>
+                        <div class="top-item">
                             <div class="top-rank<?= $svcCount > 0 ? '' : ' muted' ?>"><?= $index + 1 ?></div>
-                            <div class="top-name"><?= htmlspecialchars($service['title']) ?></div>
-                            <div class="top-count"><?= $svcCount ?> approved</div>
+                            <div class="top-name" title="<?= htmlspecialchars($service['title']) ?>"><?= htmlspecialchars($service['title']) ?></div>
+                            <div class="top-bar-wrap">
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width:<?= $width ?>%;"></div>
+                                </div>
+                            </div>
+                            <div class="top-count"><?= $svcCount ?></div>
                         </div>
-                        <div class="bar-track">
-                            <div class="bar-fill" style="width:<?= $width ?>%;"></div>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        <?php else: ?>
-            <div class="panel-empty">
-                <i class="bi bi-inbox d-block mb-2 fs-4"></i>
-                No service data yet
-            </div>
-        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <p class="panel-empty">No service data yet</p>
+            <?php endif; ?>
+        </div>
     </div>
 
 </div>
@@ -1224,6 +1376,7 @@ body {
     themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
+<script src="../includes/dashboard-features.js"></script>
 
 </body>
 </html>

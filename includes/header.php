@@ -7,4 +7,6 @@
 <link rel="stylesheet" href="../includes/admin_layout.css">
 <link rel="stylesheet" href="../includes/standalone_page.css">
 <link rel="stylesheet" href="../includes/admin_components.css">
+<link rel="stylesheet" href="../includes/ui-polish.css">
+<link rel="stylesheet" href="../includes/dashboard-features.css">
 <script src="../includes/theme-toggle.js"></script>

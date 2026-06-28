@@ -1,0 +1,368 @@
+/**
+ * Community Connect — global UI polish
+ * Shared enhancements for admin + user interfaces
+ */
+
+:root {
+    --color-primary: #22c55e;
+    --color-primary-dark: #16a34a;
+    --color-primary-light: #4ade80;
+    --color-accent: #14b8a6;
+    --gradient-brand: linear-gradient(135deg, #22c55e, #14b8a6);
+    --gradient-brand-soft: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(20, 184, 166, 0.1));
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 8px 28px rgba(15, 23, 42, 0.08);
+    --shadow-glow: 0 8px 32px rgba(34, 197, 94, 0.18);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-fast: 0.2s var(--ease-out);
+    --transition-smooth: 0.35s var(--ease-out);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+::selection {
+    background: rgba(34, 197, 94, 0.28);
+    color: inherit;
+}
+
+.dark-theme ::selection {
+    background: rgba(34, 197, 94, 0.35);
+    color: #f8fafc;
+}
+
+/* ── Staggered reveal on load ── */
+@keyframes revealUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.reveal-stagger > * {
+    opacity: 0;
+    animation: revealUp 0.55s var(--ease-out) forwards;
+}
+
+.reveal-stagger > *:nth-child(1) { animation-delay: 0.04s; }
+.reveal-stagger > *:nth-child(2) { animation-delay: 0.09s; }
+.reveal-stagger > *:nth-child(3) { animation-delay: 0.14s; }
+.reveal-stagger > *:nth-child(4) { animation-delay: 0.19s; }
+.reveal-stagger > *:nth-child(5) { animation-delay: 0.24s; }
+.reveal-stagger > *:nth-child(6) { animation-delay: 0.29s; }
+
+.reveal-once {
+    opacity: 0;
+    animation: revealUp 0.6s var(--ease-out) 0.08s forwards;
+}
+
+/* ── Premium card surfaces ── */
+.stat-card,
+.kpi-card,
+.pillar-card,
+.panel,
+.chart-panel,
+.program-card,
+.activity-card,
+.empty-card,
+.notify-card {
+    position: relative;
+    transition:
+        transform var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-smooth);
+}
+
+.stat-card:hover,
+.kpi-card:hover,
+.pillar-card:hover,
+.program-card:hover,
+.activity-card:hover {
+    transform: translateY(-4px);
+}
+
+.dark-theme .stat-card:hover,
+.dark-theme .kpi-card:hover,
+.dark-theme .pillar-card:hover,
+.dark-theme .panel:hover,
+.dark-theme .chart-panel:hover {
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(34, 197, 94, 0.12);
+    border-color: rgba(34, 197, 94, 0.28) !important;
+}
+
+.light-theme .stat-card:hover,
+.light-theme .kpi-card:hover,
+.light-theme .pillar-card:hover,
+.light-theme .panel:hover,
+.light-theme .chart-panel:hover {
+    box-shadow: var(--shadow-md), var(--shadow-glow);
+    border-color: rgba(34, 197, 94, 0.28) !important;
+}
+
+/* Accent shimmer on interactive cards */
+.stat-card::before,
+.kpi-card::before,
+.pillar-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--gradient-brand);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.stat-card:hover::before,
+.kpi-card:hover::before,
+.pillar-card:hover::before {
+    opacity: 1;
+}
+
+/* ── Section headers ── */
+.section-head h3,
+.panel-head h2,
+.chart-panel h3,
+.section-label {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+}
+
+.section-head h3,
+.panel-head h2 {
+    position: relative;
+}
+
+.section-link {
+    transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.section-link:hover {
+    transform: translateX(3px);
+    text-decoration: none !important;
+}
+
+/* ── Sidebar polish ── */
+.sidebar .navbar-brand span {
+    background-size: 200% auto;
+    animation: brandShimmer 6s ease-in-out infinite;
+}
+
+@keyframes brandShimmer {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.15); }
+}
+
+.sidebar .nav-link.active {
+    box-shadow: 0 4px 20px rgba(34, 197, 94, 0.35);
+}
+
+.sidebar .nav-link:focus-visible,
+.sidebar-toggle:focus-visible,
+.icon-btn:focus-visible,
+.notif-btn:focus-visible,
+.btn-sdg-primary:focus-visible,
+.btn-sdg-outline:focus-visible,
+.quick-link:focus-visible {
+    outline: 2px solid rgba(34, 197, 94, 0.55);
+    outline-offset: 2px;
+}
+
+/* ── Unified notification button (admin + user) ── */
+.notif-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+}
+
+.notif-btn:hover,
+.icon-btn:hover {
+    box-shadow: var(--shadow-glow);
+}
+
+.dark-theme .notif-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f1f5f9;
+}
+
+.light-theme .notif-btn {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+    box-shadow: var(--shadow-sm);
+}
+
+.notif-btn:hover {
+    transform: translateY(-2px);
+    color: var(--color-primary);
+}
+
+/* ── Admin dashboard welcome strip ── */
+.admin-hero {
+    border-radius: var(--radius-xl);
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.dark-theme .admin-hero {
+    background: var(--gradient-brand-soft);
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+}
+
+.light-theme .admin-hero {
+    background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 50%, #ffffff 100%);
+    border: 1px solid rgba(34, 197, 94, 0.18);
+    box-shadow: 0 12px 36px rgba(34, 197, 94, 0.08);
+}
+
+.admin-hero::before {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -30px;
+    width: 200px;
+    height: 200px;
+    background: rgba(34, 197, 94, 0.12);
+    filter: blur(70px);
+    pointer-events: none;
+}
+
+.admin-hero-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    position: relative;
+}
+
+.admin-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: rgba(34, 197, 94, 0.14);
+    color: var(--color-primary-dark);
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    margin-bottom: 0.5rem;
+}
+
+.dark-theme .admin-hero-badge {
+    color: var(--color-primary-light);
+}
+
+.admin-hero h2 {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 800;
+    margin: 0 0 0.35rem;
+    letter-spacing: -0.02em;
+}
+
+.dark-theme .admin-hero h2 { color: #f8fafc; }
+.light-theme .admin-hero h2 { color: #0f172a; }
+
+.admin-hero p {
+    margin: 0;
+    font-size: 0.88rem;
+    opacity: 0.72;
+}
+
+.admin-hero-stat {
+    text-align: center;
+    padding: 0.65rem 1.1rem;
+    border-radius: var(--radius-md);
+    min-width: 88px;
+}
+
+.dark-theme .admin-hero-stat {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.light-theme .admin-hero-stat {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(34, 197, 94, 0.15);
+    box-shadow: var(--shadow-sm);
+}
+
+.admin-hero-stat strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--color-primary);
+    line-height: 1.1;
+}
+
+.admin-hero-stat span {
+    font-size: 0.72rem;
+    font-weight: 600;
+    opacity: 0.65;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* ── KPI / stat values pop ── */
+.kpi-value,
+.stat-value {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+}
+
+/* ── Pipeline bar polish ── */
+.pipeline-bar {
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.pipeline-segment {
+    transition: width 0.8s var(--ease-out);
+}
+
+/* ── Footer subtle lift ── */
+.site-footer {
+    transition: background var(--transition-smooth);
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+    .reveal-stagger > *,
+    .reveal-once {
+        opacity: 1;
+        animation: none;
+        transform: none;
+    }
+
+    .stat-card,
+    .kpi-card,
+    .pillar-card,
+    .panel,
+    .chart-panel,
+    .sdg-emblem {
+        transition: none;
+        animation: none;
+    }
+}

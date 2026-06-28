@@ -6,6 +6,7 @@ requireLogin();
 
 include '../includes/theme.php';
 include '../includes/header.php';
+include '../includes/dashboard_helpers.php';
 
 $user_id = $_SESSION['user_id'];
 $user_name = htmlspecialchars($_SESSION['name'] ?? 'User');
@@ -56,11 +57,42 @@ try {
         ORDER BY id ASC
         LIMIT 8
     ");
+
+    $nextEvent = null;
+    $nextStmt = $conn->prepare("
+        SELECT s.title, s.event_date, s.location, r.status
+        FROM requests r
+        INNER JOIN services s ON s.id = r.service_id
+        WHERE r.user_id = ?
+        AND r.status IN ('approved', 'pending')
+        AND s.event_date >= CURDATE()
+        ORDER BY s.event_date ASC
+        LIMIT 1
+    ");
+    $nextStmt->bind_param('i', $user_id);
+    $nextStmt->execute();
+    $nextEventRow = $nextStmt->get_result()->fetch_assoc();
+    if ($nextEventRow) {
+        $nextEvent = $nextEventRow;
+    }
+    $nextStmt->close();
+
+    $latestAnnouncement = $conn->query("
+        SELECT title, body, category, priority
+        FROM announcements
+        ORDER BY FIELD(priority, 'high', 'normal'), created_at DESC
+        LIMIT 1
+    ");
+    $announcement = $latestAnnouncement ? $latestAnnouncement->fetch_assoc() : null;
 } catch (Exception $e) {
     die('Database Error: ' . htmlspecialchars($e->getMessage()));
 }
 
 $firstName = explode(' ', $user_name)[0];
+$timeGreeting = timeGreeting();
+$impactScore = userImpactScore($totalApproved, $totalPending);
+$impactLevel = userImpactLevel($impactScore);
+$achievementBadges = userAchievementBadges($totalApproved);
 
 $sdgPillars = [
     [
@@ -106,7 +138,7 @@ body {
 }
 
 .page-wrap {
-    max-width: 1380px;
+    max-width: var(--page-max);
     margin: 0 auto;
     padding: 52px 1rem 3rem;
 }
@@ -129,6 +161,21 @@ body {
     font-size: 1.65rem;
     font-weight: 700;
     margin: 4px 0 0;
+    letter-spacing: -0.02em;
+}
+
+.dark-theme .top-bar h1 {
+    background: linear-gradient(135deg, #f8fafc 0%, #86efac 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.light-theme .top-bar h1 {
+    background: linear-gradient(135deg, #0f172a 0%, #16a34a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
 .icon-btn {
@@ -367,6 +414,12 @@ body {
     background: linear-gradient(145deg, #22c55e, #14b8a6);
     color: white;
     box-shadow: 0 8px 28px rgba(34, 197, 94, 0.4);
+    animation: emblemFloat 5s ease-in-out infinite;
+}
+
+@keyframes emblemFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
 }
 
 .sdg-emblem i { font-size: 2rem; }
@@ -754,10 +807,10 @@ body {
 <div class="main-content">
 <div class="page-wrap">
 
-    <div class="top-bar">
+    <div class="top-bar reveal-once">
         <div>
-            <div class="top-greeting">Community Connect</div>
-            <h1>Welcome back , <?= $firstName ?></h1>
+            <div class="top-greeting"><?= htmlspecialchars($timeGreeting) ?></div>
+            <h1>Welcome back, <?= $firstName ?></h1>
         </div>
         <a href="user_notifications.php" class="icon-btn" title="Notifications">
             <i class="bi bi-bell"></i>
@@ -765,7 +818,7 @@ body {
         </a>
     </div>
 
-    <section class="sdg-hero">
+    <section class="sdg-hero reveal-once">
         <div class="sdg-hero-inner">
             <div>
                 <div class="sdg-badge-row">
@@ -794,6 +847,32 @@ body {
         </div>
     </section>
 
+    <?php if ($nextEvent || $announcement): ?>
+    <div class="dash-alerts reveal-once">
+        <?php if ($nextEvent):
+            $daysLeft = daysUntil($nextEvent['event_date']);
+            $daysLabel = $daysLeft === 0 ? 'Today' : ($daysLeft === 1 ? 'Tomorrow' : 'In ' . $daysLeft . ' days');
+        ?>
+            <a href="user_requests.php" class="dash-alert next-event">
+                <div class="dash-alert-icon"><i class="bi bi-calendar-event"></i></div>
+                <div>
+                    <strong>Next up: <?= htmlspecialchars($nextEvent['title']) ?></strong>
+                    <span><?= $daysLabel ?> · <?= date('j M Y', strtotime($nextEvent['event_date'])) ?> · <?= ucfirst(htmlspecialchars($nextEvent['status'])) ?></span>
+                </div>
+            </a>
+        <?php endif; ?>
+        <?php if ($announcement): ?>
+            <a href="community_news.php" class="dash-alert announcement<?= ($announcement['priority'] ?? '') === 'high' ? ' urgent' : '' ?>">
+                <div class="dash-alert-icon"><i class="bi bi-<?= ($announcement['category'] ?? '') === 'urgent' ? 'exclamation-triangle' : 'megaphone' ?>"></i></div>
+                <div>
+                    <strong><?= htmlspecialchars($announcement['title']) ?></strong>
+                    <span><?= htmlspecialchars(strlen($announcement['body']) > 90 ? substr($announcement['body'], 0, 89) . '…' : $announcement['body']) ?></span>
+                </div>
+            </a>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
     <div class="section-head">
         <div>
             <h3>SDG 11 focus areas</h3>
@@ -801,7 +880,7 @@ body {
         </div>
     </div>
 
-    <div class="pillars-grid">
+    <div class="pillars-grid reveal-stagger">
         <?php foreach ($sdgPillars as $pillar): ?>
             <a href="<?= htmlspecialchars($pillar['link']) ?>" class="pillar-card">
                 <div class="pillar-icon"><i class="bi <?= htmlspecialchars($pillar['icon']) ?>"></i></div>
@@ -819,39 +898,57 @@ body {
         <a href="user_requests.php" class="section-link">View all requests →</a>
     </div>
 
-    <div class="stats-grid">
+    <div class="stats-grid reveal-stagger">
         <a href="user_requests.php" class="stat-card total">
             <div class="stat-icon"><i class="bi bi-collection"></i></div>
-            <div class="stat-value"><?= $totalRequests ?></div>
+            <div class="stat-value count-up" data-count="<?= $totalRequests ?>"><?= $totalRequests ?></div>
             <div class="stat-label">Total Requests</div>
         </a>
         <a href="approved.php" class="stat-card approved">
             <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
-            <div class="stat-value"><?= $totalApproved ?></div>
+            <div class="stat-value count-up" data-count="<?= $totalApproved ?>"><?= $totalApproved ?></div>
             <div class="stat-label">Approved</div>
         </a>
         <a href="pending.php" class="stat-card pending">
             <div class="stat-icon"><i class="bi bi-clock"></i></div>
-            <div class="stat-value"><?= $totalPending ?></div>
+            <div class="stat-value count-up" data-count="<?= $totalPending ?>"><?= $totalPending ?></div>
             <div class="stat-label">Pending</div>
         </a>
         <a href="rejected.php" class="stat-card rejected">
             <div class="stat-icon"><i class="bi bi-x-circle"></i></div>
-            <div class="stat-value"><?= $totalRejected ?></div>
+            <div class="stat-value count-up" data-count="<?= $totalRejected ?>"><?= $totalRejected ?></div>
             <div class="stat-label">Rejected</div>
         </a>
     </div>
 
+    <div class="impact-card reveal-once">
+        <div class="impact-ring" data-pct="<?= $impactScore ?>" style="--ring-pct: 0">
+            <span><?= $impactScore ?>%</span>
+        </div>
+        <div class="impact-body">
+            <h3>Your Community Impact · <?= htmlspecialchars($impactLevel) ?></h3>
+            <p><?= $totalApproved ?> approved · <?= $totalPending ?> pending — keep volunteering to grow your impact score.</p>
+            <div class="badge-row">
+                <?php foreach ($achievementBadges as $badge): ?>
+                    <span class="impact-badge <?= $badge['earned'] ? 'earned' : 'locked' ?>" title="<?= htmlspecialchars($badge['tip']) ?>">
+                        <i class="bi <?= htmlspecialchars($badge['icon']) ?>"></i>
+                        <?= htmlspecialchars($badge['label']) ?>
+                    </span>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+
     <div class="section-head">
         <div>
-            <h3>Programmes for sustainable neighbourhoods</h3>
+            <h3>Community programmes for sustainable neighbourhoods</h3>
             <p>Join local initiatives that strengthen your community</p>
         </div>
         <a href="services.php" class="section-link">Browse all →</a>
     </div>
 
     <?php if ($featured && $featured->num_rows > 0): ?>
-        <div class="programs-scroll">
+        <div class="programs-scroll reveal-once">
             <?php while ($service = $featured->fetch_assoc()):
                 $img = !empty($service['image'])
                     ? '../' . htmlspecialchars($service['image'])
@@ -889,7 +986,7 @@ body {
     </div>
 
     <?php if ($upcomingServices && $upcomingServices->num_rows > 0): ?>
-        <div class="activity-grid">
+        <div class="activity-grid reveal-stagger">
             <?php while ($service = $upcomingServices->fetch_assoc()):
                 $imgPath = !empty($service['image']) ? '../uploads/' . basename($service['image']) : '';
                 $status = $service['status'];
@@ -926,6 +1023,7 @@ body {
 
 </div>
 <?php include '../includes/footer.php'; ?>
+<script src="../includes/dashboard-features.js"></script>
 </div>
 </body>
 </html>

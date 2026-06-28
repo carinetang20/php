@@ -36,15 +36,6 @@ try {
     $totalRejected = (int) ($stmt->get_result()->fetch_assoc()['total'] ?? 0);
     $stmt->close();
 
-    if ($totalRequests > 0) {
-        $approvedPercent = round(($totalApproved / $totalRequests) * 100);
-        $pendingPercent  = round(($totalPending / $totalRequests) * 100);
-        $rejectedPercent = round(($totalRejected / $totalRequests) * 100);
-    } else {
-        $approvedPercent = $pendingPercent = $rejectedPercent = 0;
-    }
-
-
     $stmt = $conn->prepare("
         SELECT s.*, r.status
         FROM requests r
@@ -512,24 +503,6 @@ body {
     opacity: 0.7;
 }
 
-.stat-bar {
-    height: 4px;
-    border-radius: 999px;
-    margin-top: 12px;
-    background: rgba(148, 163, 184, 0.2);
-    overflow: hidden;
-}
-
-.stat-bar span {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-}
-
-.stat-card.approved .stat-bar span { background: #22c55e; width: var(--pct); }
-.stat-card.pending .stat-bar span { background: #14b8a6; width: var(--pct); }
-.stat-card.rejected .stat-bar span { background: #ef4444; width: var(--pct); }
-
 .programs-scroll {
     display: flex;
     gap: 14px;
@@ -824,23 +797,20 @@ body {
             <div class="stat-value"><?= $totalRequests ?></div>
             <div class="stat-label">Total Requests</div>
         </a>
-        <a href="approved.php" class="stat-card approved" style="--pct: <?= $approvedPercent ?>%">
+        <a href="approved.php" class="stat-card approved">
             <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
             <div class="stat-value"><?= $totalApproved ?></div>
-            <div class="stat-label">Approved · <?= $approvedPercent ?>%</div>
-            <div class="stat-bar"><span></span></div>
+            <div class="stat-label">Approved</div>
         </a>
-        <a href="pending.php" class="stat-card pending" style="--pct: <?= $pendingPercent ?>%">
+        <a href="pending.php" class="stat-card pending">
             <div class="stat-icon"><i class="bi bi-clock"></i></div>
             <div class="stat-value"><?= $totalPending ?></div>
-            <div class="stat-label">Pending · <?= $pendingPercent ?>%</div>
-            <div class="stat-bar"><span></span></div>
+            <div class="stat-label">Pending</div>
         </a>
-        <a href="rejected.php" class="stat-card rejected" style="--pct: <?= $rejectedPercent ?>%">
+        <a href="rejected.php" class="stat-card rejected">
             <div class="stat-icon"><i class="bi bi-x-circle"></i></div>
             <div class="stat-value"><?= $totalRejected ?></div>
-            <div class="stat-label">Rejected · <?= $rejectedPercent ?>%</div>
-            <div class="stat-bar"><span></span></div>
+            <div class="stat-label">Rejected</div>
         </a>
     </div>
 

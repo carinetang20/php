@@ -3,19 +3,32 @@ session_start();
 include "../db.php";
 
 $error = "";
-$user_id = $_GET['id'] ?? null;
+$user_id = (int) ($_GET['id'] ?? 0);
 
-if (!$user_id) {
-    die("Invalid request.");
+if ($user_id <= 0) {
+    die('Invalid request.');
 }
 
-$stmt = $conn->prepare("SELECT id FROM users WHERE id = ?");
-$stmt->bind_param("i", $user_id);
-$stmt->execute();
-$result = $stmt->get_result();
+if (
+    !isset($_SESSION['pending_password_user_id'])
+    || (int) $_SESSION['pending_password_user_id'] !== $user_id
+) {
+    die('Invalid or expired registration session. Please register again.');
+}
 
-if ($result->num_rows == 0) {
-    die("User not found.");
+$stmt = $conn->prepare('SELECT id, password FROM users WHERE id = ? LIMIT 1');
+$stmt->bind_param('i', $user_id);
+$stmt->execute();
+$user = $stmt->get_result()->fetch_assoc();
+
+if (!$user) {
+    die('User not found.');
+}
+
+if (!empty($user['password'])) {
+    unset($_SESSION['pending_password_user_id']);
+    header('Location: login.php');
+    exit();
 }
 
 if (isset($_POST['set_password'])) {
@@ -24,26 +37,25 @@ if (isset($_POST['set_password'])) {
     $confirm  = trim($_POST['confirm_password'] ?? '');
 
     if (empty($password) || empty($confirm)) {
-        $error = "Please fill in all fields!";
+        $error = 'Please fill in all fields!';
     } elseif ($password !== $confirm) {
-        $error = "Passwords do not match!";
+        $error = 'Passwords do not match!';
     } elseif (strlen($password) < 6) {
-        $error = "Password must be at least 6 characters!";
+        $error = 'Password must be at least 6 characters!';
     } else {
 
         $hashed = password_hash($password, PASSWORD_DEFAULT);
 
-        $update = $conn->prepare("UPDATE users SET password = ? WHERE id = ?");
-        $update->bind_param("si", $hashed, $user_id);
+        $update = $conn->prepare('UPDATE users SET password = ? WHERE id = ?');
+        $update->bind_param('si', $hashed, $user_id);
 
         if ($update->execute()) {
+            unset($_SESSION['pending_password_user_id']);
+            header('Location: login.php?registered=1');
+            exit();
+        }
 
-    header("Location: login.php?registered=1");
-    exit();
-
-} else {
-    $error = "Failed to set password.";
-}
+        $error = 'Failed to set password.';
     }
 }
 ?>

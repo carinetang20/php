@@ -5,6 +5,7 @@ include "../includes/auth.php";
 requireLogin();
 
 include "../includes/theme.php";
+include "../includes/service_helpers.php";
 include "../includes/header.php";
 
 $user_id = $_SESSION['user_id'];
@@ -43,15 +44,10 @@ $result = $stmt->get_result();
 
 $services = [];
 while ($row = $result->fetch_assoc()) {
-    $slotStmt = $conn->prepare("SELECT COUNT(*) AS cnt FROM requests WHERE service_id = ? AND status = 'approved'");
-    $slotStmt->bind_param('i', $row['id']);
-    $slotStmt->execute();
-    $approvedCount = (int) ($slotStmt->get_result()->fetch_assoc()['cnt'] ?? 0);
-    $slotStmt->close();
-
-    $row['approved_count']  = $approvedCount;
-    $row['remaining_slots'] = max(0, (int) $row['slots_available'] - $approvedCount);
-    $row['is_full']         = $row['remaining_slots'] <= 0;
+    $slots = serviceSlotInfo($conn, $row);
+    $row['approved_count']  = $slots['approved_pax'];
+    $row['remaining_slots'] = $slots['remaining_slots'];
+    $row['is_full']         = $slots['is_full'];
     $services[] = $row;
 }
 

@@ -10,6 +10,8 @@ include "../includes/header.php";
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 
+$conn->query('UPDATE admin_notifications SET is_read = 1 WHERE is_read = 0');
+
 $result = $conn->query('
     SELECT id, title, message, type, is_read, created_at
     FROM admin_notifications

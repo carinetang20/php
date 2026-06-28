@@ -6,6 +6,8 @@ include "../includes/auth.php";
 requireLogin();
 
 include "../includes/theme.php";
+include "../includes/service_helpers.php";
+include "../includes/admin_notifications_helper.php";
 include "../includes/header.php";
 $user_id = $_SESSION['user_id'];
 
@@ -15,28 +17,62 @@ if (!isset($_GET['id'])) {
     die("Invalid service ID.");
 }
 
-$service_id = intval($_GET['id']);
+$service_id = (int) $_GET['id'];
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+$serviceStmt = $conn->prepare('SELECT id, title, slots_available FROM services WHERE id = ? LIMIT 1');
+$serviceStmt->bind_param('i', $service_id);
+$serviceStmt->execute();
+$service = $serviceStmt->get_result()->fetch_assoc();
 
-    $firstName = trim($_POST['firstName']);
-    $lastName  = trim($_POST['lastName']);
-    $email     = trim($_POST['email']);
-    $phone     = trim($_POST['phone']);
-    $pax       = max(1, intval($_POST['pax']));
+if (!$service) {
+    die('Service not found.');
+}
+
+$slotInfo = serviceSlotInfo($conn, $service);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $firstName = trim($_POST['firstName'] ?? '');
+    $lastName  = trim($_POST['lastName'] ?? '');
+    $email     = trim($_POST['email'] ?? '');
+    $phone     = trim($_POST['phone'] ?? '');
+    $pax       = max(1, (int) ($_POST['pax'] ?? 1));
     $gender    = $_POST['gender'] ?? '';
-    $age       = intval($_POST['age']);
-    $address   = trim($_POST['address']);
-    $emergency = trim($_POST['emergency_contact']);
-    $occupation= trim($_POST['occupation']);
+    $age       = (int) ($_POST['age'] ?? 0);
+    $address   = trim($_POST['address'] ?? '');
+    $emergency = trim($_POST['emergency_contact'] ?? '');
+    $occupation = trim($_POST['occupation'] ?? '');
+
+    if ($firstName === '' || $lastName === '' || $email === '' || $phone === '' || $address === '' || $emergency === '' || $occupation === '') {
+        echo "<script>alert('Please fill in all required fields.'); window.history.back();</script>";
+        exit();
+    }
 
     if ($age < 18) {
+        echo "<script>alert('Age must be at least 18.'); window.history.back();</script>";
+        exit();
+    }
 
-        echo "<script>
-            alert('Age must be at least 18.');
-            window.history.back();
-        </script>";
+    if (!in_array($gender, ['Male', 'Female'], true)) {
+        echo "<script>alert('Please select a valid gender.'); window.history.back();</script>";
+        exit();
+    }
 
+    $slotInfo = serviceSlotInfo($conn, $service);
+    if ($slotInfo['remaining_slots'] < $pax) {
+        echo "<script>alert('Not enough slots available for this service.'); window.history.back();</script>";
+        exit();
+    }
+
+    $dupStmt = $conn->prepare("
+        SELECT id FROM requests
+        WHERE user_id = ? AND service_id = ? AND status IN ('pending', 'approved')
+        LIMIT 1
+    ");
+    $dupStmt->bind_param('ii', $user_id, $service_id);
+    $dupStmt->execute();
+    if ($dupStmt->get_result()->fetch_assoc()) {
+        echo "<script>alert('You already have an active request for this service.'); window.location.href='services.php';</script>";
         exit();
     }
 
@@ -55,16 +91,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             address,
             emergency_contact,
             occupation,
-            status
+            status,
+            service_title
         )
         VALUES
         (
-            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending'
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?
         )
     ");
 
+    $serviceTitle = $service['title'];
     $stmt->bind_param(
-        "iissssisssss",
+        'iissssisissss',
         $user_id,
         $service_id,
         $firstName,
@@ -76,22 +114,28 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $age,
         $address,
         $emergency,
-        $occupation
+        $occupation,
+        $serviceTitle
     );
 
     if ($stmt->execute()) {
+        if (systemNotificationEnabled($conn, 'notify_service_join')) {
+            createAdminNotification(
+                $conn,
+                'New Service Request',
+                $firstName . ' ' . $lastName . ' applied to join "' . $serviceTitle . '" (' . $pax . ' participant(s)).',
+                'info'
+            );
+        }
 
         echo "<script>
             alert('Request submitted successfully!');
             window.location.href='services.php';
         </script>";
-
         exit();
-
-    } else {
-
-        die("Error: " . $stmt->error);
     }
+
+    die('Error: ' . $stmt->error);
 }
 ?>
 
@@ -452,7 +496,12 @@ input[type="radio"]{
 </h1>
 
 <p class="subtitle">
-    Fill in your information to participate in this community service.
+    Fill in your information to participate in <?= htmlspecialchars($service['title']) ?>.
+    <?php if ($slotInfo['is_full']): ?>
+        This service is currently full.
+    <?php else: ?>
+        <?= (int) $slotInfo['remaining_slots'] ?> slot(s) remaining.
+    <?php endif; ?>
 </p>
 
 <form method="POST">
@@ -634,7 +683,7 @@ Female
 
 </div>
 
-<button type="submit" class="submit-btn">
+<button type="submit" class="submit-btn" <?= $slotInfo['is_full'] ? 'disabled' : '' ?>>
 
 <i class="bi bi-send me-2"></i>
 

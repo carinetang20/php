@@ -41,7 +41,7 @@ function adminCalendarFetchServices(mysqli $conn, int $year, int $month): array
             COALESCE(pe.pending_count, 0) AS pending_count
         FROM services s
         LEFT JOIN (
-            SELECT service_id, COUNT(*) AS approved_count
+            SELECT service_id, COALESCE(SUM(pax), 0) AS approved_count
             FROM requests
             WHERE status = 'approved'
             GROUP BY service_id

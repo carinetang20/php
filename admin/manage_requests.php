@@ -19,15 +19,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['req
     if ($action === 'approve') {
         $status = 'approved';
         $message = 'Request approved successfully!';
+        $stmt = $conn->prepare('
+            UPDATE requests r
+            INNER JOIN services s ON s.id = r.service_id
+            SET r.status = ?, r.approved_at = NOW(), r.rejected_at = NULL, r.service_title = s.title
+            WHERE r.id = ?
+        ');
     } elseif ($action === 'reject') {
         $status = 'rejected';
         $message = 'Request rejected successfully!';
+        $stmt = $conn->prepare('
+            UPDATE requests r
+            INNER JOIN services s ON s.id = r.service_id
+            SET r.status = ?, r.rejected_at = NOW(), r.approved_at = NULL, r.service_title = s.title
+            WHERE r.id = ?
+        ');
     } else {
         header('Location: manage_requests.php');
         exit();
     }
 
-    $stmt = $conn->prepare('UPDATE requests SET status=? WHERE id=?');
     $stmt->bind_param('si', $status, $id);
     $stmt->execute();
 
@@ -439,7 +450,7 @@ $emptyIcons = [
 <div class="page-wrap">
 
     <section class="news-hero">
-        <span class="hero-badge"><i class="bi bi-hourglass-split"></i> Needs Action</span>
+        <span class="hero-badge"><i class="bi bi-hourglass-split"></i> Requests Management</span>
         <h1>Manage Requests</h1>
         <p><?= htmlspecialchars($statusDescriptions[$status]) ?></p>
         <div class="news-stats">

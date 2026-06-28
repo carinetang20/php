@@ -14,8 +14,8 @@ $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 $errorMessage = '';
 
-$categories = adminServiceCategories();
-$categoryValues = adminServiceCategoryValues();
+$categories = adminServiceCategories($conn);
+$categoryValues = adminServiceCategoryValues($conn);
 
 if (isset($_POST['submit'])) {
     $title    = trim($_POST['title'] ?? '');

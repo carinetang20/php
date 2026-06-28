@@ -13,10 +13,9 @@ $theme = getTheme($conn, $user_id);
 if (isset($_GET['delete'])) {
     $delete_id = (int) $_GET['delete'];
 
-    $delete = $conn->prepare('DELETE FROM services WHERE id = ?');
-    $delete->bind_param('i', $delete_id);
+    require_once '../includes/service_helpers.php';
 
-    if ($delete->execute()) {
+    if (archiveAndDeleteService($conn, $delete_id)) {
         $_SESSION['success'] = 'Service deleted successfully.';
     }
 

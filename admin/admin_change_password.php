@@ -193,8 +193,10 @@ body {
 <div class="page-wrap narrow">
 
         <div class="page-head">
-            <h1>Change Password</h1>
-            <p>Update your admin account password.</p>
+            <div>
+                <h1>Change Password</h1>
+                <p>Update your admin account password.</p>
+            </div>
         </div>
 
         <div class="form-card">

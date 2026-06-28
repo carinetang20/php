@@ -56,6 +56,17 @@ if (isset($_POST['register'])) {
             if ($stmt->execute()) {
 
     $user_id = $conn->insert_id;
+    $_SESSION['pending_password_user_id'] = $user_id;
+
+    require_once '../includes/admin_notifications_helper.php';
+    if (systemNotificationEnabled($conn, 'notify_new_user')) {
+        createAdminNotification(
+            $conn,
+            'New User Registration',
+            trim($firstName . ' ' . $lastName) . ' (' . $email . ') registered on the platform.',
+            'success'
+        );
+    }
 
     header("Location: create_password.php?id=$user_id");
     exit();

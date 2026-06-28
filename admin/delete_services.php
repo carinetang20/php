@@ -4,13 +4,13 @@ include '../db.php';
 include '../includes/auth.php';
 requireAdmin();
 
+require_once '../includes/service_helpers.php';
+
 if (isset($_GET['delete'])) {
     $delete_id = (int) $_GET['delete'];
 
     if ($delete_id > 0) {
-        $stmt = $conn->prepare('DELETE FROM services WHERE id=?');
-        $stmt->bind_param('i', $delete_id);
-        $stmt->execute();
+        archiveAndDeleteService($conn, $delete_id);
     }
 
     header('Location: manage_services.php?success=deleted');

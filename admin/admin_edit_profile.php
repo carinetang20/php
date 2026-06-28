@@ -189,8 +189,10 @@ body {
 <div class="page-wrap narrow">
 
         <div class="page-head">
-            <h1>Edit Profile</h1>
-            <p>Update your admin account details below.</p>
+            <div>
+                <h1>Edit Profile</h1>
+                <p>Update your admin account details below.</p>
+            </div>
         </div>
 
         <div class="form-card">
@@ -263,11 +265,6 @@ body {
                 </button>
 
             </form>
-
-            <p class="form-footer">
-                Want to change your photo?
-                <a href="admin_update_profile.php">Update profile photo</a>
-            </p>
 
         </div>
 

@@ -115,12 +115,7 @@ $accountLinks = [
     ['icon' => 'bi-camera',        'label' => 'Update Photo',     'desc' => 'Change your profile picture',    'link' => 'admin_update_profile.php'],
 ];
 
-$quickLinks = [
-    ['icon' => 'bi-speedometer2', 'label' => 'Dashboard',        'link' => 'admin_dashboard.php'],
-    ['icon' => 'bi-list-check',   'label' => 'Manage Requests',  'link' => 'manage_requests.php'],
-    ['icon' => 'bi-grid',         'label' => 'Manage Services',  'link' => 'manage_services.php'],
-    ['icon' => 'bi-chat-dots',    'label' => 'View Feedback',    'link' => 'view_feedback.php'],
-];
+
 ?>
 
 <!DOCTYPE html>
@@ -470,46 +465,6 @@ body {
     transform: translateX(22px);
 }
 
-.quick-links {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-}
-
-.quick-link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 1rem 0.5rem;
-    border-radius: 16px;
-    text-decoration: none;
-    text-align: center;
-    transition: 0.2s ease;
-}
-
-.dark-theme .quick-link {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #e2e8f0;
-}
-
-.light-theme .quick-link {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    color: #334155;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-}
-
-.quick-link:hover {
-    border-color: rgba(34, 197, 94, 0.35);
-    color: #22c55e;
-    transform: translateY(-2px);
-}
-
-.quick-link i { font-size: 1.25rem; color: #22c55e; }
-.quick-link span { font-size: 0.78rem; font-weight: 600; }
-
 .save-toast {
     position: fixed;
     bottom: 24px;
@@ -538,7 +493,6 @@ body {
 
 @media (max-width: 640px) {
     .settings-hero h1 { font-size: 1.65rem; }
-    .quick-links { grid-template-columns: repeat(2, 1fr); }
     .info-row { flex-direction: column; align-items: flex-start; }
 }
 </style>
@@ -646,15 +600,6 @@ body {
                 <?php endforeach; ?>
             </div>
 
-        </div>
-
-        <div class="quick-links">
-            <?php foreach ($quickLinks as $link): ?>
-                <a href="<?= htmlspecialchars($link['link']) ?>" class="quick-link">
-                    <i class="bi <?= htmlspecialchars($link['icon']) ?>"></i>
-                    <span><?= htmlspecialchars($link['label']) ?></span>
-                </a>
-            <?php endforeach; ?>
         </div>
 
     </div>

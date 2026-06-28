@@ -300,8 +300,10 @@ body {
 <div class="page-wrap narrow">
 
         <div class="page-head">
-            <h1>Update Photo</h1>
-            <p>Choose a new profile picture for your admin account.</p>
+            <div>
+                <h1>Update Photo</h1>
+                <p>Choose a new profile picture for your admin account.</p>
+            </div>
         </div>
 
         <div class="form-card">
@@ -338,10 +340,6 @@ body {
                     <i class="bi bi-upload"></i> Upload Picture
                 </button>
             </form>
-
-            <p class="form-footer">
-                <a href="admin_edit_profile.php">Edit profile details</a>
-            </p>
 
         </div>
 

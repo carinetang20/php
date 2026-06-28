@@ -252,6 +252,13 @@ INSERT INTO `user_settings` (`id`, `user_id`, `setting_group`, `setting_key`, `s
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`);
 
+ALTER TABLE `user_settings`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_user_setting` (`user_id`,`setting_group`,`setting_key`);
+
+ALTER TABLE `user_avatars`
+  ADD PRIMARY KEY (`user_id`);
+
 ALTER TABLE `services`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_services_event_date` (`event_date`);

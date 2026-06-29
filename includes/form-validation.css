@@ -1,0 +1,28 @@
+.cc-field-wrap {
+    position: relative;
+}
+
+.cc-field-error {
+    display: none;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #ef4444;
+    line-height: 1.4;
+}
+
+.cc-field-error.is-visible {
+    display: block;
+}
+
+.cc-invalid {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 0.15rem rgba(239, 68, 68, 0.12) !important;
+}
+
+form[data-cc-validate] .gender-wrapper.cc-invalid,
+form[data-cc-validate] .topic-grid.cc-invalid,
+form[data-cc-validate] .type-grid.cc-invalid {
+    outline: 1px solid rgba(239, 68, 68, 0.45);
+    border-radius: 16px;
+}

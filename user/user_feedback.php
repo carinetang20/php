@@ -5,6 +5,7 @@ include '../includes/auth.php';
 requireLogin();
 
 include '../includes/theme.php';
+include '../includes/form_validation.php';
 include '../includes/header.php';
 
 $user_id = $_SESSION['user_id'];
@@ -12,19 +13,27 @@ $theme = getTheme($conn, $user_id);
 $successMessage = '';
 $errorMessage = '';
 
+$feedbackTypes = [
+    'Suggestion' => ['icon' => 'bi-lightbulb', 'desc' => 'Share an idea to improve the platform'],
+    'Bug Report' => ['icon' => 'bi-bug', 'desc' => 'Report something that is not working'],
+    'Complaint' => ['icon' => 'bi-exclamation-circle', 'desc' => 'Tell us about a bad experience'],
+    'Appreciation' => ['icon' => 'bi-heart', 'desc' => 'Let us know what you enjoyed'],
+];
+$allowedTypes = array_keys($feedbackTypes);
+
 if (isset($_POST['submit'])) {
-    $type = trim($_POST['type'] ?? '');
-    $message = trim($_POST['feedback'] ?? '');
-    $rating = (int) ($_POST['rating'] ?? 0);
-    $rating = max(1, min(5, $rating));
+    $validated = fv_collect([
+        'type' => fv_inList($_POST['type'] ?? '', $allowedTypes, 'feedback type'),
+        'message' => fv_textarea($_POST['feedback'] ?? '', 10, 5000),
+        'rating' => fv_int((string) ($_POST['rating'] ?? ''), 1, 5),
+    ]);
 
-    $allowedTypes = ['Suggestion', 'Bug Report', 'Complaint', 'Appreciation'];
-
-    if (!in_array($type, $allowedTypes, true)) {
-        $errorMessage = 'Please select a valid feedback type.';
-    } elseif ($message === '') {
-        $errorMessage = 'Please enter your feedback message.';
+    if (!$validated['ok']) {
+        $errorMessage = fv_firstError($validated['errors']);
     } else {
+        $type = $validated['values']['type'];
+        $message = $validated['values']['message'];
+        $rating = (int) $validated['values']['rating'];
         $stmt = $conn->prepare('INSERT INTO feedback (user_id, type, message, rating) VALUES (?, ?, ?, ?)');
         $stmt->bind_param('issd', $user_id, $type, $message, $rating);
 
@@ -40,13 +49,6 @@ if (isset($_POST['submit'])) {
 if (isset($_GET['success'])) {
     $successMessage = 'Thank you! Your feedback has been submitted.';
 }
-
-$feedbackTypes = [
-    'Suggestion' => ['icon' => 'bi-lightbulb', 'desc' => 'Share an idea to improve the platform'],
-    'Bug Report' => ['icon' => 'bi-bug', 'desc' => 'Report something that is not working'],
-    'Complaint' => ['icon' => 'bi-exclamation-circle', 'desc' => 'Tell us about a bad experience'],
-    'Appreciation' => ['icon' => 'bi-heart', 'desc' => 'Let us know what you enjoyed'],
-];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -303,7 +305,7 @@ textarea.form-control{
         <div class="panel-title">Submit Feedback</div>
         <div class="panel-subtitle">Choose a category, rate your experience, and tell us more.</div>
 
-        <form method="POST">
+        <form method="POST" data-cc-validate novalidate>
             <label class="form-label">What kind of feedback is this?</label>
             <div class="type-grid">
                 <?php foreach ($feedbackTypes as $typeName => $typeInfo): ?>
@@ -318,9 +320,15 @@ textarea.form-control{
                 <?php endforeach; ?>
             </div>
 
+            <div class="cc-field-wrap">
             <label class="form-label" for="feedback">Your message</label>
             <textarea id="feedback" class="form-control" name="feedback" rows="5"
-                      placeholder="Describe your experience, idea, or issue in detail..." required></textarea>
+                      placeholder="Describe your experience, idea, or issue in detail..."
+                      data-validate="textarea"
+                      data-min="10"
+                      data-max="5000"
+                      required></textarea>
+            </div>
 
             <label class="form-label mt-4">How would you rate our services?</label>
             <div class="star-rating" id="starRating">
@@ -330,7 +338,7 @@ textarea.form-control{
                     </button>
                 <?php endfor; ?>
             </div>
-            <input type="hidden" name="rating" id="ratingInput" value="4">
+            <input type="hidden" name="rating" id="ratingInput" value="4" data-validate="integer" data-min="1" data-max="5" required>
             <div class="rating-hint" id="ratingHint">Good — 4 out of 5 stars</div>
 
             <button type="submit" name="submit" class="submit-btn">

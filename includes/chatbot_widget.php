@@ -19,36 +19,22 @@ define('CHATBOT_WIDGET_LOADED', true);
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/chatbot_service.php';
 
-$basePath    = rtrim((string) (parse_url(BASE_URL, PHP_URL_PATH) ?: '/phpassignment'), '/');
-$apiUrl      = $basePath . '/user/chat_api.php';
-$assetPrefix = $basePath . '/includes/';
-$chatUserId  = (int) ($_SESSION['user_id'] ?? 0);
-$bootHistory = getChatbotHistory();
-$bootPrompts = getChatbotQuickPrompts();
-$bootGreeting = '';
+$basePath   = rtrim((string) (parse_url(BASE_URL, PHP_URL_PATH) ?: '/phpassignment'), '/');
+$chatUserId = (int) ($_SESSION['user_id'] ?? 0);
+$bootData   = ['apiUrl' => $basePath . '/user/chat_api.php', 'userId' => $chatUserId, 'history' => getChatbotHistory()];
 
 if (isset($conn) && $conn instanceof mysqli && $chatUserId > 0) {
-    $bootGreeting = getChatbotGreeting($conn, $chatUserId);
+    $bootData = array_merge($bootData, getChatbotBootData($conn, $chatUserId));
 }
 
-$chatBoot = [
-    'apiUrl'   => $apiUrl,
-    'userId'   => $chatUserId,
-    'history'  => $bootHistory,
-    'greeting' => $bootGreeting,
-    'prompts'  => $bootPrompts,
-    'provider' => getAiProviderLabel(),
-];
-
-$chatJsVersion = (string) (@filemtime(__DIR__ . '/chatbot.js') ?: time());
+$assetPrefix    = $basePath . '/includes/';
+$chatJsVersion  = (string) (@filemtime(__DIR__ . '/chatbot.js') ?: time());
 $chatCssVersion = (string) (@filemtime(__DIR__ . '/chatbot.css') ?: time());
 ?>
 
 <link rel="stylesheet" href="<?= htmlspecialchars($assetPrefix) ?>chatbot.css?v=<?= htmlspecialchars($chatCssVersion) ?>">
 
-<div id="cc-chatbot-root"
-     data-api-url="<?= htmlspecialchars($apiUrl) ?>"
-     data-user-id="<?= $chatUserId ?>">
+<div id="cc-chatbot-root">
     <div id="cc-chat-panel" class="cc-chat-panel" role="dialog" aria-label="Community Connect Assistant">
         <div class="cc-chat-header">
             <div class="cc-chat-header-info">
@@ -85,7 +71,7 @@ $chatCssVersion = (string) (@filemtime(__DIR__ . '/chatbot.css') ?: time());
                           class="cc-chat-input"
                           rows="1"
                           placeholder="Ask about services, your requests..."
-                          maxlength="2000"
+                          maxlength="<?= CHATBOT_MAX_MESSAGE_LENGTH ?>"
                           aria-label="Chat message"></textarea>
                 <button type="submit" id="cc-chat-send" class="cc-chat-send" aria-label="Send message">
                     <i class="bi bi-send-fill"></i>
@@ -100,6 +86,6 @@ $chatCssVersion = (string) (@filemtime(__DIR__ . '/chatbot.css') ?: time());
 </div>
 
 <script>
-window.CC_CHAT_BOOT = <?= json_encode($chatBoot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+window.CC_CHAT_BOOT = <?= json_encode($bootData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
 </script>
 <script src="<?= htmlspecialchars($assetPrefix) ?>chatbot.js?v=<?= htmlspecialchars($chatJsVersion) ?>"></script>

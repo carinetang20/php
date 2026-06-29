@@ -5,6 +5,7 @@ include '../includes/auth.php';
 requireLogin();
 
 include '../includes/theme.php';
+include '../includes/form_validation.php';
 include '../includes/header.php';
 
 $user_id = $_SESSION['user_id'];
@@ -22,24 +23,28 @@ $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc() ?: [];
 
 if (isset($_POST['submit'])) {
-    $firstName   = trim($_POST['firstName'] ?? '');
-    $lastName    = trim($_POST['lastName'] ?? '');
-    $email       = trim($_POST['email'] ?? '');
-    $phone       = trim($_POST['phone'] ?? '');
-    $gender      = $_POST['gender'] ?? '';
-    $dateOfBirth = trim($_POST['dateOfBirth'] ?? '');
-    $address     = trim($_POST['address'] ?? '');
-    $occupation  = trim($_POST['occupation'] ?? '');
+    $validated = fv_collect([
+        'firstName' => fv_personName($_POST['firstName'] ?? ''),
+        'lastName' => fv_personName($_POST['lastName'] ?? ''),
+        'email' => fv_email($_POST['email'] ?? ''),
+        'phone' => fv_phone($_POST['phone'] ?? '', false),
+        'gender' => fv_gender($_POST['gender'] ?? ''),
+        'dateOfBirth' => fv_dateMinAge($_POST['dateOfBirth'] ?? '', 18),
+        'address' => fv_text($_POST['address'] ?? '', 5, 255, false),
+        'occupation' => fv_text($_POST['occupation'] ?? '', 2, 100, false),
+    ]);
 
-    if ($firstName === '' || $lastName === '' || $email === '') {
-        $errorMessage = 'First name, last name, and email are required.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errorMessage = 'Please enter a valid email address.';
-    } elseif (!in_array($gender, ['Male', 'Female'], true)) {
-        $errorMessage = 'Please select a valid gender.';
-    } elseif ($dateOfBirth === '') {
-        $errorMessage = 'Please enter your date of birth.';
+    if (!$validated['ok']) {
+        $errorMessage = fv_firstError($validated['errors']);
     } else {
+        $firstName = $validated['values']['firstName'];
+        $lastName = $validated['values']['lastName'];
+        $email = $validated['values']['email'];
+        $phone = $validated['values']['phone'];
+        $gender = $validated['values']['gender'];
+        $dateOfBirth = $validated['values']['dateOfBirth'];
+        $address = $validated['values']['address'];
+        $occupation = $validated['values']['occupation'];
         $update = $conn->prepare('
             UPDATE users
             SET firstName = ?, lastName = ?, email = ?, phone = ?, gender = ?,
@@ -344,83 +349,101 @@ body {
                 <div class="alert-error"><?= htmlspecialchars($errorMessage) ?></div>
             <?php endif; ?>
 
-            <form method="POST">
+            <form method="POST" data-cc-validate novalidate>
 
                 <div class="form-row">
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="firstName">First Name <span class="req">*</span></label>
                         <input type="text"
                                id="firstName"
                                name="firstName"
                                class="form-control-custom"
                                value="<?= htmlspecialchars($user['firstName'] ?? '') ?>"
+                               data-validate="person-name"
+                               data-min="2"
+                               data-max="50"
                                required>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="lastName">Last Name <span class="req">*</span></label>
                         <input type="text"
                                id="lastName"
                                name="lastName"
                                class="form-control-custom"
                                value="<?= htmlspecialchars($user['lastName'] ?? '') ?>"
+                               data-validate="person-name"
+                               data-min="2"
+                               data-max="50"
                                required>
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="email">Email <span class="req">*</span></label>
                     <input type="email"
                            id="email"
                            name="email"
                            class="form-control-custom"
                            value="<?= htmlspecialchars($user['email'] ?? '') ?>"
+                           data-validate="email"
                            required>
                 </div>
 
                 <div class="form-row">
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="phone">Phone</label>
-                        <input type="text"
+                        <input type="tel"
                                id="phone"
                                name="phone"
                                class="form-control-custom"
-                               value="<?= htmlspecialchars($user['phone'] ?? '') ?>">
+                               value="<?= htmlspecialchars($user['phone'] ?? '') ?>"
+                               data-validate="phone"
+                               data-required="false">
                     </div>
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="dateOfBirth">Date of Birth <span class="req">*</span></label>
                         <input type="date"
                                id="dateOfBirth"
                                name="dateOfBirth"
                                class="form-control-custom"
                                value="<?= htmlspecialchars($dobValue) ?>"
+                               data-validate="date"
                                required>
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="gender">Gender</label>
-                    <select id="gender" name="gender" class="form-control-custom" required>
+                    <select id="gender" name="gender" class="form-control-custom" data-validate="gender" required>
                         <option value="Male" <?= ($user['gender'] ?? '') === 'Male' ? 'selected' : '' ?>>Male</option>
                         <option value="Female" <?= ($user['gender'] ?? '') === 'Female' ? 'selected' : '' ?>>Female</option>
                     </select>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="occupation">Occupation</label>
                     <input type="text"
                            id="occupation"
                            name="occupation"
                            class="form-control-custom"
-                           value="<?= htmlspecialchars($user['occupation'] ?? '') ?>">
+                           value="<?= htmlspecialchars($user['occupation'] ?? '') ?>"
+                           data-validate="text"
+                           data-min="2"
+                           data-max="100"
+                           data-required="false">
                 </div>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="address">Address</label>
                     <input type="text"
                            id="address"
                            name="address"
                            class="form-control-custom"
-                           value="<?= htmlspecialchars($user['address'] ?? '') ?>">
+                           value="<?= htmlspecialchars($user['address'] ?? '') ?>"
+                           data-validate="text"
+                           data-min="5"
+                           data-max="255"
+                           data-required="false">
                 </div>
 
                 <button type="submit" name="submit" class="btn-save">

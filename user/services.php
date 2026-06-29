@@ -53,6 +53,7 @@ while ($row = $result->fetch_assoc()) {
 
 $resultCount = count($services);
 $totalAll    = (int) ($conn->query("SELECT COUNT(*) FROM services")->fetch_row()[0] ?? 0);
+$showJoinSuccess = isset($_GET['joined']);
 
 $categories = [];
 $catResult = $conn->query("SELECT DISTINCT category FROM services WHERE category IS NOT NULL AND category != '' ORDER BY category");
@@ -712,6 +713,15 @@ body {
     categorySelect.addEventListener('change', function () {
         document.getElementById('searchForm').submit();
     });
+
+    <?php if ($showJoinSuccess): ?>
+    alert('Form submitted successfully!');
+    if (window.history.replaceState) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('joined');
+        window.history.replaceState({}, '', url);
+    }
+    <?php endif; ?>
 })();
 </script>
 

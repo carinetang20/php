@@ -304,35 +304,41 @@ body {
                 <div class="alert-success"><?= htmlspecialchars($successMessage) ?></div>
             <?php endif; ?>
 
-            <form method="POST">
+            <form method="POST" data-cc-validate novalidate>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="current_password">Current Password</label>
                     <input type="password"
                            id="current_password"
                            name="current_password"
                            class="form-control-custom"
                            autocomplete="new-password"
+                           data-validate="password"
+                           data-min="1"
                            required>
                 </div>
 
                 <div class="form-row">
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="new_password">New Password</label>
                         <input type="password"
                                id="new_password"
                                name="new_password"
                                class="form-control-custom"
                                autocomplete="new-password"
+                               data-validate="password"
+                               data-min="6"
                                required>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="confirm_password">Confirm Password</label>
                         <input type="password"
                                id="confirm_password"
                                name="confirm_password"
                                class="form-control-custom"
                                autocomplete="new-password"
+                               data-validate="password"
+                               data-min="6"
                                required>
                     </div>
                 </div>

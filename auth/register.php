@@ -1,28 +1,33 @@
 <?php
 session_start();
 include "../db.php";
+require_once '../includes/form_validation.php';
 
 if (isset($_POST['register'])) {
 
-    $firstName   = trim($_POST['firstName'] ?? '');
-    $lastName    = trim($_POST['lastName'] ?? '');
-    $phone       = trim($_POST['phone'] ?? '');
-    $email       = trim($_POST['email'] ?? '');
-    $dateOfBirth = trim($_POST['dateOfBirth'] ?? '');
-    $gender      = trim($_POST['gender'] ?? '');
-    $address     = trim($_POST['address'] ?? '');
-    $occupation  = trim($_POST['occupation'] ?? '');
+    $validated = fv_collect([
+        'firstName' => fv_personName($_POST['firstName'] ?? ''),
+        'lastName' => fv_personName($_POST['lastName'] ?? ''),
+        'phone' => fv_phone($_POST['phone'] ?? ''),
+        'email' => fv_email($_POST['email'] ?? ''),
+        'dateOfBirth' => fv_dateMinAge($_POST['dateOfBirth'] ?? '', 18),
+        'gender' => fv_gender($_POST['gender'] ?? ''),
+        'address' => fv_text($_POST['address'] ?? '', 5, 255),
+        'occupation' => fv_text($_POST['occupation'] ?? '', 2, 100),
+    ]);
 
-    $role = "user";
-
-    // Validate
-    if (
-        empty($firstName) || empty($lastName) || empty($phone) ||
-        empty($email) || empty($dateOfBirth) || empty($gender) ||
-        empty($address) || empty($occupation)
-    ) {
-        $error = "Please fill out all fields!";
+    if (!$validated['ok']) {
+        $error = fv_firstError($validated['errors']);
     } else {
+        $firstName = $validated['values']['firstName'];
+        $lastName = $validated['values']['lastName'];
+        $phone = $validated['values']['phone'];
+        $email = $validated['values']['email'];
+        $dateOfBirth = $validated['values']['dateOfBirth'];
+        $gender = $validated['values']['gender'];
+        $address = $validated['values']['address'];
+        $occupation = $validated['values']['occupation'];
+        $role = "user";
 
         // Check email exists
         $check = $conn->prepare("SELECT id FROM users WHERE email = ?");
@@ -54,26 +59,24 @@ if (isset($_POST['register'])) {
             );
 
             if ($stmt->execute()) {
+                $user_id = $conn->insert_id;
+                $_SESSION['pending_password_user_id'] = $user_id;
 
-    $user_id = $conn->insert_id;
-    $_SESSION['pending_password_user_id'] = $user_id;
+                require_once '../includes/admin_notifications_helper.php';
+                if (systemNotificationEnabled($conn, 'notify_new_user')) {
+                    createAdminNotification(
+                        $conn,
+                        'New User Registration',
+                        trim($firstName . ' ' . $lastName) . ' (' . $email . ') registered on the platform.',
+                        'success'
+                    );
+                }
 
-    require_once '../includes/admin_notifications_helper.php';
-    if (systemNotificationEnabled($conn, 'notify_new_user')) {
-        createAdminNotification(
-            $conn,
-            'New User Registration',
-            trim($firstName . ' ' . $lastName) . ' (' . $email . ') registered on the platform.',
-            'success'
-        );
-    }
+                header("Location: create_password.php?id=$user_id");
+                exit();
+            }
 
-    header("Location: create_password.php?id=$user_id");
-    exit();
-
-} else {
-    $error = "Registration failed.";
-}
+            $error = "Registration failed.";
         }
     }
 }
@@ -107,6 +110,7 @@ if (isset($_POST['register'])) {
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="../includes/form-validation.css">
 
 <style>
 
@@ -480,25 +484,31 @@ textarea.form-control{
         </div>
         <?php endif; ?>
 
-        <form method="POST">
+        <form method="POST" data-cc-validate novalidate>
 
             <div class="row">
 
-                <div class="col-md-6 mb-3">
+                <div class="col-md-6 mb-3 cc-field-wrap">
                     <input
                         type="text"
                         name="firstName"
                         class="form-control"
                         placeholder="First Name"
+                        data-validate="person-name"
+                        data-min="2"
+                        data-max="50"
                         required>
                 </div>
 
-                <div class="col-md-6 mb-3">
+                <div class="col-md-6 mb-3 cc-field-wrap">
                     <input
                         type="text"
                         name="lastName"
                         class="form-control"
                         placeholder="Last Name"
+                        data-validate="person-name"
+                        data-min="2"
+                        data-max="50"
                         required>
                 </div>
 
@@ -506,21 +516,23 @@ textarea.form-control{
 
             <div class="row">
 
-                <div class="col-md-6 mb-3">
+                <div class="col-md-6 mb-3 cc-field-wrap">
                     <input
                         type="email"
                         name="email"
                         class="form-control"
                         placeholder="Email"
+                        data-validate="email"
                         required>
                 </div>
 
-                <div class="col-md-6 mb-3">
+                <div class="col-md-6 mb-3 cc-field-wrap">
                     <input
                         type="tel"
                         name="phone"
                         class="form-control"
                         placeholder="Phone Number"
+                        data-validate="phone"
                         required>
                 </div>
 
@@ -528,31 +540,38 @@ textarea.form-control{
 
             <div class="row">
 
-                <div class="col-md-6 mb-3">
+                <div class="col-md-6 mb-3 cc-field-wrap">
                     <input
                         type="date"
                         name="dateOfBirth"
                         class="form-control"
+                        data-validate="date"
                         required>
                 </div>
 
-                <div class="col-md-6 mb-3">
+                <div class="col-md-6 mb-3 cc-field-wrap">
                     <input
                         type="text"
                         name="occupation"
                         class="form-control"
                         placeholder="Occupation"
+                        data-validate="text"
+                        data-min="2"
+                        data-max="100"
                         required>
                 </div>
 
             </div>
 
-            <div class="mb-3">
+            <div class="mb-3 cc-field-wrap">
                 <input
                     type="text"
                     name="address"
                     class="form-control"
                     placeholder="Address"
+                    data-validate="text"
+                    data-min="5"
+                    data-max="255"
                     required>
             </div>
 
@@ -602,6 +621,7 @@ textarea.form-control{
     </div>
 
 </div>
+<script src="../includes/form-validation.js"></script>
 <script>
 document.getElementById('loginLink').addEventListener('click', function(e) {
     e.preventDefault();

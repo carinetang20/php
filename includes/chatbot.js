@@ -1,14 +1,17 @@
 (function () {
     'use strict';
 
+    const MAX_HISTORY = 20;
     const root = document.getElementById('cc-chatbot-root');
+
     if (!root) {
         return;
     }
 
     const boot = window.CC_CHAT_BOOT || {};
-    const apiUrl = boot.apiUrl || root.dataset.apiUrl || '/phpassignment/user/chat_api.php';
-    const userId = String(boot.userId || root.dataset.userId || '0');
+    const apiUrl = boot.apiUrl || '/phpassignment/user/chat_api.php';
+    const userId = String(boot.userId || '0');
+    const pageLinks = boot.pageLinks || {};
     const storageKey = 'cc_chatbot_history_' + userId;
     const panel = document.getElementById('cc-chat-panel');
     const launcher = document.getElementById('cc-chat-launcher');
@@ -21,27 +24,6 @@
     const closeBtn = document.getElementById('cc-chat-close');
     const scrollBtn = document.getElementById('cc-chat-scroll-btn');
     const subtitleEl = document.getElementById('cc-chat-subtitle');
-
-    const pageLinks = {
-        'Browse Services': 'services.php',
-        'My Requests': 'user_requests.php',
-        'My Profile': 'user_profile.php',
-        'Forgot Password': '../auth/forgot_password.php',
-        'Notifications': 'user_notifications.php',
-        'Contact Us': 'contact_us.php',
-        'Privacy Policy': 'privacy_policy.php',
-        'Donate': 'donate.php',
-        'About Us': 'about.php',
-        'Change Password': 'user_change_password.php',
-        'Settings': 'user_settings.php',
-        'Events Calendar': 'events_calendar.php',
-        'Guidelines': 'community_guidelines.php',
-        'Support Centre': 'support_centre.php',
-        'FAQ': 'faq.php',
-        'Feedback': 'user_feedback.php',
-        'Dashboard': 'user_dashboard.php',
-        'Community News': 'community_news.php',
-    };
 
     let isOpen = false;
     let isLoading = false;
@@ -64,7 +46,7 @@
         }
 
         try {
-            localStorage.setItem(storageKey, JSON.stringify(history.slice(-20)));
+            localStorage.setItem(storageKey, JSON.stringify(history.slice(-MAX_HISTORY)));
         } catch (error) {
             // Ignore storage quota errors.
         }
@@ -93,19 +75,9 @@
     }
 
     function longestHistory() {
-        const candidates = [
-            normalizeHistory(boot.history || []),
-            readLocalHistory(),
-        ];
-
-        let best = [];
-        candidates.forEach(function (candidate) {
-            if (candidate.length > best.length) {
-                best = candidate;
-            }
-        });
-
-        return best;
+        const serverHistory = normalizeHistory(boot.history || []);
+        const localHistory = readLocalHistory();
+        return localHistory.length > serverHistory.length ? localHistory : serverHistory;
     }
 
     function appendLocalMessage(role, content) {
@@ -232,8 +204,14 @@
         });
     }
 
-    async function fetchJson(url, options) {
-        const response = await fetch(url, Object.assign({ credentials: 'same-origin' }, options || {}));
+    async function postChat(params) {
+        const body = new URLSearchParams(params);
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString(),
+        });
         return response.json();
     }
 
@@ -254,29 +232,16 @@
         return true;
     }
 
-    function restoreChatFromStorage() {
-        const history = longestHistory();
-        if (history.length > 0) {
-            return renderHistory(history);
-        }
-        return false;
-    }
-
     async function syncHistoryToServer(history) {
         const normalized = normalizeHistory(history);
         if (normalized.length === 0) {
             return normalized;
         }
 
-        const body = new URLSearchParams();
-        body.append('action', 'sync');
-        body.append('history', JSON.stringify(normalized));
-
         try {
-            const data = await fetchJson(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: body.toString(),
+            const data = await postChat({
+                action: 'sync',
+                history: JSON.stringify(normalized),
             });
 
             if (data.ok && Array.isArray(data.history)) {
@@ -297,14 +262,10 @@
 
         initialized = true;
 
-        const restored = restoreChatFromStorage();
+        const restored = renderHistory(longestHistory());
 
         if (!restored) {
-            if (boot.greeting) {
-                addBubble(boot.greeting, 'bot');
-            } else {
-                addBubble('Hello! Ask me anything about Community Connect.', 'bot');
-            }
+            addBubble(boot.greeting || 'Hello! Ask me anything about Community Connect.', 'bot');
             renderPrompts(boot.prompts || []);
         } else {
             renderPrompts([]);
@@ -344,25 +305,16 @@
         showTyping();
 
         try {
-            const body = new URLSearchParams();
-            body.append('message', trimmed);
-
-            const data = await fetchJson(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: body.toString(),
-            });
+            const data = await postChat({ message: trimmed });
 
             hideTyping();
 
-            if (data.ok) {
-                addBubble(data.reply, 'bot', data.links || []);
-                appendLocalMessage('assistant', data.reply);
-            } else {
-                const errorReply = data.reply || 'Something went wrong. Please try again.';
-                addBubble(errorReply, 'bot');
-                appendLocalMessage('assistant', errorReply);
-            }
+            const reply = data.ok
+                ? data.reply
+                : (data.reply || 'Something went wrong. Please try again.');
+
+            addBubble(reply, 'bot', data.links || []);
+            appendLocalMessage('assistant', reply);
         } catch (error) {
             hideTyping();
             const errorReply = 'Could not reach the assistant. Please check your connection and try again.';
@@ -386,18 +338,12 @@
         boot.history = [];
 
         try {
-            const body = new URLSearchParams();
-            body.append('action', 'clear');
-
-            const data = await fetchJson(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: body.toString(),
-            });
+            const data = await postChat({ action: 'clear' });
 
             messagesEl.innerHTML = '';
-            if (data.ok && data.reply) {
-                addBubble(data.reply, 'bot');
+            const greeting = data.greeting || data.reply;
+            if (data.ok && greeting) {
+                addBubble(greeting, 'bot');
                 renderPrompts(data.prompts || boot.prompts || []);
             }
         } catch (error) {
@@ -462,10 +408,11 @@
     });
 
     window.addEventListener('pageshow', function () {
-        restoreChatFromStorage();
+        if (!initialized) {
+            return;
+        }
+
+        renderHistory(longestHistory());
         scrollToBottom(true);
     });
-
-    restoreChatFromStorage();
-    initChat();
 })();

@@ -8,6 +8,7 @@ requireLogin();
 include "../includes/theme.php";
 include "../includes/service_helpers.php";
 include "../includes/admin_notifications_helper.php";
+include "../includes/form_validation.php";
 include "../includes/header.php";
 $user_id = $_SESSION['user_id'];
 
@@ -29,41 +30,57 @@ if (!$service) {
 }
 
 $slotInfo = serviceSlotInfo($conn, $service);
+$errorMessage = '';
+$form = [
+    'firstName' => '',
+    'lastName' => '',
+    'email' => '',
+    'phone' => '',
+    'pax' => '1',
+    'gender' => '',
+    'age' => '',
+    'address' => '',
+    'emergency_contact' => '',
+    'occupation' => '',
+];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $validated = fv_collect([
+        'firstName' => fv_personName($_POST['firstName'] ?? ''),
+        'lastName' => fv_personName($_POST['lastName'] ?? ''),
+        'email' => fv_email($_POST['email'] ?? ''),
+        'phone' => fv_phone($_POST['phone'] ?? ''),
+        'pax' => fv_int((string) ($_POST['pax'] ?? ''), 1, (int) $slotInfo['remaining_slots'], 'Enter a valid number of participants.'),
+        'gender' => fv_gender($_POST['gender'] ?? ''),
+        'age' => fv_int((string) ($_POST['age'] ?? ''), 18, 120, 'Enter a valid age.'),
+        'address' => fv_text($_POST['address'] ?? '', 5, 255),
+        'emergency_contact' => fv_text($_POST['emergency_contact'] ?? '', 2, 100),
+        'occupation' => fv_text($_POST['occupation'] ?? '', 2, 100),
+    ]);
 
-    $firstName = trim($_POST['firstName'] ?? '');
-    $lastName  = trim($_POST['lastName'] ?? '');
-    $email     = trim($_POST['email'] ?? '');
-    $phone     = trim($_POST['phone'] ?? '');
-    $pax       = max(1, (int) ($_POST['pax'] ?? 1));
-    $gender    = $_POST['gender'] ?? '';
-    $age       = (int) ($_POST['age'] ?? 0);
-    $address   = trim($_POST['address'] ?? '');
-    $emergency = trim($_POST['emergency_contact'] ?? '');
-    $occupation = trim($_POST['occupation'] ?? '');
+    $form = $validated['values'];
 
-    if ($firstName === '' || $lastName === '' || $email === '' || $phone === '' || $address === '' || $emergency === '' || $occupation === '') {
-        echo "<script>alert('Please fill in all required fields.'); window.history.back();</script>";
-        exit();
+    if (!$validated['ok']) {
+        $errorMessage = fv_firstError($validated['errors']);
+    } else {
+        $firstName = $validated['values']['firstName'];
+        $lastName = $validated['values']['lastName'];
+        $email = $validated['values']['email'];
+        $phone = $validated['values']['phone'];
+        $pax = (int) $validated['values']['pax'];
+        $gender = $validated['values']['gender'];
+        $age = (int) $validated['values']['age'];
+        $address = $validated['values']['address'];
+        $emergency = $validated['values']['emergency_contact'];
+        $occupation = $validated['values']['occupation'];
+
+        $slotInfo = serviceSlotInfo($conn, $service);
+        if ($slotInfo['remaining_slots'] < $pax) {
+            $errorMessage = 'Not enough slots available for this service.';
+        }
     }
 
-    if ($age < 18) {
-        echo "<script>alert('Age must be at least 18.'); window.history.back();</script>";
-        exit();
-    }
-
-    if (!in_array($gender, ['Male', 'Female'], true)) {
-        echo "<script>alert('Please select a valid gender.'); window.history.back();</script>";
-        exit();
-    }
-
-    $slotInfo = serviceSlotInfo($conn, $service);
-    if ($slotInfo['remaining_slots'] < $pax) {
-        echo "<script>alert('Not enough slots available for this service.'); window.history.back();</script>";
-        exit();
-    }
-
+    if ($errorMessage === '') {
     $dupStmt = $conn->prepare("
         SELECT id FROM requests
         WHERE user_id = ? AND service_id = ? AND status IN ('pending', 'approved')
@@ -72,10 +89,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $dupStmt->bind_param('ii', $user_id, $service_id);
     $dupStmt->execute();
     if ($dupStmt->get_result()->fetch_assoc()) {
-        echo "<script>alert('You already have an active request for this service.'); window.location.href='services.php';</script>";
-        exit();
-    }
-
+        $errorMessage = 'You already have an active request for this service.';
+    } else {
     $stmt = $conn->prepare("
         INSERT INTO requests
         (
@@ -128,14 +143,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
         }
 
-        echo "<script>
-            alert('Request submitted successfully!');
-            window.location.href='services.php';
-        </script>";
+        header('Location: services.php?joined=1');
         exit();
     }
 
-    die('Error: ' . $stmt->error);
+    $errorMessage = 'Could not submit your request. Please try again.';
+    }
+    }
 }
 ?>
 
@@ -463,6 +477,17 @@ input[type="radio"]{
         0 15px 35px rgba(34,197,94,0.35);
 }
 
+.form-alert{
+    padding:12px 14px;
+    border-radius:14px;
+    margin-bottom:20px;
+    font-size:0.9rem;
+    font-weight:600;
+    background:rgba(239,68,68,0.12);
+    border:1px solid rgba(239,68,68,0.25);
+    color:#ef4444;
+}
+
 
 @media(max-width:768px){
 
@@ -504,85 +529,99 @@ input[type="radio"]{
     <?php endif; ?>
 </p>
 
-<form method="POST">
+<form method="POST" data-cc-validate novalidate>
 
-<input type="hidden"
-       name="service_id"
-       value="<?= $service_id ?>">
+<input type="hidden" name="service_id" value="<?= $service_id ?>">
+
+<?php if ($errorMessage !== ''): ?>
+    <div class="form-alert" role="alert"><?= htmlspecialchars($errorMessage) ?></div>
+<?php endif; ?>
 
 <div class="row">
 
-<div class="col-md-6 mb-4">
+<div class="col-md-6 mb-4 cc-field-wrap">
 
-<label class="form-label">
-    First Name
-</label>
+<label class="form-label" for="firstName">First Name</label>
 
 <input type="text"
+       id="firstName"
        name="firstName"
        class="form-control"
        placeholder="Enter first name"
+       value="<?= htmlspecialchars($form['firstName']) ?>"
+       data-validate="person-name"
+       data-min="2"
+       data-max="50"
        required>
 
 </div>
 
-<div class="col-md-6 mb-4">
+<div class="col-md-6 mb-4 cc-field-wrap">
 
-<label class="form-label">
-    Last Name
-</label>
+<label class="form-label" for="lastName">Last Name</label>
 
 <input type="text"
+       id="lastName"
        name="lastName"
        class="form-control"
        placeholder="Enter last name"
+       value="<?= htmlspecialchars($form['lastName']) ?>"
+       data-validate="person-name"
+       data-min="2"
+       data-max="50"
        required>
 
 </div>
 
 </div>
 
-<div class="mb-4">
+<div class="mb-4 cc-field-wrap">
 
-<label class="form-label">
-    Email Address
-</label>
+<label class="form-label" for="email">Email Address</label>
 
 <input type="email"
+       id="email"
        name="email"
        class="form-control"
        placeholder="Enter email address"
+       value="<?= htmlspecialchars($form['email']) ?>"
+       data-validate="email"
        required>
 
 </div>
 
 <div class="row">
 
-<div class="col-md-6 mb-4">
+<div class="col-md-6 mb-4 cc-field-wrap">
 
-<label class="form-label">
-    Phone Number
-</label>
+<label class="form-label" for="phone">Phone Number</label>
 
-<input type="text"
+<input type="tel"
+       id="phone"
        name="phone"
        class="form-control"
        placeholder="Enter phone number"
+       value="<?= htmlspecialchars($form['phone']) ?>"
+       data-validate="phone"
        required>
 
 </div>
 
-<div class="col-md-6 mb-4">
+<div class="col-md-6 mb-4 cc-field-wrap">
 
-<label class="form-label">
-    Number of Participants
-</label>
+<label class="form-label" for="pax">Number of Participants</label>
 
 <input type="number"
+       id="pax"
        name="pax"
        class="form-control"
        min="1"
-       value="1"
+       max="<?= max(1, (int) $slotInfo['remaining_slots']) ?>"
+       value="<?= htmlspecialchars($form['pax']) ?>"
+       data-validate="integer"
+       data-min="1"
+       data-max="<?= max(1, (int) $slotInfo['remaining_slots']) ?>"
+       data-error-message="Enter a valid number of participants."
        required>
 
 </div>
@@ -591,9 +630,7 @@ input[type="radio"]{
 
 <div class="mb-4">
 
-<label class="form-label">
-    Gender
-</label>
+<label class="form-label">Gender</label>
 
 <div class="gender-wrapper">
 
@@ -602,6 +639,7 @@ input[type="radio"]{
 <input type="radio"
        name="gender"
        value="Male"
+       <?= $form['gender'] === 'Male' ? 'checked' : '' ?>
        required>
 
 Male
@@ -612,7 +650,8 @@ Male
 
 <input type="radio"
        name="gender"
-       value="Female">
+       value="Female"
+       <?= $form['gender'] === 'Female' ? 'checked' : '' ?>>
 
 Female
 
@@ -624,61 +663,75 @@ Female
 
 <div class="row">
 
-<div class="col-md-6 mb-4">
+<div class="col-md-6 mb-4 cc-field-wrap">
 
-<label class="form-label">
-    Age
-</label>
+<label class="form-label" for="age">Age</label>
 
 <input type="number"
+       id="age"
        name="age"
        class="form-control"
        min="18"
+       max="120"
        placeholder="18+"
+       value="<?= htmlspecialchars($form['age']) ?>"
+       data-validate="integer"
+       data-min="18"
+       data-max="120"
+       data-error-message="Enter a valid age."
        required>
 
 </div>
 
-<div class="col-md-6 mb-4">
+<div class="col-md-6 mb-4 cc-field-wrap">
 
-<label class="form-label">
-    Occupation
-</label>
+<label class="form-label" for="occupation">Occupation</label>
 
 <input type="text"
+       id="occupation"
        name="occupation"
        class="form-control"
        placeholder="Enter occupation"
+       value="<?= htmlspecialchars($form['occupation']) ?>"
+       data-validate="text"
+       data-min="2"
+       data-max="100"
        required>
 
 </div>
 
 </div>
 
-<div class="mb-4">
+<div class="mb-4 cc-field-wrap">
 
-<label class="form-label">
-    Address
-</label>
+<label class="form-label" for="address">Address</label>
 
 <input type="text"
+       id="address"
        name="address"
        class="form-control"
        placeholder="Enter address"
+       value="<?= htmlspecialchars($form['address']) ?>"
+       data-validate="text"
+       data-min="5"
+       data-max="255"
        required>
 
 </div>
 
-<div class="mb-4">
+<div class="mb-4 cc-field-wrap">
 
-<label class="form-label">
-    Emergency Contact
-</label>
+<label class="form-label" for="emergency_contact">Emergency Contact</label>
 
 <input type="text"
+       id="emergency_contact"
        name="emergency_contact"
        class="form-control"
        placeholder="Enter emergency contact"
+       value="<?= htmlspecialchars($form['emergency_contact']) ?>"
+       data-validate="text"
+       data-min="2"
+       data-max="100"
        required>
 
 </div>

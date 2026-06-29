@@ -219,10 +219,6 @@ body {
 .site-footer {
     margin-bottom: 0 !important;
 }
-
-#cc-chatbot-root {
-    display: contents;
-}
 </style>
 
 <footer class="site-footer">

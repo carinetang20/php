@@ -1,6 +1,7 @@
 <?php
 session_start();
 include "../db.php";
+require_once '../includes/form_validation.php';
 
 $error = "";
 $success = "";
@@ -15,14 +16,16 @@ if(isset($_GET['reset']) && $_GET['reset'] === 'success'){
 
 if(isset($_POST['login'])){
 
-    $email = trim($_POST['email']);
-    $password = $_POST['password'];
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $emailCheck = fv_email($email);
 
-    if(empty($email) || empty($password)){
-
+    if($email === '' || $password === ''){
         $error = "Please fill out all fields!";
-
-    }else{
+    } elseif ($emailCheck['error'] !== '') {
+        $error = $emailCheck['error'];
+    } else {
+        $email = $emailCheck['value'];
 
         $stmt = $conn->prepare("SELECT * FROM users WHERE email=?");
         $stmt->bind_param("s",$email);
@@ -68,8 +71,8 @@ if(isset($_POST['login'])){
 
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="../includes/form-validation.css">
 
 <style>
 
@@ -465,10 +468,9 @@ color: #22c55e;
             </div>
         <?php endif; ?>
 
-        <form method="POST">
+        <form method="POST" data-cc-validate novalidate>
 
-
-            <div class="input-group-custom">
+            <div class="input-group-custom cc-field-wrap">
 
                 <i class="bi bi-envelope input-icon"></i>
 
@@ -477,12 +479,12 @@ color: #22c55e;
                     name="email"
                     class="form-control"
                     placeholder="Email Address"
+                    data-validate="email"
                     required>
 
             </div>
 
-
-            <div class="input-group-custom">
+            <div class="input-group-custom cc-field-wrap">
 
                 <i class="bi bi-lock input-icon"></i>
 
@@ -493,6 +495,8 @@ color: #22c55e;
                     class="form-control pe-5"
                     placeholder="Password"
                     autocomplete="new-password"
+                    data-validate="password"
+                    data-min="1"
                     required>
 
                 <i class="bi bi-eye toggle-password"
@@ -574,7 +578,7 @@ function togglePassword(event){
 }
 
 </script>
-
+<script src="../includes/form-validation.js"></script>
 
 </body>
 </html>

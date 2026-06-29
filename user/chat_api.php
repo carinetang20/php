@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-session_start();
-
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../db.php';
@@ -19,13 +17,10 @@ if (empty($_SESSION['user_id'])) {
 $userId = (int) $_SESSION['user_id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    echo json_encode([
-        'ok'       => true,
-        'greeting' => getChatbotGreeting($conn, $userId),
-        'prompts'  => getChatbotQuickPrompts(),
-        'provider' => getAiProviderLabel(),
-        'history'  => getChatbotHistory(),
-    ]);
+    echo json_encode(array_merge(
+        ['ok' => true, 'history' => getChatbotHistory()],
+        getChatbotBootData($conn, $userId)
+    ));
     exit();
 }
 
@@ -40,12 +35,11 @@ $message = trim($_POST['message'] ?? '');
 
 if ($action === 'clear') {
     clearChatbotHistory();
-    echo json_encode([
-        'ok'      => true,
-        'reply'   => getChatbotGreeting($conn, $userId),
-        'prompts' => getChatbotQuickPrompts(),
-        'cleared' => true,
-    ]);
+    $boot = getChatbotBootData($conn, $userId);
+    echo json_encode(array_merge(
+        ['ok' => true, 'cleared' => true, 'reply' => $boot['greeting']],
+        $boot
+    ));
     exit();
 }
 
@@ -58,33 +52,7 @@ if ($action === 'sync') {
         exit();
     }
 
-    $sanitized = [];
-    foreach ($decoded as $entry) {
-        if (!is_array($entry)) {
-            continue;
-        }
-
-        $role = $entry['role'] ?? '';
-        if (!in_array($role, ['user', 'assistant'], true)) {
-            continue;
-        }
-
-        $content = trim((string) ($entry['content'] ?? ''));
-        if ($content === '') {
-            continue;
-        }
-
-        $sanitized[] = [
-            'role'    => $role,
-            'content' => mb_substr($content, 0, 2000),
-        ];
-    }
-
-    if (count($sanitized) > CHATBOT_MAX_HISTORY) {
-        $sanitized = array_slice($sanitized, -CHATBOT_MAX_HISTORY);
-    }
-
-    $_SESSION['chatbot_history'] = $sanitized;
+    setChatbotHistory($decoded);
 
     echo json_encode([
         'ok'      => true,

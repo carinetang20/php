@@ -5,6 +5,7 @@ include "../includes/auth.php";
 requireLogin();
 
 include "../includes/theme.php";
+include "../includes/form_validation.php";
 include "../includes/header.php";
 
 $user_id = $_SESSION['user_id'];
@@ -50,23 +51,22 @@ $stats = [
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
-    $name    = trim($_POST['name'] ?? '');
-    $email   = trim($_POST['email'] ?? '');
-    $amount  = (float) ($_POST['amount'] ?? 0);
-    $purpose = trim($_POST['purpose'] ?? '');
-    $payment = trim($_POST['payment'] ?? '');
+    $validated = fv_collect([
+        'name' => fv_text($_POST['name'] ?? '', 2, 100),
+        'email' => fv_email($_POST['email'] ?? ''),
+        'amount' => fv_float((string) ($_POST['amount'] ?? ''), 1, 1000000),
+        'purpose' => fv_inList($_POST['purpose'] ?? '', array_keys($purposes), 'donation purpose'),
+        'payment' => fv_inList($_POST['payment'] ?? '', array_keys($paymentMethods), 'payment method'),
+    ]);
 
-    if ($name === '' || $email === '') {
-        $errorMessage = 'Please fill in your name and email.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errorMessage = 'Please enter a valid email address.';
-    } elseif ($amount < 1) {
-        $errorMessage = 'Please select or enter a donation amount of at least RM1.';
-    } elseif (!isset($purposes[$purpose])) {
-        $errorMessage = 'Please select a valid donation purpose.';
-    } elseif (!isset($paymentMethods[$payment])) {
-        $errorMessage = 'Please select a payment method.';
+    if (!$validated['ok']) {
+        $errorMessage = fv_firstError($validated['errors']);
     } else {
+        $name = $validated['values']['name'];
+        $email = $validated['values']['email'];
+        $amount = (float) $validated['values']['amount'];
+        $purpose = $validated['values']['purpose'];
+        $payment = $validated['values']['payment'];
         $purposeLabel = $purposes[$purpose]['label'];
         $paymentLabel = $paymentMethods[$payment]['label'];
         $amountFormatted = number_format($amount, 2);
@@ -662,7 +662,7 @@ body {
     <div class="donate-grid">
 
         <div class="form-panel">
-            <form method="POST" action="donate.php" id="donateForm">
+            <form method="POST" action="donate.php" id="donateForm" data-cc-validate novalidate>
 
                 <div class="section-label">
                     <i class="bi bi-cash-stack"></i> Choose Amount
@@ -686,14 +686,18 @@ body {
                                id="customAmount"
                                min="1"
                                step="1"
-                               placeholder="Enter amount">
+                               placeholder="Enter amount"
+                               data-validate="integer"
+                               data-min="1"
+                               data-max="1000000"
+                               data-required="false">
                     </div>
                 </div>
 
-                <input type="hidden" name="amount" id="amountField" value="50">
+                <input type="hidden" name="amount" id="amountField" value="50" data-validate="decimal" data-min="1" data-max="1000000" required>
 
                 <div class="form-row">
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="name">Full Name <span class="req">*</span></label>
                         <input type="text"
                                id="name"
@@ -701,9 +705,12 @@ body {
                                class="form-control-custom"
                                value="<?= htmlspecialchars($defaultName) ?>"
                                placeholder="Your full name"
+                               data-validate="text"
+                               data-min="2"
+                               data-max="100"
                                required>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="email">Email Address <span class="req">*</span></label>
                         <input type="email"
                                id="email"
@@ -711,6 +718,7 @@ body {
                                class="form-control-custom"
                                value="<?= htmlspecialchars($defaultEmail) ?>"
                                placeholder="you@example.com"
+                               data-validate="email"
                                required>
                     </div>
                 </div>

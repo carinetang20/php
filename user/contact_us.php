@@ -5,6 +5,7 @@ include "../includes/auth.php";
 requireLogin();
 
 include "../includes/theme.php";
+include "../includes/form_validation.php";
 include "../includes/header.php";
 
 $user_id = $_SESSION['user_id'];
@@ -63,20 +64,24 @@ $contactInfo = [
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
-    $name    = trim($_POST['name'] ?? '');
-    $email   = trim($_POST['email'] ?? '');
-    $phone   = trim($_POST['phone'] ?? '');
-    $topic   = trim($_POST['topic'] ?? '');
-    $subject = trim($_POST['subject'] ?? '');
-    $message = trim($_POST['message'] ?? '');
+    $validated = fv_collect([
+        'name' => fv_text($_POST['name'] ?? '', 2, 100),
+        'email' => fv_email($_POST['email'] ?? ''),
+        'phone' => fv_phone($_POST['phone'] ?? '', false),
+        'topic' => fv_inList($_POST['topic'] ?? '', array_keys($topics), 'topic'),
+        'subject' => fv_text($_POST['subject'] ?? '', 5, 150),
+        'message' => fv_textarea($_POST['message'] ?? '', 10, 5000),
+    ]);
 
-    if ($name === '' || $email === '' || $subject === '' || $message === '') {
-        $errorMessage = 'Please fill in all required fields.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errorMessage = 'Please enter a valid email address.';
-    } elseif (!isset($topics[$topic])) {
-        $errorMessage = 'Please select a valid topic.';
+    if (!$validated['ok']) {
+        $errorMessage = fv_firstError($validated['errors']);
     } else {
+        $name = $validated['values']['name'];
+        $email = $validated['values']['email'];
+        $phone = $validated['values']['phone'];
+        $topic = $validated['values']['topic'];
+        $subject = $validated['values']['subject'];
+        $message = $validated['values']['message'];
         $type = $topics[$topic]['type'];
         $topicLabel = $topics[$topic]['label'];
 
@@ -552,7 +557,7 @@ textarea.form-control-custom {
             <h2>Send Us a Message</h2>
             <p class="form-lead">Fill in the form below and we will get back to you shortly.</p>
 
-            <form method="POST" action="contact_us.php" id="contactForm">
+            <form method="POST" action="contact_us.php" id="contactForm" data-cc-validate novalidate>
 
                 <div class="form-group">
                     <label>Topic <span class="req">*</span></label>
@@ -572,7 +577,7 @@ textarea.form-control-custom {
                 </div>
 
                 <div class="form-row">
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="name">Full Name <span class="req">*</span></label>
                         <input type="text"
                                id="name"
@@ -580,9 +585,12 @@ textarea.form-control-custom {
                                class="form-control-custom"
                                value="<?= htmlspecialchars($defaultName) ?>"
                                placeholder="Your full name"
+                               data-validate="text"
+                               data-min="2"
+                               data-max="100"
                                required>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="email">Email Address <span class="req">*</span></label>
                         <input type="email"
                                id="email"
@@ -590,36 +598,45 @@ textarea.form-control-custom {
                                class="form-control-custom"
                                value="<?= htmlspecialchars($defaultEmail) ?>"
                                placeholder="you@example.com"
+                               data-validate="email"
                                required>
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="phone">Phone Number</label>
-                    <input type="text"
+                    <input type="tel"
                            id="phone"
                            name="phone"
                            class="form-control-custom"
                            value="<?= htmlspecialchars($defaultPhone) ?>"
-                           placeholder="Optional contact number">
+                           placeholder="Optional contact number"
+                           data-validate="phone"
+                           data-required="false">
                 </div>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="subject">Subject <span class="req">*</span></label>
                     <input type="text"
                            id="subject"
                            name="subject"
                            class="form-control-custom"
                            placeholder="Brief summary of your enquiry"
+                           data-validate="text"
+                           data-min="5"
+                           data-max="150"
                            required>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="message">Message <span class="req">*</span></label>
                     <textarea id="message"
                               name="message"
                               class="form-control-custom"
                               placeholder="Tell us how we can help..."
+                              data-validate="textarea"
+                              data-min="10"
+                              data-max="5000"
                               required></textarea>
                 </div>
 

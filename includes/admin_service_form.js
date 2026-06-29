@@ -23,6 +23,23 @@
         if (categoryInput.value.trim() === '') {
             event.preventDefault();
             categoryError.classList.add('show');
+            return;
+        }
+
+        const startTime = form.querySelector('#start_time');
+        const endTime = form.querySelector('#end_time');
+        if (startTime && endTime && endTime.value !== '' && startTime.value !== '' && endTime.value <= startTime.value) {
+            event.preventDefault();
+            endTime.classList.add('cc-invalid');
+            let error = endTime.parentElement.querySelector('.cc-field-error');
+            if (!error) {
+                error = document.createElement('div');
+                error.className = 'cc-field-error is-visible';
+                error.setAttribute('role', 'alert');
+                endTime.insertAdjacentElement('afterend', error);
+            }
+            error.textContent = 'End time must be after the start time.';
+            error.classList.add('is-visible');
         }
     });
 })();

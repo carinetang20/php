@@ -8,6 +8,7 @@ requireAdmin();
 include '../includes/theme.php';
 include '../includes/admin_service_categories.php';
 include '../includes/admin_calendar.php';
+include '../includes/form_validation.php';
 include '../includes/header.php';
 
 $user_id = $_SESSION['user_id'];
@@ -18,25 +19,20 @@ $categories = adminServiceCategories($conn);
 $categoryValues = adminServiceCategoryValues($conn);
 
 if (isset($_POST['submit'])) {
-    $title    = trim($_POST['title'] ?? '');
-    $desc     = trim($_POST['description'] ?? '');
-    $location = trim($_POST['location'] ?? '');
-    $date     = trim($_POST['date'] ?? '');
-    $starttime = trim($_POST['start_time'] ?? '');
-    $endtime   = trim($_POST['end_time'] ?? '');
-    $slots     = (int) ($_POST['slots_available'] ?? 0);
-    $category  = trim($_POST['category'] ?? '');
-    $image     = 'uploads/default.jpg';
+    $validated = fv_serviceForm($_POST, $categoryValues);
 
-    if ($title === '' || $desc === '' || $location === '' || $date === '' || $starttime === '' || $endtime === '') {
-        $errorMessage = 'Please fill in all required fields.';
-    } elseif ($slots < 1) {
-        $errorMessage = 'Slots available must be at least 1.';
-    } elseif (!in_array($category, $categoryValues, true)) {
-        $errorMessage = 'Please select a valid category.';
-    } elseif ($endtime <= $starttime) {
-        $errorMessage = 'End time must be after start time.';
+    if (!$validated['ok']) {
+        $errorMessage = fv_firstError($validated['errors']);
     } else {
+        $title = $validated['values']['title'];
+        $desc = $validated['values']['description'];
+        $location = $validated['values']['location'];
+        $date = $validated['values']['date'];
+        $starttime = $validated['values']['start_time'];
+        $endtime = $validated['values']['end_time'];
+        $slots = (int) $validated['values']['slots_available'];
+        $category = $validated['values']['category'];
+        $image = 'uploads/default.jpg';
         $stmt = $conn->prepare(
             'INSERT INTO services (title, description, location, event_date, start_time, end_time, slots_available, category, image, participants)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)'
@@ -101,7 +97,7 @@ $calShowManageLink = false;
 
     <div class="settings-stack">
 
-        <form method="POST">
+        <form method="POST" data-cc-validate novalidate>
 
             <div class="panel">
                 <div class="panel-head">
@@ -113,7 +109,7 @@ $calShowManageLink = false;
                     <div class="alert-error"><?= htmlspecialchars($errorMessage) ?></div>
                 <?php endif; ?>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="title">Title <span class="req">*</span></label>
                     <input type="text"
                            id="title"
@@ -121,19 +117,25 @@ $calShowManageLink = false;
                            class="form-control-custom"
                            value="<?= htmlspecialchars($form['title']) ?>"
                            placeholder="e.g. Community Cleanup Drive"
+                           data-validate="text"
+                           data-min="3"
+                           data-max="120"
                            required>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="description">Description <span class="req">*</span></label>
                     <textarea id="description"
                               name="description"
                               class="form-control-custom"
                               placeholder="Describe what volunteers will do and who it helps..."
+                              data-validate="textarea"
+                              data-min="10"
+                              data-max="5000"
                               required><?= htmlspecialchars($form['description']) ?></textarea>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="location">Location <span class="req">*</span></label>
                     <input type="text"
                            id="location"
@@ -141,6 +143,9 @@ $calShowManageLink = false;
                            class="form-control-custom"
                            value="<?= htmlspecialchars($form['location']) ?>"
                            placeholder="Venue or area"
+                           data-validate="text"
+                           data-min="3"
+                           data-max="150"
                            required>
                 </div>
 
@@ -168,33 +173,36 @@ $calShowManageLink = false;
                     <h2>Schedule</h2>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group cc-field-wrap">
                     <label for="date">Event Date <span class="req">*</span></label>
                     <input type="date"
                            id="date"
                            name="date"
                            class="form-control-custom"
                            value="<?= htmlspecialchars($form['date']) ?>"
+                           data-validate="date"
                            required>
                 </div>
 
                 <div class="form-row">
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="start_time">Start Time <span class="req">*</span></label>
                         <input type="time"
                                id="start_time"
                                name="start_time"
                                class="form-control-custom"
                                value="<?= htmlspecialchars($form['start_time']) ?>"
+                               data-validate="time"
                                required>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group cc-field-wrap">
                         <label for="end_time">End Time <span class="req">*</span></label>
                         <input type="time"
                                id="end_time"
                                name="end_time"
                                class="form-control-custom"
                                value="<?= htmlspecialchars($form['end_time']) ?>"
+                               data-validate="time"
                                required>
                     </div>
                 </div>
@@ -207,15 +215,19 @@ $calShowManageLink = false;
                     <h2>Capacity</h2>
                 </div>
 
-                <div class="form-group" style="margin-bottom:0;">
+                <div class="form-group cc-field-wrap" style="margin-bottom:0;">
                     <label for="slots_available">Slots Available <span class="req">*</span></label>
                     <input type="number"
                            id="slots_available"
                            name="slots_available"
                            class="form-control-custom"
                            min="1"
+                           max="9999"
                            value="<?= htmlspecialchars($form['slots_available']) ?>"
                            placeholder="Maximum number of participants"
+                           data-validate="integer"
+                           data-min="1"
+                           data-max="9999"
                            required>
                     <p class="form-hint">How many volunteers can join this service.</p>
                 </div>

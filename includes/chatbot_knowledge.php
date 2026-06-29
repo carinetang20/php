@@ -38,3 +38,34 @@ Flow: browse service → join → admin approves/rejects → notifications updat
 Categories: Cleaning, Health, Education, Workshop, Food Aid, Environment, Social Welfare, Donation, Arts & Culture.
 TEXT;
 }
+
+/**
+ * Page labels the AI may suggest (→ Label) and the chat UI turns into links.
+ *
+ * @return array<string, string>
+ */
+function getChatbotPageLinks(): array
+{
+    return [
+        'Dashboard'       => 'user_dashboard.php',
+        'Services'        => 'services.php',
+        'Browse Services' => 'services.php',
+        'My Requests'     => 'user_requests.php',
+        'Profile'         => 'user_profile.php',
+        'My Profile'      => 'user_profile.php',
+        'Donate'          => 'donate.php',
+        'Support Centre'  => 'support_centre.php',
+        'FAQ'             => 'faq.php',
+        'Contact Us'      => 'contact_us.php',
+        'Events Calendar' => 'events_calendar.php',
+        'Feedback'        => 'user_feedback.php',
+        'Forgot Password' => '../auth/forgot_password.php',
+        'Notifications'   => 'user_notifications.php',
+        'Privacy Policy'  => 'privacy_policy.php',
+        'About Us'        => 'about.php',
+        'Change Password' => 'user_change_password.php',
+        'Settings'        => 'user_settings.php',
+        'Guidelines'      => 'community_guidelines.php',
+        'Community News'  => 'community_news.php',
+    ];
+}

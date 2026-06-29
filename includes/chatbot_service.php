@@ -16,9 +16,8 @@ if (!defined('CHATBOT_RATE_LIMIT')) {
     define('CHATBOT_RATE_LIMIT', 60);
 }
 
-function isChatbotAiEnabled(): bool
-{
-    return isAiConfigured();
+if (!defined('CHATBOT_MAX_MESSAGE_LENGTH')) {
+    define('CHATBOT_MAX_MESSAGE_LENGTH', 2000);
 }
 
 function getChatbotHistory(): array
@@ -45,6 +44,46 @@ function appendChatbotHistory(string $role, string $content): void
 function clearChatbotHistory(): void
 {
     $_SESSION['chatbot_history'] = [];
+}
+
+/**
+ * @return list<array{role: string, content: string}>
+ */
+function sanitizeChatbotHistory(array $entries): array
+{
+    $sanitized = [];
+
+    foreach ($entries as $entry) {
+        if (!is_array($entry)) {
+            continue;
+        }
+
+        $role = $entry['role'] ?? '';
+        if (!in_array($role, ['user', 'assistant'], true)) {
+            continue;
+        }
+
+        $content = trim((string) ($entry['content'] ?? ''));
+        if ($content === '') {
+            continue;
+        }
+
+        $sanitized[] = [
+            'role'    => $role,
+            'content' => mb_substr($content, 0, CHATBOT_MAX_MESSAGE_LENGTH),
+        ];
+    }
+
+    if (count($sanitized) > CHATBOT_MAX_HISTORY) {
+        $sanitized = array_slice($sanitized, -CHATBOT_MAX_HISTORY);
+    }
+
+    return $sanitized;
+}
+
+function setChatbotHistory(array $entries): void
+{
+    $_SESSION['chatbot_history'] = sanitizeChatbotHistory($entries);
 }
 
 function checkChatbotRateLimit(): bool
@@ -183,18 +222,8 @@ function gatherChatbotLiveContext(mysqli $conn, int $userId): array
         ],
         'requests'         => $requests,
         'services_sample'  => $servicesSample,
-        'announcements'    => $announcements,
-        'pages'         => [
-            'Dashboard'       => 'user_dashboard.php',
-            'Services'        => 'services.php',
-            'My Requests'     => 'user_requests.php',
-            'Profile'         => 'user_profile.php',
-            'Donate'          => 'donate.php',
-            'Support Centre'  => 'support_centre.php',
-            'FAQ'             => 'faq.php',
-            'Contact Us'      => 'contact_us.php',
-            'Events Calendar' => 'events_calendar.php',
-        ],
+        'announcements' => $announcements,
+        'pages'         => getChatbotPageLinks(),
     ];
 }
 
@@ -260,8 +289,11 @@ function processChatbotMessage(mysqli $conn, int $userId, string $message): arra
         return ['ok' => false, 'reply' => 'Please enter a message.'];
     }
 
-    if (strlen($message) > 2000) {
-        return ['ok' => false, 'reply' => 'Message is too long (max 2000 characters).'];
+    if (strlen($message) > CHATBOT_MAX_MESSAGE_LENGTH) {
+        return [
+            'ok'    => false,
+            'reply' => 'Message is too long (max ' . CHATBOT_MAX_MESSAGE_LENGTH . ' characters).',
+        ];
     }
 
     if (!checkChatbotRateLimit()) {
@@ -313,4 +345,17 @@ function getChatbotGreeting(mysqli $conn, int $userId): string
     }
 
     return "Hi {$firstName}! I'm your Community Connect AI assistant. Ask me anything about services, your requests, donations, or the platform.";
+}
+
+/**
+ * @return array{greeting: string, prompts: array<int, string>, provider: string, pageLinks: array<string, string>}
+ */
+function getChatbotBootData(mysqli $conn, int $userId): array
+{
+    return [
+        'greeting'  => getChatbotGreeting($conn, $userId),
+        'prompts'   => getChatbotQuickPrompts(),
+        'provider'  => getAiProviderLabel(),
+        'pageLinks' => getChatbotPageLinks(),
+    ];
 }

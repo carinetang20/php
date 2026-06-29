@@ -4,6 +4,22 @@
  * Shared data helpers for user status request pages.
  */
 
+/** Normalize a service image path for user-facing pages. */
+function normalizeServiceImagePath(string $image, string $prefix = '../'): string
+{
+    $img = trim($image);
+
+    if ($img === '') {
+        return $prefix . 'uploads/default.jpg';
+    }
+
+    if (str_starts_with($img, 'uploads/') || str_starts_with($img, 'uploads\\')) {
+        return $prefix . $img;
+    }
+
+    return $prefix . 'uploads/' . basename($img);
+}
+
 function statusRequestCounts(mysqli $conn, int $userId): array
 {
     $counts = ['pending' => 0, 'approved' => 0, 'rejected' => 0];
@@ -63,13 +79,6 @@ function fetchStatusRequests(mysqli $conn, int $userId, string $status): array
 
     while ($row = $result->fetch_assoc()) {
         $img = trim($row['image'] ?? '');
-        if ($img !== '') {
-            $imgPath = (strpos($img, 'uploads/') === 0 || strpos($img, 'uploads\\') === 0)
-                ? '../' . $img
-                : '../uploads/' . basename($img);
-        } else {
-            $imgPath = '../uploads/default.jpg';
-        }
 
         $requests[] = [
             'id'          => (int) $row['id'],
@@ -83,11 +92,68 @@ function fetchStatusRequests(mysqli $conn, int $userId, string $status): array
             'start_time'  => $row['start_time'],
             'end_time'    => $row['end_time'],
             'category'    => $row['category'],
-            'image'       => $imgPath,
+            'image'       => normalizeServiceImagePath($img),
         ];
     }
 
     return $requests;
+}
+
+/**
+ * Fetch all requests for a user (any status), with counts.
+ *
+ * @return array{requests: list<array<string, mixed>>, counts: array<string, int>}
+ */
+function fetchAllUserRequests(mysqli $conn, int $userId): array
+{
+    $stmt = $conn->prepare("
+        SELECT
+            r.id,
+            r.status,
+            r.created_at,
+            s.title,
+            s.location,
+            s.event_date,
+            s.start_time,
+            s.end_time,
+            s.category,
+            s.image
+        FROM requests r
+        JOIN services s ON s.id = r.service_id
+        WHERE r.user_id = ?
+        ORDER BY r.created_at DESC
+    ");
+    $stmt->bind_param('i', $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    $requests = [];
+    $counts   = ['all' => 0, 'pending' => 0, 'approved' => 0, 'rejected' => 0];
+
+    while ($row = $result->fetch_assoc()) {
+        $status = strtolower(trim($row['status'] ?? 'pending'));
+        if (!isset($counts[$status])) {
+            $status = 'pending';
+        }
+
+        $counts['all']++;
+        $counts[$status]++;
+
+        $requests[] = [
+            'id'         => (int) $row['id'],
+            'title'      => $row['title'],
+            'status'     => $status,
+            'created_at' => $row['created_at'],
+            'location'   => $row['location'],
+            'event_date' => $row['event_date'],
+            'start_time' => $row['start_time'],
+            'end_time'   => $row['end_time'],
+            'category'   => $row['category'],
+            'image'      => normalizeServiceImagePath(trim($row['image'] ?? '')),
+        ];
+    }
+
+    return ['requests' => $requests, 'counts' => $counts];
 }
 
 function statusPageConfig(string $status): array

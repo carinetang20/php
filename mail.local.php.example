@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * Copy this file to mail.local.php and fill in your Gmail SMTP credentials.
+ *
+ * Gmail setup:
+ * 1. Enable 2-Step Verification on your Google account
+ * 2. Create an App Password: Google Account → Security → App passwords
+ * 3. Use that 16-character app password as SMTP_PASS (not your normal Gmail password)
+ */
+
+define('SMTP_HOST', 'smtp.gmail.com');
+define('SMTP_PORT', 587);
+define('SMTP_USER', 'your.email@gmail.com');
+define('SMTP_PASS', 'your-gmail-app-password-here');
+
+define('MAIL_FROM_ADDRESS', 'your.email@gmail.com');
+define('MAIL_FROM_NAME', 'Community Connect');

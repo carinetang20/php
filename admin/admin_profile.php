@@ -6,30 +6,23 @@ requireAdmin();
 
 include "../includes/theme.php";
 include "../includes/header.php";
+require_once '../includes/profile_helpers.php';
+
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 
-$userResult = $conn->query("SELECT firstName, lastName, email, profile_picture FROM users WHERE id='$user_id' LIMIT 1");
-$user = $userResult ? $userResult->fetch_assoc() : [];
+$userStmt = $conn->prepare('SELECT firstName, lastName, email, profile_picture FROM users WHERE id = ? LIMIT 1');
+$userStmt->bind_param('i', $user_id);
+$userStmt->execute();
+$user = $userStmt->get_result()->fetch_assoc() ?: [];
 
-$name = trim($_SESSION['name'] ?? (($user['firstName'] ?? '') . ' ' . ($user['lastName'] ?? '')));
-$name = $name !== '' ? $name : 'Admin';
+$name  = resolveProfileName($_SESSION, $user, 'Admin');
 $email = $_SESSION['email'] ?? $user['email'] ?? 'No email found';
 
-$pic = $user['profile_picture'] ?? '';
-if (is_string($pic) && strpos($pic, 'data:') === 0) {
-    $avatarSrc = $pic;
-    $hasAvatar = true;
-} elseif (!empty($pic)) {
-    $avatarSrc = '../uploads/' . $pic;
-    $hasAvatar = true;
-} else {
-    $avatarSrc = '';
-    $hasAvatar = false;
-}
-
-$nameParts = preg_split('/\s+/', trim($name));
-$initials = strtoupper(substr($nameParts[0] ?? 'A', 0, 1) . substr($nameParts[1] ?? '', 0, 1));
+$avatar      = resolveUserAvatar($conn, $user_id, $user);
+$avatarSrc   = $avatar['src'];
+$hasAvatar   = $avatar['has_avatar'];
+$initials    = profileInitials($name, 'A');
 ?>
 
 <!DOCTYPE html>

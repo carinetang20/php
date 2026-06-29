@@ -440,8 +440,8 @@ body {
                     <div class="info-list">
                         <?php if ($row['price'] !== null && $row['price'] !== ''): ?>
                             <div class="info-row">
-                                <i class="bi bi-cash-stack"></i>
-                                <span>RM <?= number_format((float) $row['price'], 2) ?></span>
+                                <i class="bi bi-people"></i>
+                                <span><?= (int) $row['price'] ?> slots available</span>
                             </div>
                         <?php endif; ?>
                         <?php if (!empty($row['deleted_at'])): ?>

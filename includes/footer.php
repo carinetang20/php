@@ -260,3 +260,5 @@ if (!function_exists('footerLink')) {
 
     </div>
 </footer>
+
+<?php include __DIR__ . '/chatbot_widget.php'; ?>

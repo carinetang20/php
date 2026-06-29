@@ -6,6 +6,7 @@ requireAdmin();
 
 include "../includes/theme.php";
 include "../includes/header.php";
+require_once '../includes/change_password_handler.php';
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
@@ -14,38 +15,21 @@ $errorMessage = '';
 $successMessage = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
-    $currentPassword = trim($_POST['current_password'] ?? '');
-    $newPassword     = trim($_POST['new_password'] ?? '');
-    $confirmPassword = trim($_POST['confirm_password'] ?? '');
+    $result = processPasswordChange(
+        $conn,
+        $user_id,
+        trim($_POST['current_password'] ?? ''),
+        trim($_POST['new_password'] ?? ''),
+        trim($_POST['confirm_password'] ?? '')
+    );
 
-    if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
-        $errorMessage = 'Please fill in all password fields.';
-    } elseif (strlen($newPassword) < 6) {
-        $errorMessage = 'New password must be at least 6 characters.';
-    } elseif ($newPassword !== $confirmPassword) {
-        $errorMessage = 'New passwords do not match.';
-    } else {
-        $stmt = $conn->prepare('SELECT password FROM users WHERE id = ? LIMIT 1');
-        $stmt->bind_param('i', $user_id);
-        $stmt->execute();
-        $user = $stmt->get_result()->fetch_assoc();
-
-        if ($user && password_verify($currentPassword, $user['password'])) {
-            $hashed = password_hash($newPassword, PASSWORD_DEFAULT);
-            $update = $conn->prepare('UPDATE users SET password = ? WHERE id = ?');
-            $update->bind_param('si', $hashed, $user_id);
-
-            if ($update->execute()) {
-                $_SESSION['success'] = 'Password updated successfully!';
-                header('Location: admin_profile.php');
-                exit();
-            }
-
-            $errorMessage = 'Update failed. Please try again.';
-        } else {
-            $errorMessage = 'Current password is incorrect.';
-        }
+    if ($result['ok']) {
+        $_SESSION['success'] = $result['message'];
+        header('Location: admin_profile.php');
+        exit();
     }
+
+    $errorMessage = $result['message'];
 }
 ?>
 
@@ -216,7 +200,7 @@ body {
                                name="current_password"
                                class="form-control-custom"
                                placeholder="Enter current password"
-                               autocomplete="new-password"
+                               autocomplete="current-password"
                                required>
                         <i class="bi bi-eye toggle-eye" onclick="togglePassword('current_password', this)"></i>
                     </div>
@@ -263,18 +247,7 @@ body {
 
     </div>
 
-<script>
-function togglePassword(inputId, icon) {
-    const input = document.getElementById(inputId);
-    if (input.type === 'password') {
-        input.type = 'text';
-        icon.classList.replace('bi-eye', 'bi-eye-slash');
-    } else {
-        input.type = 'password';
-        icon.classList.replace('bi-eye-slash', 'bi-eye');
-    }
-}
-</script>
+<script src="../includes/form-utils.js"></script>
 
 </body>
 </html>

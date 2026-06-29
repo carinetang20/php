@@ -66,8 +66,9 @@ function archiveAndDeleteService(mysqli $conn, int $serviceId): bool
         INSERT INTO deleted_services (service_name, category, price)
         VALUES (?, ?, ?)
     ');
-    $price = (float) ($row['slots_available'] ?? 0);
-    $archive->bind_param('ssd', $row['title'], $row['category'], $price);
+    // `price` column stores slots_available for archived community services.
+    $slots = (float) ($row['slots_available'] ?? 0);
+    $archive->bind_param('ssd', $row['title'], $row['category'], $slots);
     $archive->execute();
 
     $delete = $conn->prepare('DELETE FROM services WHERE id = ?');

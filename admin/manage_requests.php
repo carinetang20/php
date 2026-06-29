@@ -42,7 +42,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['req
     $stmt->bind_param('si', $status, $id);
     $stmt->execute();
 
-    header('Location: manage_requests.php?status=pending&msg=' . urlencode($message));
+    $redirectStatus = $_POST['filter_status'] ?? 'pending';
+    if (!in_array($redirectStatus, ['pending', 'approved', 'rejected'], true)) {
+        $redirectStatus = 'pending';
+    }
+
+    $redirectSearch = trim($_POST['filter_search'] ?? '');
+    $redirectUrl    = 'manage_requests.php?status=' . urlencode($redirectStatus) . '&msg=' . urlencode($message);
+    if ($redirectSearch !== '') {
+        $redirectUrl .= '&search=' . urlencode($redirectSearch);
+    }
+
+    header('Location: ' . $redirectUrl);
     exit();
 }
 
@@ -535,6 +546,8 @@ $emptyIcons = [
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
                             <input type="hidden" name="action" value="approve">
                             <input type="hidden" name="request_id" value="<?= (int) $row['id'] ?>">
+                            <input type="hidden" name="filter_status" value="<?= htmlspecialchars($status) ?>">
+                            <input type="hidden" name="filter_search" value="<?= htmlspecialchars($search) ?>">
                             <button type="submit" class="btn-action btn-approve">
                                 <i class="bi bi-check-lg"></i> Approve
                             </button>
@@ -543,6 +556,8 @@ $emptyIcons = [
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
                             <input type="hidden" name="action" value="reject">
                             <input type="hidden" name="request_id" value="<?= (int) $row['id'] ?>">
+                            <input type="hidden" name="filter_status" value="<?= htmlspecialchars($status) ?>">
+                            <input type="hidden" name="filter_search" value="<?= htmlspecialchars($search) ?>">
                             <button type="submit" class="btn-action btn-reject">
                                 <i class="bi bi-x-lg"></i> Reject
                             </button>

@@ -1,0 +1,5 @@
+/vendor/
+/mail.local.php
+/ai.local.php
+/.env
+/composer.phar

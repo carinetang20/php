@@ -133,7 +133,6 @@ $sdgPillars = [
 <style>
 * { box-sizing: border-box; }
 
-/* Glass surfaces — page-specific (shared bg in app-background.css) */
 .dark-theme .page-wrap .stat-card,
 .dark-theme .page-wrap .pillar-card,
 .dark-theme .page-wrap .program-card,

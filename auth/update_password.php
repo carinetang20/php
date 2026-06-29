@@ -8,30 +8,50 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 
-$token   = trim($_POST['token'] ?? '');
-$password = $_POST['password'] ?? '';
-$confirm  = $_POST['confirm_password'] ?? '';
+$viaSession = isset($_POST['via_session']) && $_POST['via_session'] === '1';
+$token      = trim($_POST['token'] ?? '');
+$password   = $_POST['password'] ?? '';
+$confirm    = $_POST['confirm_password'] ?? '';
 
-if ($token === '' || $password === '' || $confirm === '') {
-    header('Location: reset_password.php?token=' . urlencode($token) . '&error=empty');
+if ($password === '' || $confirm === '') {
+    if ($viaSession) {
+        header('Location: reset_password.php?error=empty');
+    } else {
+        header('Location: reset_password.php?token=' . urlencode($token) . '&error=empty');
+    }
     exit();
 }
 
 if (strlen($password) < 6) {
-    header('Location: reset_password.php?token=' . urlencode($token) . '&error=short');
+    if ($viaSession) {
+        header('Location: reset_password.php?error=short');
+    } else {
+        header('Location: reset_password.php?token=' . urlencode($token) . '&error=short');
+    }
     exit();
 }
 
 if ($password !== $confirm) {
-    header('Location: reset_password.php?token=' . urlencode($token) . '&error=mismatch');
+    if ($viaSession) {
+        header('Location: reset_password.php?error=mismatch');
+    } else {
+        header('Location: reset_password.php?token=' . urlencode($token) . '&error=mismatch');
+    }
     exit();
 }
 
-$result = completePasswordReset($conn, $token, $password, $confirm);
+$result = $viaSession
+    ? completePasswordResetForSession($conn, $password, $confirm)
+    : completePasswordReset($conn, $token, $password, $confirm);
 
 if (!$result['ok']) {
     $errorKey = str_contains($result['message'], 'expired') ? 'expired' : 'failed';
-    header('Location: reset_password.php?token=' . urlencode($token) . '&error=' . $errorKey);
+
+    if ($viaSession) {
+        header('Location: verify_reset_code.php');
+    } else {
+        header('Location: reset_password.php?token=' . urlencode($token) . '&error=' . $errorKey);
+    }
     exit();
 }
 

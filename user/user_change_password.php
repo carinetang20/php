@@ -6,6 +6,7 @@ requireLogin();
 
 include '../includes/theme.php';
 include '../includes/header.php';
+require_once '../includes/change_password_handler.php';
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
@@ -13,35 +14,18 @@ $errorMessage = '';
 $successMessage = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $currentPassword = trim($_POST['current_password'] ?? '');
-    $newPassword     = trim($_POST['new_password'] ?? '');
-    $confirmPassword = trim($_POST['confirm_password'] ?? '');
+    $result = processPasswordChange(
+        $conn,
+        $user_id,
+        trim($_POST['current_password'] ?? ''),
+        trim($_POST['new_password'] ?? ''),
+        trim($_POST['confirm_password'] ?? '')
+    );
 
-    if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
-        $errorMessage = 'All password fields are required.';
-    } elseif (strlen($newPassword) < 6) {
-        $errorMessage = 'New password must be at least 6 characters.';
-    } elseif ($newPassword !== $confirmPassword) {
-        $errorMessage = 'New passwords do not match.';
+    if ($result['ok']) {
+        $successMessage = $result['message'];
     } else {
-        $stmt = $conn->prepare('SELECT password FROM users WHERE id = ? LIMIT 1');
-        $stmt->bind_param('i', $user_id);
-        $stmt->execute();
-        $user = $stmt->get_result()->fetch_assoc();
-
-        if ($user && password_verify($currentPassword, $user['password'])) {
-            $hashed = password_hash($newPassword, PASSWORD_DEFAULT);
-            $update = $conn->prepare('UPDATE users SET password = ? WHERE id = ?');
-            $update->bind_param('si', $hashed, $user_id);
-
-            if ($update->execute()) {
-                $successMessage = 'Password updated successfully!';
-            } else {
-                $errorMessage = 'Update failed. Please try again.';
-            }
-        } else {
-            $errorMessage = 'Current password is incorrect.';
-        }
+        $errorMessage = $result['message'];
     }
 }
 ?>
@@ -328,6 +312,7 @@ body {
                            id="current_password"
                            name="current_password"
                            class="form-control-custom"
+                           autocomplete="current-password"
                            required>
                 </div>
 
@@ -338,6 +323,7 @@ body {
                                id="new_password"
                                name="new_password"
                                class="form-control-custom"
+                               autocomplete="new-password"
                                required>
                     </div>
                     <div class="form-group">
@@ -346,6 +332,7 @@ body {
                                id="confirm_password"
                                name="confirm_password"
                                class="form-control-custom"
+                               autocomplete="new-password"
                                required>
                     </div>
                 </div>

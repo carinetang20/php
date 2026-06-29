@@ -31,4 +31,31 @@ function runDbMigrations(mysqli $conn): void
     if ($avatarPk && $avatarPk->num_rows === 0) {
         @$conn->query('ALTER TABLE user_avatars ADD PRIMARY KEY (user_id)');
     }
+
+    ensureDefaultUsers($conn);
+}
+
+function ensureDefaultUsers(mysqli $conn): void
+{
+    $email = 'carinetang20@gmail.com';
+    $stmt  = $conn->prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1');
+    $stmt->bind_param('s', $email);
+    $stmt->execute();
+
+    if ($stmt->get_result()->fetch_assoc()) {
+        return;
+    }
+
+    $password = password_hash('carinetang', PASSWORD_DEFAULT);
+    $insert   = $conn->prepare('
+        INSERT INTO users (email, dateOfBirth, password, role, firstName, lastName, theme)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    ');
+    $dob   = '2000-01-01';
+    $role  = 'user';
+    $first = 'Carine';
+    $last  = 'Tang';
+    $theme = 'light';
+    $insert->bind_param('sssssss', $email, $dob, $password, $role, $first, $last, $theme);
+    $insert->execute();
 }

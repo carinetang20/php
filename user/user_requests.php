@@ -7,65 +7,14 @@ requireLogin();
 
 include "../includes/theme.php";
 include "../includes/header.php";
+include "../includes/status_requests.php";
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 
-$stmt = $conn->prepare("
-    SELECT
-        r.id,
-        r.status,
-        r.created_at,
-        s.title,
-        s.location,
-        s.event_date,
-        s.start_time,
-        s.end_time,
-        s.category,
-        s.image
-    FROM requests r
-    JOIN services s ON s.id = r.service_id
-    WHERE r.user_id = ?
-    ORDER BY r.created_at DESC
-");
-$stmt->bind_param('i', $user_id);
-$stmt->execute();
-$result = $stmt->get_result();
-
-$requests = [];
-$counts = ['all' => 0, 'pending' => 0, 'approved' => 0, 'rejected' => 0];
-
-while ($row = $result->fetch_assoc()) {
-    $status = strtolower(trim($row['status']));
-    if (!isset($counts[$status])) {
-        $status = 'pending';
-    }
-
-    $counts['all']++;
-    $counts[$status]++;
-
-    $img = trim($row['image'] ?? '');
-    if ($img !== '') {
-        $imgPath = (strpos($img, 'uploads/') === 0 || strpos($img, 'uploads\\') === 0)
-            ? '../' . $img
-            : '../uploads/' . basename($img);
-    } else {
-        $imgPath = '../uploads/default.jpg';
-    }
-
-    $requests[] = [
-        'id'         => (int) $row['id'],
-        'title'      => $row['title'],
-        'status'     => $status,
-        'created_at' => $row['created_at'],
-        'location'   => $row['location'],
-        'event_date' => $row['event_date'],
-        'start_time' => $row['start_time'],
-        'end_time'   => $row['end_time'],
-        'category'   => $row['category'],
-        'image'      => $imgPath,
-    ];
-}
+$requestData = fetchAllUserRequests($conn, $user_id);
+$requests    = $requestData['requests'];
+$counts      = $requestData['counts'];
 
 $filters = [
     'all'      => 'All',

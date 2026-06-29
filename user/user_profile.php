@@ -8,6 +8,8 @@ requireLogin();
 include '../includes/theme.php';
 include '../includes/header.php';
 
+include '../includes/profile_helpers.php';
+
 $user_id = $_SESSION['user_id'] ?? 0;
 $theme = getTheme($conn, $user_id);
 
@@ -16,29 +18,13 @@ $userStmt->bind_param('i', $user_id);
 $userStmt->execute();
 $user = $userStmt->get_result()->fetch_assoc() ?: [];
 
-$name = trim($_SESSION['name'] ?? (($user['firstName'] ?? '') . ' ' . ($user['lastName'] ?? '')));
-$name = $name !== '' ? $name : 'User';
+$name  = resolveProfileName($_SESSION, $user, 'User');
 $email = $_SESSION['email'] ?? $user['email'] ?? 'No email found';
 
-$avatarStmt = $conn->prepare('SELECT avatar FROM user_avatars WHERE user_id = ? LIMIT 1');
-$avatarStmt->bind_param('i', $user_id);
-$avatarStmt->execute();
-$avatarRow = $avatarStmt->get_result()->fetch_assoc();
-$avatarSrc = $avatarRow['avatar'] ?? null;
-
-if (!$avatarSrc) {
-    $oldPic = $user['profile_picture'] ?? '';
-    if (is_string($oldPic) && strpos($oldPic, 'data:') === 0) {
-        $avatarSrc = $oldPic;
-    } elseif (!empty($oldPic)) {
-        $avatarSrc = '../uploads/' . $oldPic;
-    }
-}
-
-$hasAvatar = !empty($avatarSrc);
-
-$nameParts = preg_split('/\s+/', trim($name));
-$initials = strtoupper(substr($nameParts[0] ?? 'U', 0, 1) . substr($nameParts[1] ?? '', 0, 1));
+$avatar    = resolveUserAvatar($conn, $user_id, $user);
+$avatarSrc = $avatar['src'];
+$hasAvatar = $avatar['has_avatar'];
+$initials  = profileInitials($name, 'U');
 ?>
 
 <!DOCTYPE html>
@@ -480,7 +466,8 @@ body {
 
 </div>
 </div>
-</div>
+
+<?php include '../includes/chatbot_widget.php'; ?>
 
 </body>
 </html>

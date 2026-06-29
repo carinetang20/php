@@ -3,6 +3,7 @@ session_start();
 include '../db.php';
 include '../includes/auth.php';
 requireLogin();
+include '../includes/profile_helpers.php';
 
 include '../includes/theme.php';
 include '../includes/header.php';
@@ -53,65 +54,26 @@ if (isset($_POST['save'])) {
         } elseif ($fileSize > 5000000) {
             $errorMessage = 'File too large. Maximum size is 5MB.';
         } else {
-            $mimeType = mime_content_type($tmpName);
-            $src = null;
+            $processed = processProfilePictureUpload($tmpName);
 
-            if ($mimeType === 'image/jpeg') {
-                $src = imagecreatefromjpeg($tmpName);
-            } elseif ($mimeType === 'image/png') {
-                $src = imagecreatefrompng($tmpName);
-            } elseif ($mimeType === 'image/gif') {
-                $src = imagecreatefromgif($tmpName);
+            if (!$processed['ok']) {
+                $errorMessage = $processed['error'];
             } else {
-                $errorMessage = 'Unsupported image type.';
-            }
+                $base64Image = $processed['data_uri'];
 
-            if ($errorMessage === '' && $src) {
-                $origW   = imagesx($src);
-                $origH   = imagesy($src);
-                $maxSize = 120;
+                $stmt = $conn->prepare('
+                    INSERT INTO user_avatars (user_id, avatar)
+                    VALUES (?, ?)
+                    ON DUPLICATE KEY UPDATE avatar = VALUES(avatar)
+                ');
+                $stmt->bind_param('is', $user_id, $base64Image);
 
-                if ($origW > $origH) {
-                    $newW = $maxSize;
-                    $newH = (int) ($origH * $maxSize / $origW);
+                if ($stmt->execute()) {
+                    $successMessage = 'Profile picture updated successfully!';
+                    $avatarSrc = $base64Image;
+                    $hasAvatar = true;
                 } else {
-                    $newH = $maxSize;
-                    $newW = (int) ($origW * $maxSize / $origH);
-                }
-
-                $newW = max(1, $newW);
-                $newH = max(1, $newH);
-                $resized = imagecreatetruecolor($newW, $newH);
-                $white = imagecolorallocate($resized, 255, 255, 255);
-                imagefill($resized, 0, 0, $white);
-                imagecopyresampled($resized, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-
-                ob_start();
-                imagejpeg($resized, null, 60);
-                $imageData = ob_get_clean();
-
-                imagedestroy($src);
-                imagedestroy($resized);
-
-                $base64Image = 'data:image/jpeg;base64,' . base64_encode($imageData);
-
-                if (strlen($base64Image) > 200000) {
-                    $errorMessage = 'Image too large after compression. Please use a smaller image.';
-                } else {
-                    $stmt = $conn->prepare('
-                        INSERT INTO user_avatars (user_id, avatar)
-                        VALUES (?, ?)
-                        ON DUPLICATE KEY UPDATE avatar = VALUES(avatar)
-                    ');
-                    $stmt->bind_param('is', $user_id, $base64Image);
-
-                    if ($stmt->execute()) {
-                        $successMessage = 'Profile picture updated successfully!';
-                        $avatarSrc = $base64Image;
-                        $hasAvatar = true;
-                    } else {
-                        $errorMessage = 'Could not save profile picture. Please try again.';
-                    }
+                    $errorMessage = 'Could not save profile picture. Please try again.';
                 }
             }
         }

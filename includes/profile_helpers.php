@@ -49,3 +49,69 @@ function resolveUserAvatar(mysqli $conn, int $userId, array $user = [], string $
         'has_avatar'  => $avatarSrc !== '',
     ];
 }
+
+/**
+ * Resize and compress an uploaded profile picture to a JPEG data URI.
+ *
+ * @return array{ok: bool, data_uri: string, error: string}
+ */
+function processProfilePictureUpload(
+    string $tmpPath,
+    int $maxDimension = 200,
+    int $jpegQuality = 75,
+    int $maxDataUriLength = 0
+): array {
+    if (!is_uploaded_file($tmpPath)) {
+        return ['ok' => false, 'data_uri' => '', 'error' => 'Invalid upload. Please try again.'];
+    }
+
+    $mimeType = mime_content_type($tmpPath);
+    $src      = false;
+
+    if ($mimeType === 'image/jpeg') {
+        $src = @imagecreatefromjpeg($tmpPath);
+    } elseif ($mimeType === 'image/png') {
+        $src = @imagecreatefrompng($tmpPath);
+    } elseif ($mimeType === 'image/gif') {
+        $src = @imagecreatefromgif($tmpPath);
+    }
+
+    if ($src === false) {
+        return ['ok' => false, 'data_uri' => '', 'error' => 'Could not process this image. Please use JPG, PNG, or GIF.'];
+    }
+
+    $origW = imagesx($src);
+    $origH = imagesy($src);
+
+    if ($origW > $origH) {
+        $newW = $maxDimension;
+        $newH = (int) max(1, $origH * $maxDimension / $origW);
+    } else {
+        $newH = $maxDimension;
+        $newW = (int) max(1, $origW * $maxDimension / $origH);
+    }
+
+    $resized = imagecreatetruecolor($newW, $newH);
+    $white   = imagecolorallocate($resized, 255, 255, 255);
+    imagefill($resized, 0, 0, $white);
+    imagecopyresampled($resized, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+
+    ob_start();
+    imagejpeg($resized, null, $jpegQuality);
+    $imageData = ob_get_clean();
+
+    imagedestroy($src);
+    imagedestroy($resized);
+
+    if (!is_string($imageData) || $imageData === '') {
+        return ['ok' => false, 'data_uri' => '', 'error' => 'Could not compress image. Please try another file.'];
+    }
+
+    $dataUri = 'data:image/jpeg;base64,' . base64_encode($imageData);
+
+    if ($maxDataUriLength > 0 && strlen($dataUri) > $maxDataUriLength) {
+        return ['ok' => false, 'data_uri' => '', 'error' => 'Image too large after compression. Please use a smaller image.'];
+    }
+
+    return ['ok' => true, 'data_uri' => $dataUri, 'error' => ''];
+}

@@ -3,6 +3,7 @@ session_start();
 include "../db.php";
 include "../includes/auth.php";
 requireAdmin();
+include "../includes/profile_helpers.php";
 
 include "../includes/theme.php";
 include "../includes/header.php";
@@ -63,45 +64,12 @@ if (isset($_POST['save'])) {
         } elseif (!is_uploaded_file($tmpName)) {
             $errorMessage = 'Invalid upload. Please try again.';
         } else {
-            $mimeType = mime_content_type($tmpName);
-            $src = false;
+            $processed = processProfilePictureUpload($tmpName);
 
-            if ($mimeType === 'image/jpeg') {
-                $src = @imagecreatefromjpeg($tmpName);
-            } elseif ($mimeType === 'image/png') {
-                $src = @imagecreatefrompng($tmpName);
-            } elseif ($mimeType === 'image/gif') {
-                $src = @imagecreatefromgif($tmpName);
-            }
-
-            if (!$src) {
-                $errorMessage = 'Could not process this image. Please use JPG, PNG, or GIF.';
+            if (!$processed['ok']) {
+                $errorMessage = $processed['error'];
             } else {
-                $origW   = imagesx($src);
-                $origH   = imagesy($src);
-                $maxSize = 200;
-
-                if ($origW > $origH) {
-                    $newW = $maxSize;
-                    $newH = (int) max(1, $origH * $maxSize / $origW);
-                } else {
-                    $newH = $maxSize;
-                    $newW = (int) max(1, $origW * $maxSize / $origH);
-                }
-
-                $resized = imagecreatetruecolor($newW, $newH);
-                $white   = imagecolorallocate($resized, 255, 255, 255);
-                imagefill($resized, 0, 0, $white);
-                imagecopyresampled($resized, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-
-                ob_start();
-                imagejpeg($resized, null, 75);
-                $imageData = ob_get_clean();
-
-                imagedestroy($src);
-                imagedestroy($resized);
-
-                $base64Image = 'data:image/jpeg;base64,' . base64_encode($imageData);
+                $base64Image = $processed['data_uri'];
 
                 $update = $conn->prepare('UPDATE users SET profile_picture = ? WHERE id = ?');
                 $update->bind_param('si', $base64Image, $user_id);

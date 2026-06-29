@@ -10,4 +10,5 @@
 <link rel="stylesheet" href="../includes/ui-polish.css">
 <link rel="stylesheet" href="../includes/dashboard-features.css">
 <link rel="stylesheet" href="../includes/app-background.css">
+<link rel="stylesheet" href="../includes/dark-theme-readable.css">
 <script src="../includes/theme-toggle.js"></script>

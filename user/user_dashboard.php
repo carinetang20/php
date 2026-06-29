@@ -37,7 +37,7 @@ try {
     $totalRejected = (int) ($stmt->get_result()->fetch_assoc()['total'] ?? 0);
     $stmt->close();
 
-    $stmt = $conn->prepare("
+    $upcomingStmt = $conn->prepare("
         SELECT s.*, r.status
         FROM requests r
         INNER JOIN services s ON r.service_id = s.id
@@ -47,16 +47,28 @@ try {
         ORDER BY s.event_date ASC
         LIMIT 6
     ");
-    $stmt->bind_param('i', $user_id);
-    $stmt->execute();
-    $upcomingServices = $stmt->get_result();
+    $upcomingStmt->bind_param('i', $user_id);
+    $upcomingStmt->execute();
+    $upcomingResult = $upcomingStmt->get_result();
+    $upcomingActivities = [];
+    while ($row = $upcomingResult->fetch_assoc()) {
+        $upcomingActivities[] = $row;
+    }
+    $upcomingStmt->close();
 
-    $featured = $conn->query("
+    $featuredResult = $conn->query("
         SELECT id, title, description, image, event_date, location, category
         FROM services
         ORDER BY id ASC
         LIMIT 8
     ");
+    $featuredServices = [];
+    if ($featuredResult) {
+        while ($row = $featuredResult->fetch_assoc()) {
+            $featuredServices[] = $row;
+        }
+        $featuredResult->free();
+    }
 
     $nextEvent = null;
     $nextStmt = $conn->prepare("
@@ -94,30 +106,26 @@ $impactScore = userImpactScore($totalApproved, $totalPending);
 $impactLevel = userImpactLevel($impactScore);
 $achievementBadges = userAchievementBadges($totalApproved);
 
-$sdgPillars = [
+$sdgFocusAreas = [
     [
         'icon'  => 'bi-people-fill',
         'title' => 'Inclusive Communities',
         'desc'  => 'Join programmes that welcome everyone and strengthen neighbourhood bonds.',
-        'link'  => 'services.php',
     ],
     [
         'icon'  => 'bi-tree-fill',
         'title' => 'Green Public Spaces',
         'desc'  => 'Support clean-ups, tree planting, and activities that keep cities livable.',
-        'link'  => 'community_news.php',
     ],
     [
         'icon'  => 'bi-house-heart-fill',
         'title' => 'Local Welfare',
         'desc'  => 'Volunteer for food drives, aid programmes, and community support initiatives.',
-        'link'  => 'donate.php',
     ],
     [
         'icon'  => 'bi-shield-check',
         'title' => 'Safe & Resilient',
         'desc'  => 'Build safer neighbourhoods through training, preparedness, and shared action.',
-        'link'  => 'support_centre.php',
     ],
 ];
 ?>
@@ -134,7 +142,6 @@ $sdgPillars = [
 * { box-sizing: border-box; }
 
 .dark-theme .page-wrap .stat-card,
-.dark-theme .page-wrap .pillar-card,
 .dark-theme .page-wrap .program-card,
 .dark-theme .page-wrap .activity-card,
 .dark-theme .page-wrap .empty-card,
@@ -143,7 +150,6 @@ $sdgPillars = [
 }
 
 .light-theme .page-wrap .stat-card,
-.light-theme .page-wrap .pillar-card,
 .light-theme .page-wrap .program-card,
 .light-theme .page-wrap .activity-card,
 .light-theme .page-wrap .empty-card,
@@ -477,63 +483,106 @@ $sdgPillars = [
 
 .section-link:hover { text-decoration: underline; }
 
-/* SDG pillars */
-.pillars-grid {
+/* SDG focus areas — informational panel, not interactive cards */
+.section-info-tag {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    vertical-align: middle;
+    margin-left: 8px;
+    background: rgba(34, 197, 94, 0.12);
+    color: #16a34a;
+}
+
+.dark-theme .section-info-tag {
+    background: rgba(34, 197, 94, 0.15);
+    color: #86efac;
+}
+
+.focus-areas-panel {
+    padding: 1rem;
+    border-radius: 16px;
+    margin-bottom: 2rem;
+    border: 1px dashed;
+}
+
+.focus-areas-panel .section-head {
+    margin-bottom: 0.85rem;
+}
+
+.dark-theme .focus-areas-panel {
+    background: rgba(34, 197, 94, 0.04);
+    border-color: rgba(34, 197, 94, 0.22);
+}
+
+.light-theme .focus-areas-panel {
+    background: rgba(34, 197, 94, 0.05);
+    border-color: rgba(34, 197, 94, 0.3);
+}
+
+.focus-areas-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 2rem;
+    gap: 10px;
+    margin-bottom: 0;
 }
 
-.pillar-card {
-    border-radius: 16px;
-    padding: 1.15rem;
-    text-decoration: none;
-    color: inherit;
-    transition: 0.2s ease;
-}
-
-.dark-theme .pillar-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.light-theme .pillar-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-}
-
-.pillar-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(34, 197, 94, 0.4);
-}
-
-.pillar-icon {
-    width: 40px;
-    height: 40px;
+.focus-area-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 0.9rem;
     border-radius: 12px;
+    cursor: default;
+    user-select: text;
+}
+
+.dark-theme .focus-area-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-left: 3px solid rgba(34, 197, 94, 0.45);
+}
+
+.light-theme .focus-area-card {
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(34, 197, 94, 0.14);
+    border-left: 3px solid #22c55e;
+}
+
+.focus-area-icon {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
-    margin-bottom: 10px;
-    background: rgba(34, 197, 94, 0.12);
-    color: #22c55e;
+    font-size: 0.85rem;
+    background: rgba(34, 197, 94, 0.1);
+    color: #16a34a;
+    opacity: 0.85;
 }
 
-.pillar-card h4 {
-    font-size: 0.88rem;
+.dark-theme .focus-area-icon {
+    color: #86efac;
+}
+
+.focus-area-body h4 {
+    font-size: 0.82rem;
     font-weight: 700;
-    margin-bottom: 6px;
+    margin: 0 0 4px;
     line-height: 1.3;
 }
 
-.pillar-card p {
-    font-size: 0.76rem;
+.focus-area-body p {
+    font-size: 0.74rem;
     line-height: 1.45;
     margin: 0;
-    opacity: 0.75;
+    opacity: 0.7;
 }
 
 /* Stats */
@@ -802,7 +851,7 @@ $sdgPillars = [
 .light-theme .empty-card p { color: #64748b; }
 
 @media (max-width: 992px) {
-    .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+    .focus-areas-grid { grid-template-columns: repeat(2, 1fr); }
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
     .activity-grid { grid-template-columns: 1fr; }
 }
@@ -811,7 +860,7 @@ $sdgPillars = [
     .sdg-hero-inner { grid-template-columns: 1fr; }
     .sdg-emblem { display: none; }
     .stats-grid { grid-template-columns: 1fr; }
-    .pillars-grid { grid-template-columns: 1fr; }
+    .focus-areas-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -846,8 +895,8 @@ $sdgPillars = [
                     sustainable cities and communities.
                 </p>
                 <div class="sdg-actions">
-                    <a href="services.php" class="btn-sdg-primary">
-                        <i class="bi bi-grid"></i> Explore Services
+                    <a href="donate.php" class="btn-sdg-primary">
+                        <i class="bi bi-heart-fill"></i> Donate
                     </a>
                     <a href="user_feedback.php" class="btn-sdg-outline">
                         <i class="bi bi-chat-dots"></i> Give Feedback
@@ -876,33 +925,46 @@ $sdgPillars = [
             </a>
         <?php endif; ?>
         <?php if ($announcement): ?>
-            <a href="community_news.php" class="dash-alert announcement<?= ($announcement['priority'] ?? '') === 'high' ? ' urgent' : '' ?>">
-                <div class="dash-alert-icon"><i class="bi bi-<?= ($announcement['category'] ?? '') === 'urgent' ? 'exclamation-triangle' : 'megaphone' ?>"></i></div>
+            <div class="dash-alert announcement<?= ($announcement['priority'] ?? '') === 'high' ? ' urgent' : '' ?>">
+                <div class="dash-alert-icon">
+                    <i class="bi bi-<?= ($announcement['category'] ?? '') === 'urgent' ? 'exclamation-triangle' : 'megaphone' ?>"></i>
+                </div>
                 <div>
                     <strong><?= htmlspecialchars($announcement['title']) ?></strong>
-                    <span><?= htmlspecialchars(strlen($announcement['body']) > 90 ? substr($announcement['body'], 0, 89) . '…' : $announcement['body']) ?></span>
+                    <span>
+                        <?= htmlspecialchars(
+                            strlen($announcement['body']) > 90
+                                ? substr($announcement['body'], 0, 89) . '…'
+                                : $announcement['body']
+                        ) ?>
+                    </span>
                 </div>
-            </a>
+            </div>
         <?php endif; ?>
     </div>
     <?php endif; ?>
 
-    <div class="section-head">
-        <div>
-            <h3>SDG 11 focus areas</h3>
-            <p>How you can contribute to sustainable communities</p>
+    <section class="focus-areas-panel" aria-labelledby="sdg-focus-areas-heading">
+        <div class="section-head">
+            <div>
+                <h3 id="sdg-focus-areas-heading">SDG 11 focus areas <span class="section-info-tag">Info</span></h3>
+                <p>Reference themes that guide our community programmes</p>
+            </div>
         </div>
-    </div>
-
-    <div class="pillars-grid reveal-stagger">
-        <?php foreach ($sdgPillars as $pillar): ?>
-            <a href="<?= htmlspecialchars($pillar['link']) ?>" class="pillar-card">
-                <div class="pillar-icon"><i class="bi <?= htmlspecialchars($pillar['icon']) ?>"></i></div>
-                <h4><?= htmlspecialchars($pillar['title']) ?></h4>
-                <p><?= htmlspecialchars($pillar['desc']) ?></p>
-            </a>
-        <?php endforeach; ?>
-    </div>
+        <div class="focus-areas-grid reveal-stagger">
+            <?php foreach ($sdgFocusAreas as $area): ?>
+                <div class="focus-area-card">
+                    <div class="focus-area-icon" aria-hidden="true">
+                        <i class="bi <?= htmlspecialchars($area['icon']) ?>"></i>
+                    </div>
+                    <div class="focus-area-body">
+                        <h4><?= htmlspecialchars($area['title']) ?></h4>
+                        <p><?= htmlspecialchars($area['desc']) ?></p>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
 
     <div class="section-head">
         <div>
@@ -960,16 +1022,14 @@ $sdgPillars = [
         <a href="services.php" class="section-link">Browse all →</a>
     </div>
 
-    <?php if ($featured && $featured->num_rows > 0): ?>
+    <?php if (count($featuredServices) > 0): ?>
         <div class="programs-scroll reveal-once">
-            <?php while ($service = $featured->fetch_assoc()):
-                $img = !empty($service['image'])
-                    ? '../' . htmlspecialchars($service['image'])
-                    : '../uploads/default.jpg';
+            <?php foreach ($featuredServices as $service):
+                $img = serviceImageSrc($service['image']);
                 $eventDate = date('j M Y', strtotime($service['event_date']));
             ?>
                 <a href="services.php" class="program-card">
-                    <img src="<?= $img ?>" alt="" class="program-img">
+                    <img src="<?= htmlspecialchars($img) ?>" alt="" class="program-img">
                     <div class="program-body">
                         <?php if (!empty($service['category'])): ?>
                             <span class="program-tag"><?= htmlspecialchars($service['category']) ?></span>
@@ -981,7 +1041,7 @@ $sdgPillars = [
                         <p class="program-desc"><?= htmlspecialchars($service['description']) ?></p>
                     </div>
                 </a>
-            <?php endwhile; ?>
+            <?php endforeach; ?>
         </div>
     <?php else: ?>
         <div class="empty-card">
@@ -998,20 +1058,19 @@ $sdgPillars = [
         </div>
     </div>
 
-    <?php if ($upcomingServices && $upcomingServices->num_rows > 0): ?>
+    <?php if (count($upcomingActivities) > 0): ?>
         <div class="activity-grid reveal-stagger">
-            <?php while ($service = $upcomingServices->fetch_assoc()):
-                $imgPath = !empty($service['image']) ? '../uploads/' . basename($service['image']) : '';
+            <?php foreach ($upcomingActivities as $service):
+                $imgPath = serviceImageSrc($service['image']);
                 $status = $service['status'];
+                $eventDate = date('j M Y', strtotime($service['event_date']));
             ?>
                 <div class="activity-card">
-                    <?php if ($imgPath !== ''): ?>
-                        <img src="<?= htmlspecialchars($imgPath) ?>" alt="" class="activity-img">
-                    <?php endif; ?>
+                    <img src="<?= htmlspecialchars($imgPath) ?>" alt="" class="activity-img">
                     <div class="activity-body">
                         <div class="activity-title"><?= htmlspecialchars($service['title']) ?></div>
                         <div class="activity-meta">
-                            <div><i class="bi bi-calendar-event me-1"></i><?= htmlspecialchars($service['event_date']) ?></div>
+                            <div><i class="bi bi-calendar-event me-1"></i><?= $eventDate ?></div>
                             <div><i class="bi bi-clock me-1"></i><?= htmlspecialchars($service['start_time']) ?> – <?= htmlspecialchars($service['end_time']) ?></div>
                             <div><i class="bi bi-geo-alt me-1"></i><?= htmlspecialchars($service['location']) ?></div>
                         </div>
@@ -1021,7 +1080,7 @@ $sdgPillars = [
                         </span>
                     </div>
                 </div>
-            <?php endwhile; ?>
+            <?php endforeach; ?>
         </div>
     <?php else: ?>
         <div class="empty-card">

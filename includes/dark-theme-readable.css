@@ -1,0 +1,138 @@
+/**
+ * Dark theme — make muted/gray text white for readability.
+ * Loaded last in header.php; uses !important to override page-level gray tones.
+ */
+
+body.dark-theme {
+    color: #ffffff;
+}
+
+body.dark-theme p,
+body.dark-theme li,
+body.dark-theme label,
+body.dark-theme small,
+body.dark-theme td,
+body.dark-theme th,
+body.dark-theme dd,
+body.dark-theme dt,
+body.dark-theme .hero-text,
+body.dark-theme .subtitle,
+body.dark-theme .form-hint,
+body.dark-theme .search-hint,
+body.dark-theme .form-lead,
+body.dark-theme .form-footer,
+body.dark-theme .filter-btn,
+body.dark-theme .filter-link,
+body.dark-theme .status-nav-link,
+body.dark-theme .theme-pill,
+body.dark-theme .purpose-pill,
+body.dark-theme .topic-pill,
+body.dark-theme .payment-card,
+body.dark-theme .amount-btn,
+body.dark-theme .category-chip,
+body.dark-theme .empty-text,
+body.dark-theme .empty-card p,
+body.dark-theme .chart-subtitle,
+body.dark-theme .updated-note,
+body.dark-theme .news-read,
+body.dark-theme .news-excerpt,
+body.dark-theme .service-desc,
+body.dark-theme .service-meta,
+body.dark-theme .program-desc,
+body.dark-theme .activity-meta,
+body.dark-theme .request-meta,
+body.dark-theme .status-message,
+body.dark-theme .toggle-info span,
+body.dark-theme .impact-item span,
+body.dark-theme .trust-card p,
+body.dark-theme .faq-answer,
+body.dark-theme .topic-card p,
+body.dark-theme .section-head p,
+body.dark-theme .team-card .bio,
+body.dark-theme .value-card p,
+body.dark-theme .pillar-card p,
+body.dark-theme .focus-area-body p,
+body.dark-theme .story-text,
+body.dark-theme .timeline-body p,
+body.dark-theme .timeline-event,
+body.dark-theme .a11y-card-body p,
+body.dark-theme .a11y-card-body li,
+body.dark-theme .gl-card-body p,
+body.dark-theme .gl-card-body li,
+body.dark-theme .contact-card span,
+body.dark-theme .results-bar,
+body.dark-theme .search-panel-label,
+body.dark-theme .legend-item,
+body.dark-theme .event-meta,
+body.dark-theme .day-panel-head p,
+body.dark-theme .calendar-hero p,
+body.dark-theme .site-footer-brand p,
+body.dark-theme .site-footer-col a,
+body.dark-theme .site-footer-copy,
+body.dark-theme .site-footer-legal a,
+body.dark-theme .custom-amount label,
+body.dark-theme .form-group label,
+body.dark-theme .about-hero-lead,
+body.dark-theme .support-hero p,
+body.dark-theme .donate-hero p,
+body.dark-theme .faq-hero p,
+body.dark-theme .news-hero p,
+body.dark-theme .services-hero p,
+body.dark-theme .requests-hero p,
+body.dark-theme .settings-hero p,
+body.dark-theme .sdg-hero p,
+body.dark-theme .a11y-hero p,
+body.dark-theme .gl-hero p,
+body.dark-theme .contact-hero p,
+body.dark-theme .team-hero p,
+body.dark-theme .status-hero p {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+body.dark-theme input::placeholder,
+body.dark-theme textarea::placeholder {
+    color: rgba(255, 255, 255, 0.72) !important;
+}
+
+/* Keep green accent text */
+body.dark-theme .section-label,
+body.dark-theme .hero-badge,
+body.dark-theme .news-date,
+body.dark-theme .featured-date,
+body.dark-theme .status-date,
+body.dark-theme .read-link,
+body.dark-theme .news-footer,
+body.dark-theme .news-stat strong,
+body.dark-theme .panel-head h2,
+body.dark-theme .cc-chat-title,
+body.dark-theme .cc-chat-link,
+body.dark-theme a.read-link,
+body.dark-theme .form-footer a,
+body.dark-theme .site-footer-col a:hover,
+body.dark-theme .site-footer-legal a:hover {
+    color: #4ade80 !important;
+}
+
+body.dark-theme .filter-btn.active,
+body.dark-theme .status-nav-link.active,
+body.dark-theme .nav-link.active,
+body.dark-theme .purpose-pill.active,
+body.dark-theme .theme-pill.active {
+    color: #ffffff !important;
+}
+
+body.dark-theme .hero-title,
+body.dark-theme .site-footer-brand .brand-name {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme h4,
+body.dark-theme h5,
+body.dark-theme h6 {
+    color: #ffffff !important;
+}

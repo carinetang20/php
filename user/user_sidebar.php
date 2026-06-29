@@ -38,8 +38,7 @@ $theme = $theme ?? 'light';
 .main-content {
     margin-left: 260px;
     width: calc(100% - 260px);
-    min-height: 100vh;
-    padding: 0 25px 40px;
+    padding: 0 25px;
     overflow-x: hidden;
     transition: margin-left 0.3s ease, width 0.3s ease;
 }

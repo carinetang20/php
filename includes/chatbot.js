@@ -6,7 +6,10 @@
         return;
     }
 
-    const apiUrl = root.dataset.apiUrl || 'chat_api.php';
+    const boot = window.CC_CHAT_BOOT || {};
+    const apiUrl = boot.apiUrl || root.dataset.apiUrl || '/phpassignment/user/chat_api.php';
+    const userId = String(boot.userId || root.dataset.userId || '0');
+    const storageKey = 'cc_chatbot_history_' + userId;
     const panel = document.getElementById('cc-chat-panel');
     const launcher = document.getElementById('cc-chat-launcher');
     const messagesEl = document.getElementById('cc-chat-messages');
@@ -44,6 +47,77 @@
     let isLoading = false;
     let initialized = false;
     let userHasSentMessage = false;
+
+    function readLocalHistory() {
+        try {
+            const raw = localStorage.getItem(storageKey);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function writeLocalHistory(history) {
+        if (!Array.isArray(history) || history.length === 0) {
+            return;
+        }
+
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(history.slice(-20)));
+        } catch (error) {
+            // Ignore storage quota errors.
+        }
+    }
+
+    function clearLocalHistory() {
+        try {
+            localStorage.removeItem(storageKey);
+        } catch (error) {
+            // Ignore storage errors.
+        }
+    }
+
+    function normalizeHistory(history) {
+        if (!Array.isArray(history)) {
+            return [];
+        }
+
+        return history
+            .map(function (entry) {
+                const role = entry && entry.role === 'user' ? 'user' : 'assistant';
+                const content = String((entry && entry.content) || '').trim();
+                return content === '' ? null : { role: role, content: content };
+            })
+            .filter(Boolean);
+    }
+
+    function longestHistory() {
+        const candidates = [
+            normalizeHistory(boot.history || []),
+            readLocalHistory(),
+        ];
+
+        let best = [];
+        candidates.forEach(function (candidate) {
+            if (candidate.length > best.length) {
+                best = candidate;
+            }
+        });
+
+        return best;
+    }
+
+    function appendLocalMessage(role, content) {
+        const text = String(content || '').trim();
+        if (text === '') {
+            return;
+        }
+
+        const history = readLocalHistory();
+        history.push({ role: role === 'user' ? 'user' : 'assistant', content: text });
+        writeLocalHistory(history);
+    }
 
     function escapeHtml(text) {
         return String(text)
@@ -163,28 +237,93 @@
         return response.json();
     }
 
+    function renderHistory(history) {
+        const normalized = normalizeHistory(history);
+        if (normalized.length === 0) {
+            return false;
+        }
+
+        messagesEl.innerHTML = '';
+
+        normalized.forEach(function (entry) {
+            addBubble(entry.content, entry.role === 'user' ? 'user' : 'bot');
+        });
+
+        userHasSentMessage = true;
+        writeLocalHistory(normalized);
+        return true;
+    }
+
+    function restoreChatFromStorage() {
+        const history = longestHistory();
+        if (history.length > 0) {
+            return renderHistory(history);
+        }
+        return false;
+    }
+
+    async function syncHistoryToServer(history) {
+        const normalized = normalizeHistory(history);
+        if (normalized.length === 0) {
+            return normalized;
+        }
+
+        const body = new URLSearchParams();
+        body.append('action', 'sync');
+        body.append('history', JSON.stringify(normalized));
+
+        try {
+            const data = await fetchJson(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body.toString(),
+            });
+
+            if (data.ok && Array.isArray(data.history)) {
+                return normalizeHistory(data.history);
+            }
+        } catch (error) {
+            // Keep local history if sync fails.
+        }
+
+        return normalized;
+    }
+
     async function initChat() {
         if (initialized) {
             scrollToBottom(true);
             return;
         }
 
-        try {
-            const data = await fetchJson(apiUrl);
-            if (data.ok && data.greeting) {
-                addBubble(data.greeting, 'bot');
-                renderPrompts(data.prompts || []);
+        initialized = true;
+
+        const restored = restoreChatFromStorage();
+
+        if (!restored) {
+            if (boot.greeting) {
+                addBubble(boot.greeting, 'bot');
+            } else {
+                addBubble('Hello! Ask me anything about Community Connect.', 'bot');
             }
-            if (subtitleEl) {
-                subtitleEl.textContent = data.provider
-                    ? 'Powered by ' + data.provider
-                    : 'Community Connect Assistant';
-            }
-            initialized = true;
-        } catch (error) {
-            addBubble('Hello! Ask me anything about Community Connect.', 'bot');
-            initialized = true;
+            renderPrompts(boot.prompts || []);
+        } else {
+            renderPrompts([]);
         }
+
+        if (subtitleEl) {
+            subtitleEl.textContent = boot.provider
+                ? 'Powered by ' + boot.provider
+                : 'Community Connect Assistant';
+        }
+
+        const localHistory = readLocalHistory();
+        const serverHistory = normalizeHistory(boot.history || []);
+
+        if (localHistory.length > serverHistory.length) {
+            syncHistoryToServer(localHistory);
+        }
+
+        scrollToBottom(true);
     }
 
     async function sendMessage(message) {
@@ -192,10 +331,13 @@
             return;
         }
 
+        const trimmed = message.trim();
         userHasSentMessage = true;
         renderPrompts([]);
 
-        addBubble(message.trim(), 'user');
+        addBubble(trimmed, 'user');
+        appendLocalMessage('user', trimmed);
+
         input.value = '';
         input.style.height = 'auto';
         setLoading(true);
@@ -203,7 +345,7 @@
 
         try {
             const body = new URLSearchParams();
-            body.append('message', message.trim());
+            body.append('message', trimmed);
 
             const data = await fetchJson(apiUrl, {
                 method: 'POST',
@@ -215,12 +357,17 @@
 
             if (data.ok) {
                 addBubble(data.reply, 'bot', data.links || []);
+                appendLocalMessage('assistant', data.reply);
             } else {
-                addBubble(data.reply || 'Something went wrong. Please try again.', 'bot');
+                const errorReply = data.reply || 'Something went wrong. Please try again.';
+                addBubble(errorReply, 'bot');
+                appendLocalMessage('assistant', errorReply);
             }
         } catch (error) {
             hideTyping();
-            addBubble('Could not reach the assistant. Please check your connection and try again.', 'bot');
+            const errorReply = 'Could not reach the assistant. Please check your connection and try again.';
+            addBubble(errorReply, 'bot');
+            appendLocalMessage('assistant', errorReply);
         } finally {
             setLoading(false);
             input.focus();
@@ -235,6 +382,8 @@
 
         setLoading(true);
         userHasSentMessage = false;
+        clearLocalHistory();
+        boot.history = [];
 
         try {
             const body = new URLSearchParams();
@@ -249,7 +398,7 @@
             messagesEl.innerHTML = '';
             if (data.ok && data.reply) {
                 addBubble(data.reply, 'bot');
-                renderPrompts(data.prompts || []);
+                renderPrompts(data.prompts || boot.prompts || []);
             }
         } catch (error) {
             messagesEl.innerHTML = '';
@@ -311,4 +460,12 @@
             form.requestSubmit();
         }
     });
+
+    window.addEventListener('pageshow', function () {
+        restoreChatFromStorage();
+        scrollToBottom(true);
+    });
+
+    restoreChatFromStorage();
+    initChat();
 })();

@@ -89,27 +89,55 @@ function gatherChatbotLiveContext(mysqli $conn, int $userId): array
     $requests = $reqStmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
     $pending = $approved = $rejected = 0;
-    foreach ($requests as $req) {
-        match ($req['status'] ?? '') {
-            'pending'  => $pending++,
-            'approved' => $approved++,
-            'rejected' => $rejected++,
+    $statsStmt = $conn->prepare("
+        SELECT status, COUNT(*) AS total
+        FROM requests
+        WHERE user_id = ?
+        GROUP BY status
+    ");
+    $statsStmt->bind_param('i', $userId);
+    $statsStmt->execute();
+    $statsResult = $statsStmt->get_result();
+
+    while ($row = $statsResult->fetch_assoc()) {
+        match (strtolower((string) ($row['status'] ?? ''))) {
+            'pending'  => $pending = (int) $row['total'],
+            'approved' => $approved = (int) $row['total'],
+            'rejected' => $rejected = (int) $row['total'],
             default    => null,
         };
     }
 
-    $services = [];
+    $totalServices = 0;
+    $servicesByCategory = [];
+    $categoryResult = $conn->query('
+        SELECT category, COUNT(*) AS total
+        FROM services
+        GROUP BY category
+        ORDER BY category ASC
+    ');
+
+    if ($categoryResult) {
+        while ($row = $categoryResult->fetch_assoc()) {
+            $category = trim((string) ($row['category'] ?? 'Uncategorised'));
+            $count    = (int) ($row['total'] ?? 0);
+            $servicesByCategory[$category] = $count;
+            $totalServices += $count;
+        }
+    }
+
+    $servicesSample = [];
     $svcResult = $conn->query('
         SELECT title, category, description, event_date, location, slots_available
         FROM services
         ORDER BY event_date ASC
-        LIMIT 12
+        LIMIT 15
     ');
 
     if ($svcResult) {
         while ($row = $svcResult->fetch_assoc()) {
-            $slotInfo   = serviceSlotInfo($conn, $row);
-            $services[] = [
+            $slotInfo         = serviceSlotInfo($conn, $row);
+            $servicesSample[] = [
                 'title'           => $row['title'],
                 'category'        => $row['category'],
                 'date'            => $row['event_date'],
@@ -144,14 +172,18 @@ function gatherChatbotLiveContext(mysqli $conn, int $userId): array
             'email'      => $user['email'] ?? '',
             'occupation' => $user['occupation'] ?? '',
         ],
+        'platform_stats' => [
+            'total_services'       => $totalServices,
+            'services_by_category' => $servicesByCategory,
+        ],
         'request_stats' => compact('pending', 'approved', 'rejected'),
         'impact'        => [
             'score' => userImpactScore($approved, $pending),
             'level' => userImpactLevel(userImpactScore($approved, $pending)),
         ],
-        'requests'      => $requests,
-        'services'      => $services,
-        'announcements' => $announcements,
+        'requests'         => $requests,
+        'services_sample'  => $servicesSample,
+        'announcements'    => $announcements,
         'pages'         => [
             'Dashboard'       => 'user_dashboard.php',
             'Services'        => 'services.php',
@@ -183,6 +215,8 @@ You are Community Connect AI — a helpful assistant for the Community Connect v
 
 Rules:
 - Answer naturally and conversationally using LIVE DATA below.
+- For counts (services, requests, categories), always use platform_stats and request_stats — never count items in services_sample or requests arrays.
+- services_sample is only a preview listing, not the full catalogue.
 - Help with services, requests, profile, donations, support, and navigation.
 - Suggest pages with: → Page Name (e.g. → Services, → My Requests).
 - Stay on Community Connect topics. Never invent features or share other users' data.

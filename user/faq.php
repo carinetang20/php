@@ -529,10 +529,6 @@ body {
             Find quick answers about joining services, tracking requests,
             managing your account, and getting support on Community Connect.
         </p>
-        <div class="hero-stat">
-            <strong><?= count($faqs) ?></strong>
-            <span>Questions answered</span>
-        </div>
     </section>
 
     <div class="search-panel">

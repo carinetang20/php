@@ -312,7 +312,7 @@ body {
                            id="current_password"
                            name="current_password"
                            class="form-control-custom"
-                           autocomplete="current-password"
+                           autocomplete="new-password"
                            required>
                 </div>
 

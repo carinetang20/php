@@ -549,7 +549,6 @@ body {
                 <i class="bi bi-people-fill"></i>
                 <?= htmlspecialchars($article['tag']) ?>
             </span>
-            <span class="meta-read"><?= (int) $article['read_mins'] ?> min read</span>
         </div>
         <h1><?= htmlspecialchars($article['title']) ?></h1>
         <div class="section-divider"></div>

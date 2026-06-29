@@ -3,21 +3,22 @@
  */
 :root {
     --app-bg-image: url('https://img.freepik.com/free-vector/botanical-copy-space-social-ads-template-vector_53876-136525.jpg?semt=ais_hybrid&w=1400&q=80');
+    --app-bg-dark-overlay: linear-gradient(
+        135deg,
+        rgba(15, 23, 42, 0.62),
+        rgba(2, 6, 23, 0.76)
+    );
+    --app-bg-dark-panel: rgba(15, 23, 42, 0.68);
 }
 
-body.dark-theme.app-bg,
-body.light-theme.app-bg {
-    background-size: cover, 100% auto;
+/* Dark theme: darken image for readability while keeping botanical pattern visible */
+body.dark-theme {
+    background-color: #020617;
+    background-image: var(--app-bg-dark-overlay), var(--app-bg-image);
+    background-size: cover, cover;
     background-position: center, center;
     background-repeat: no-repeat, no-repeat;
     background-attachment: fixed, fixed;
-}
-
-body.dark-theme.app-bg {
-    background-color: #0f172a;
-    background-image:
-        linear-gradient(135deg, rgba(15, 23, 42, 0.58), rgba(2, 6, 23, 0.68)),
-        var(--app-bg-image);
 }
 
 body.light-theme.app-bg {
@@ -25,6 +26,10 @@ body.light-theme.app-bg {
     background-image:
         linear-gradient(135deg, rgba(248, 250, 252, 0.75), rgba(236, 253, 245, 0.7)),
         var(--app-bg-image);
+    background-size: cover, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: fixed, fixed;
 }
 
 /* Light glass surfaces so background shows between cards */
@@ -62,8 +67,27 @@ body.light-theme.app-bg {
 .dark-theme.app-bg .chart-panel,
 .dark-theme.app-bg .feedback-card,
 .dark-theme.app-bg .profile-card,
-.dark-theme.app-bg .request-row {
+.dark-theme.app-bg .request-row,
+body.dark-theme .news-hero,
+body.dark-theme .faq-hero,
+body.dark-theme .support-hero,
+body.dark-theme .about-hero,
+body.dark-theme .donate-hero,
+body.dark-theme .settings-hero,
+body.dark-theme .services-hero,
+body.dark-theme .requests-hero,
+body.dark-theme .status-hero,
+body.dark-theme .calendar-hero,
+body.dark-theme .search-panel,
+body.dark-theme .featured-story,
+body.dark-theme .form-card,
+body.dark-theme .news-card,
+body.dark-theme .faq-item,
+body.dark-theme .contact-card,
+body.dark-theme .admin-hero {
+    background: var(--app-bg-dark-panel) !important;
     backdrop-filter: blur(12px);
+    border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 /* Profile page: let body botanical image show through */
@@ -73,5 +97,5 @@ body.app-bg .profile-bg {
 
 body.app-bg .profile-orb,
 body.app-bg .profile-grid {
-    opacity: 0.3;
+    opacity: 0.28;
 }

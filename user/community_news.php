@@ -53,45 +53,9 @@ $articles = [
         'link'     => 'fundraising.php',
         'read_mins'=> 3,
     ],
-    [
-        'title'    => 'Tree Planting Day 2026',
-        'excerpt'  => 'Over 200 saplings were planted in local parks as part of our green initiative to build a more sustainable future.',
-        'date'     => '28 May 2026',
-        'image'    => '../uploads/treeplanting.jpg',
-        'category' => 'environment',
-        'tag'      => 'Environment',
-        'link'     => 'services.php',
-        'read_mins'=> 3,
-    ],
-    [
-        'title'    => 'Food Bank Distribution Drive',
-        'excerpt'  => 'Volunteers packed and delivered essential groceries to families in need across three community districts.',
-        'date'     => '20 May 2026',
-        'image'    => '../uploads/food_bank.jpg',
-        'category' => 'programmes',
-        'tag'      => 'Community Aid',
-        'link'     => 'services.php',
-        'read_mins'=> 4,
-    ],
-    [
-        'title'    => 'First Aid Training Session',
-        'excerpt'  => 'Community members learned life-saving skills in a certified first aid workshop held at the local community centre.',
-        'date'     => '14 May 2026',
-        'image'    => '../uploads/first_aid.jpg',
-        'category' => 'workshops',
-        'tag'      => 'Training',
-        'link'     => 'services.php',
-        'read_mins'=> 5,
-    ],
 ];
 
-$categories = [
-    'all'         => 'All News',
-    'programmes'  => 'Programmes',
-    'workshops'   => 'Workshops',
-    'achievements'=> 'Achievements',
-    'environment' => 'Environment',
-];
+
 ?>
 
 <!DOCTYPE html>
@@ -617,7 +581,6 @@ body {
                 <div class="news-body">
                     <div class="news-meta">
                         <span class="news-date"><?= htmlspecialchars($article['date']) ?></span>
-                        <span class="news-read"><?= (int) $article['read_mins'] ?> min read</span>
                     </div>
                     <div class="news-title"><?= htmlspecialchars($article['title']) ?></div>
                     <p class="news-excerpt"><?= htmlspecialchars($article['excerpt']) ?></p>

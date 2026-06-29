@@ -1,5 +1,17 @@
 /* Community Connect AI Chatbot */
 
+#cc-chatbot-root {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+}
+
+#cc-chatbot-root .cc-chat-launcher,
+#cc-chatbot-root .cc-chat-panel {
+    pointer-events: auto;
+}
+
 .cc-chat-launcher {
     position: fixed;
     right: 24px;

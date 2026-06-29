@@ -99,3 +99,10 @@ function daysUntil(string $date): int
 
     return (int) $today->diff($target)->format('%r%a');
 }
+
+function serviceImageSrc(?string $image): string
+{
+    $path = ($image !== null && $image !== '') ? $image : 'uploads/default.jpg';
+
+    return '../' . ltrim($path, '/');
+}

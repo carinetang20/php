@@ -63,7 +63,6 @@ body {
     overflow: hidden;
 }
 
-/* Full-bleed background — no side gap from .main-content padding */
 .main-content.profile-main {
     padding: 0;
 }
@@ -72,7 +71,6 @@ body {
     padding: 0 1.25rem;
 }
 
-/* Full-page background layer */
 .profile-bg {
     position: absolute;
     inset: 0;
@@ -414,7 +412,7 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> app-bg">
 <?php include 'user_sidebar.php'; ?>
 <div class="main-content profile-main">
 <div class="profile-page">

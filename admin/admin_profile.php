@@ -177,7 +177,7 @@ $initials = strtoupper(substr($nameParts[0] ?? 'A', 0, 1) . substr($nameParts[1]
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> app-bg">
 <?php include "admin_sidebar.php"; ?>
 <div class="main-content">
 <div class="profile-wrap">

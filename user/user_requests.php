@@ -471,7 +471,7 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> app-bg">
 <?php include "user_sidebar.php"; ?>
 <div class="main-content">
 <div class="requests-page">

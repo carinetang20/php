@@ -496,7 +496,7 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> app-bg">
 <?php include 'admin_sidebar.php'; ?>
 <div class="main-content">
 <div class="page-wrap">

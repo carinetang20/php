@@ -133,8 +133,24 @@ $sdgPillars = [
 <style>
 * { box-sizing: border-box; }
 
-body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+/* Glass surfaces — page-specific (shared bg in app-background.css) */
+.dark-theme .page-wrap .stat-card,
+.dark-theme .page-wrap .pillar-card,
+.dark-theme .page-wrap .program-card,
+.dark-theme .page-wrap .activity-card,
+.dark-theme .page-wrap .empty-card,
+.dark-theme .page-wrap .impact-card {
+    backdrop-filter: blur(12px);
+}
+
+.light-theme .page-wrap .stat-card,
+.light-theme .page-wrap .pillar-card,
+.light-theme .page-wrap .program-card,
+.light-theme .page-wrap .activity-card,
+.light-theme .page-wrap .empty-card,
+.light-theme .page-wrap .impact-card {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(12px);
 }
 
 .page-wrap {
@@ -389,7 +405,6 @@ body {
     background: rgba(34, 197, 94, 0.16);
 }
 
-/* Hero CTA: outline by default, gradient fill on hover */
 .sdg-actions .btn-sdg-outline {
     background: transparent;
 }
@@ -802,7 +817,7 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> app-bg">
 <?php include 'user_sidebar.php'; ?>
 <div class="main-content">
 <div class="page-wrap">
@@ -895,7 +910,6 @@ body {
             <h3>Your community participation</h3>
             <p>Track how your volunteer applications are progressing</p>
         </div>
-        <a href="user_requests.php" class="section-link">View all requests →</a>
     </div>
 
     <div class="stats-grid reveal-stagger">

@@ -841,7 +841,7 @@ $quickLinks = [
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> app-bg">
 <?php include 'admin_sidebar.php'; ?>
 <div class="main-content">
 <div class="page-wrap">
@@ -865,7 +865,7 @@ $quickLinks = [
         <div class="admin-hero-inner">
             <div>
                 <div class="admin-hero-badge"><i class="bi bi-shield-check"></i> Admin Control Centre</div>
-                <h2>Managing community impact at a glance</h2>
+                <h2>Manage community activities</h2>
                 <p>Monitor requests, services, and engagement across Community Connect.</p>
             </div>
             <div class="admin-hero-stat">

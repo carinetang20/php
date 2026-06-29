@@ -1,0 +1,77 @@
+/**
+ * Botanical background for main app pages (user + admin)
+ */
+:root {
+    --app-bg-image: url('https://img.freepik.com/free-vector/botanical-copy-space-social-ads-template-vector_53876-136525.jpg?semt=ais_hybrid&w=1400&q=80');
+}
+
+body.dark-theme.app-bg,
+body.light-theme.app-bg {
+    background-size: cover, 100% auto;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: fixed, fixed;
+}
+
+body.dark-theme.app-bg {
+    background-color: #0f172a;
+    background-image:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.58), rgba(2, 6, 23, 0.68)),
+        var(--app-bg-image);
+}
+
+body.light-theme.app-bg {
+    background-color: #f8fafc;
+    background-image:
+        linear-gradient(135deg, rgba(248, 250, 252, 0.75), rgba(236, 253, 245, 0.7)),
+        var(--app-bg-image);
+}
+
+/* Light glass surfaces so background shows between cards */
+.light-theme.app-bg .stat-card,
+.light-theme.app-bg .pillar-card,
+.light-theme.app-bg .program-card,
+.light-theme.app-bg .activity-card,
+.light-theme.app-bg .empty-card,
+.light-theme.app-bg .impact-card,
+.light-theme.app-bg .service-card,
+.light-theme.app-bg .request-card,
+.light-theme.app-bg .kpi-card,
+.light-theme.app-bg .panel,
+.light-theme.app-bg .chart-panel,
+.light-theme.app-bg .feedback-card,
+.light-theme.app-bg .profile-card,
+.light-theme.app-bg .request-row,
+.light-theme.app-bg .news-hero,
+.light-theme.app-bg .services-hero,
+.light-theme.app-bg .requests-hero {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(12px);
+}
+
+.dark-theme.app-bg .stat-card,
+.dark-theme.app-bg .pillar-card,
+.dark-theme.app-bg .program-card,
+.dark-theme.app-bg .activity-card,
+.dark-theme.app-bg .empty-card,
+.dark-theme.app-bg .impact-card,
+.dark-theme.app-bg .service-card,
+.dark-theme.app-bg .request-card,
+.dark-theme.app-bg .kpi-card,
+.dark-theme.app-bg .panel,
+.dark-theme.app-bg .chart-panel,
+.dark-theme.app-bg .feedback-card,
+.dark-theme.app-bg .profile-card,
+.dark-theme.app-bg .request-row {
+    backdrop-filter: blur(12px);
+}
+
+/* Profile page: let body botanical image show through */
+body.app-bg .profile-bg {
+    background: none !important;
+}
+
+body.app-bg .profile-orb,
+body.app-bg .profile-grid {
+    opacity: 0.3;
+}

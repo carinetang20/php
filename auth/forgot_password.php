@@ -2,11 +2,15 @@
 session_start();
 include '../db.php';
 require_once '../includes/password_reset.php';
+require_once '../includes/form_validation.php';
 
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $result = requestPasswordReset($conn, trim($_POST['email'] ?? ''));
+    $emailCheck = fv_email(trim($_POST['email'] ?? ''));
+    $result = $emailCheck['error'] !== ''
+        ? ['ok' => false, 'message' => $emailCheck['error']]
+        : requestPasswordReset($conn, $emailCheck['value']);
 
     if ($result['ok']) {
         $_SESSION['password_reset_pending_email'] = $result['email'] ?? trim($_POST['email'] ?? '');
@@ -27,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="../includes/form-validation.css">
 <?php include __DIR__ . '/includes/reset_styles.inc.php'; ?>
 </head>
 <body>
@@ -49,13 +54,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     <?php endif; ?>
 
-    <form method="POST">
-        <div class="mb-3 position-relative">
+    <form method="POST" data-cc-validate novalidate>
+        <div class="mb-3 position-relative cc-field-wrap">
             <i class="bi bi-envelope input-icon position-absolute top-50 start-0 translate-middle-y ms-3"></i>
             <input type="email"
                    name="email"
                    class="form-control ps-5"
                    placeholder="Enter your email"
+                   data-validate="email"
                    required>
         </div>
 
@@ -69,5 +75,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </div>
 
+<script src="../includes/form-validation.js"></script>
 </body>
 </html>

@@ -8,8 +8,9 @@ requireLogin();
 include "../includes/theme.php";
 include "../includes/service_helpers.php";
 include "../includes/admin_notifications_helper.php";
+require_once "../includes/request_notifications.php";
 include "../includes/form_validation.php";
-include "../includes/header.php";
+include "../includes/profile_helpers.php";
 $user_id = $_SESSION['user_id'];
 
 $theme = getTheme($conn, $user_id);
@@ -43,6 +44,29 @@ $form = [
     'emergency_contact' => '',
     'occupation' => '',
 ];
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $profile = loadUserProfileFields($conn, $user_id);
+
+    $form['firstName']  = trim((string) ($profile['firstName'] ?? ''));
+    $form['lastName']   = trim((string) ($profile['lastName'] ?? ''));
+    $form['email']      = trim((string) ($profile['email'] ?? ''));
+    $form['phone']      = trim((string) ($profile['phone'] ?? ''));
+    $form['gender']     = trim((string) ($profile['gender'] ?? ''));
+    $form['address']    = trim((string) ($profile['address'] ?? ''));
+    $form['occupation'] = trim((string) ($profile['occupation'] ?? ''));
+
+    $dob = trim((string) ($profile['dateOfBirth'] ?? ''));
+    if ($dob !== '' && $dob !== '0000-00-00') {
+        try {
+            $birthDate = new DateTime($dob);
+            $today     = new DateTime('today');
+            $form['age'] = (string) max(0, $birthDate->diff($today)->y);
+        } catch (Exception $e) {
+            $form['age'] = '';
+        }
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $validated = fv_collect([
@@ -134,6 +158,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
 
     if ($stmt->execute()) {
+        $requestId = (int) $conn->insert_id;
+
+        syncUserProfileFields($conn, $user_id, [
+            'phone'      => $phone,
+            'address'    => $address,
+            'occupation' => $occupation,
+        ]);
+
         if (systemNotificationEnabled($conn, 'notify_service_join')) {
             createAdminNotification(
                 $conn,
@@ -143,7 +175,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
         }
 
-        header('Location: services.php?joined=1');
+        notifyRequestSubmitted($conn, $user_id, $requestId, $service_id, $serviceTitle);
+
+        header('Location: user_requests.php?submitted=1');
         exit();
     }
 
@@ -163,7 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <title>Join Service</title>
 
-
+<?php include "../includes/header.php"; ?>
 
 <style>
 
@@ -529,7 +563,14 @@ input[type="radio"]{
     <?php endif; ?>
 </p>
 
-<form method="POST" data-cc-validate novalidate>
+<form method="POST"
+      data-cc-validate
+      data-cc-confirm="Your application will be sent for administrator review. Please make sure all details are correct before continuing."
+      data-cc-confirm-title="Submit application?"
+      data-cc-confirm-variant="primary"
+      data-cc-confirm-btn="Submit"
+      data-cc-cancel-btn="Cancel"
+      novalidate>
 
 <input type="hidden" name="service_id" value="<?= $service_id ?>">
 

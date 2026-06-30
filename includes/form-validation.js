@@ -277,6 +277,54 @@
         return '';
     }
 
+    function validateFormFields(form) {
+        let hasError = false;
+
+        form.querySelectorAll('[data-validate]').forEach(function (field) {
+            if (validateField(field) !== '') {
+                hasError = true;
+            }
+        });
+
+        ['gender', 'topic', 'type', 'purpose', 'payment'].forEach(function (name) {
+            const field = form.querySelector('input[name="' + name + '"]');
+            if (!field) {
+                return;
+            }
+
+            const required = field.required || form.querySelector('input[name="' + name + '"][required]');
+            if (!required) {
+                return;
+            }
+
+            if (validateRadioGroup(form, name, 'Please make a selection.') !== '') {
+                hasError = true;
+            }
+        });
+
+        if (hasError) {
+            const firstInvalid = form.querySelector('.cc-invalid, .cc-field-error.is-visible');
+            if (firstInvalid) {
+                const focusTarget = firstInvalid.matches('input, textarea, select')
+                    ? firstInvalid
+                    : form.querySelector('.cc-invalid input, [data-validate].cc-invalid');
+                if (focusTarget) {
+                    focusTarget.focus();
+                }
+            }
+        }
+
+        return !hasError;
+    }
+
+    window.ccValidateForm = function (form) {
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-cc-validate')) {
+            return true;
+        }
+
+        return validateFormFields(form);
+    };
+
     function initForm(form) {
         let submitted = false;
 
@@ -302,43 +350,25 @@
 
         form.addEventListener('submit', function (event) {
             submitted = true;
-            let hasError = false;
 
-            form.querySelectorAll('[data-validate]').forEach(function (field) {
-                if (validateField(field) !== '') {
-                    hasError = true;
-                }
-            });
-
-            ['gender', 'topic', 'type', 'purpose', 'payment'].forEach(function (name) {
-                const field = form.querySelector('input[name="' + name + '"]');
-                if (!field) {
-                    return;
-                }
-                const required = field.required || field.closest('form').querySelector('input[name="' + name + '"][required]');
-                if (!required) {
-                    return;
-                }
-                const message = validateRadioGroup(form, name, 'Please make a selection.');
-                if (message !== '') {
-                    hasError = true;
-                }
-            });
-
-            if (hasError) {
+            if (!validateFormFields(form)) {
                 event.preventDefault();
-                const firstInvalid = form.querySelector('.cc-invalid, .cc-field-error.is-visible');
-                if (firstInvalid) {
-                    const focusTarget = firstInvalid.matches('input, textarea, select')
-                        ? firstInvalid
-                        : form.querySelector('.cc-invalid input, [data-validate].cc-invalid');
-                    if (focusTarget) {
-                        focusTarget.focus();
-                    }
-                }
+                event.stopPropagation();
             }
         });
     }
 
-    document.querySelectorAll('form[data-cc-validate]').forEach(initForm);
+    function bootValidation() {
+        document.querySelectorAll('form[data-cc-validate]').forEach(function (form) {
+            if (form.dataset.ccValidationInit === '1') {
+                return;
+            }
+
+            form.dataset.ccValidationInit = '1';
+            initForm(form);
+        });
+    }
+
+    bootValidation();
+    document.addEventListener('DOMContentLoaded', bootValidation);
 })();

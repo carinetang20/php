@@ -8,22 +8,39 @@ include '../includes/theme.php';
 include '../includes/header.php';
 require_once '../includes/change_password_handler.php';
 
-$user_id = $_SESSION['user_id'];
+$user_id = (int) $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 $errorMessage = '';
 $successMessage = '';
+$accountEmail = getChangePasswordAccountEmail($conn, $user_id);
+$maskedEmail = maskEmailAddress($accountEmail);
+$codeSent = hasActiveChangePasswordVerification($conn, $user_id);
+$mailDevHint = getMailDevLogHint();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_code'])) {
+    $sendResult = sendChangePasswordVerificationCode($conn, $user_id);
+
+    if ($sendResult['ok']) {
+        $successMessage = $sendResult['message'];
+        $codeSent = true;
+    } else {
+        $errorMessage = $sendResult['message'];
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['send_code'])) {
     $result = processPasswordChange(
         $conn,
         $user_id,
         trim($_POST['current_password'] ?? ''),
         trim($_POST['new_password'] ?? ''),
-        trim($_POST['confirm_password'] ?? '')
+        trim($_POST['confirm_password'] ?? ''),
+        trim($_POST['verification_code'] ?? '')
     );
 
     if ($result['ok']) {
         $successMessage = $result['message'];
+        $codeSent = false;
     } else {
         $errorMessage = $result['message'];
     }
@@ -181,6 +198,77 @@ body {
     color: #16a34a;
 }
 
+.verify-panel {
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 1.1rem;
+}
+
+.dark-theme .verify-panel {
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.18);
+}
+
+.light-theme .verify-panel {
+    background: rgba(239, 246, 255, 0.9);
+    border: 1px solid rgba(59, 130, 246, 0.15);
+}
+
+.verify-panel p {
+    margin: 0 0 0.85rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+}
+
+.dark-theme .verify-panel p { color: #cbd5e1; }
+.light-theme .verify-panel p { color: #475569; }
+
+.verify-panel strong { color: #22c55e; }
+
+.dev-mail-note {
+    margin-top: 0.85rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.22);
+    color: #b45309;
+}
+
+.dark-theme .dev-mail-note { color: #fbbf24; }
+
+.dev-mail-note code {
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.btn-send-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    transition: 0.2s ease;
+}
+
+.btn-send-code:hover {
+    background: rgba(34, 197, 94, 0.18);
+}
+
+.code-input {
+    letter-spacing: 0.25em;
+    font-weight: 700;
+    text-align: center;
+}
+
 .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -228,6 +316,28 @@ body {
     box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
 }
 
+.input-wrap {
+    position: relative;
+}
+
+.input-wrap .form-control-custom {
+    padding-right: 44px;
+}
+
+.input-wrap .toggle-eye {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.input-wrap .toggle-eye:hover {
+    color: #22c55e;
+}
+
 .btn-save {
     width: 100%;
     display: inline-flex;
@@ -273,9 +383,9 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> app-bg no-sidebar">
 
-<a href="user_profile.php" class="back-btn ms-4 mt-4">
+<a href="user_profile.php" class="back-btn">
     <i class="bi bi-arrow-left"></i>
 </a>
 
@@ -284,7 +394,7 @@ body {
     <section class="settings-hero">
         <span class="hero-badge"><i class="bi bi-shield-lock"></i> Security</span>
         <h1>Change Password</h1>
-        <p>Update your account password.</p>
+        <p>Verify your email, then update your account password.</p>
     </section>
 
     <div class="settings-stack">
@@ -304,42 +414,86 @@ body {
                 <div class="alert-success"><?= htmlspecialchars($successMessage) ?></div>
             <?php endif; ?>
 
+            <div class="verify-panel">
+                <p>
+                    <i class="bi bi-envelope-check"></i>
+                    For security, we will send a 6-digit verification code to
+                    <strong><?= htmlspecialchars($maskedEmail !== '' ? $maskedEmail : 'your email') ?></strong>.
+                </p>
+                <form method="POST" style="margin:0;">
+                    <button type="submit" name="send_code" value="1" class="btn-send-code">
+                        <i class="bi bi-send"></i>
+                        <?= $codeSent ? 'Resend verification code' : 'Send verification code' ?>
+                    </button>
+                </form>
+                <?php if ($mailDevHint !== ''): ?>
+                    <div class="dev-mail-note">
+                        <i class="bi bi-terminal"></i>
+                        <?= htmlspecialchars($mailDevHint) ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
             <form method="POST" data-cc-validate novalidate>
 
                 <div class="form-group cc-field-wrap">
-                    <label for="current_password">Current Password</label>
-                    <input type="password"
-                           id="current_password"
-                           name="current_password"
-                           class="form-control-custom"
-                           autocomplete="new-password"
-                           data-validate="password"
-                           data-min="1"
+                    <label for="verification_code">Email Verification Code</label>
+                    <input type="text"
+                           id="verification_code"
+                           name="verification_code"
+                           class="form-control-custom code-input"
+                           inputmode="numeric"
+                           pattern="\d{6}"
+                           maxlength="6"
+                           placeholder="000000"
+                           autocomplete="one-time-code"
                            required>
+                </div>
+
+                <div class="form-group cc-field-wrap">
+                    <label for="current_password">Current Password</label>
+                    <div class="input-wrap">
+                        <input type="password"
+                               id="current_password"
+                               name="current_password"
+                               class="form-control-custom"
+                               autocomplete="new-password"
+                               data-validate="password"
+                               data-min="1"
+                            
+                               required>
+                        <i class="bi bi-eye toggle-eye" onclick="togglePassword('current_password', this)" aria-hidden="true"></i>
+                    </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group cc-field-wrap">
                         <label for="new_password">New Password</label>
-                        <input type="password"
-                               id="new_password"
-                               name="new_password"
-                               class="form-control-custom"
-                               autocomplete="new-password"
-                               data-validate="password"
-                               data-min="6"
-                               required>
+                        <div class="input-wrap">
+                            <input type="password"
+                                   id="new_password"
+                                   name="new_password"
+                                   class="form-control-custom"
+                                   autocomplete="new-password"
+                                   data-validate="password"
+                                   data-min="6"
+                                   required>
+                            <i class="bi bi-eye toggle-eye" onclick="togglePassword('new_password', this)" aria-hidden="true"></i>
+                        </div>
                     </div>
                     <div class="form-group cc-field-wrap">
                         <label for="confirm_password">Confirm Password</label>
-                        <input type="password"
-                               id="confirm_password"
-                               name="confirm_password"
-                               class="form-control-custom"
-                               autocomplete="new-password"
-                               data-validate="password"
-                               data-min="6"
-                               required>
+                        <div class="input-wrap">
+                            <input type="password"
+                                   id="confirm_password"
+                                   name="confirm_password"
+                                   class="form-control-custom"
+                                   autocomplete="new-password"
+                                   data-validate="password"
+                                   data-min="6"
+                                   required>
+                            <i class="bi bi-eye toggle-eye" onclick="togglePassword('confirm_password', this)" aria-hidden="true"></i>
+                        </div>
                     </div>
                 </div>
 
@@ -359,6 +513,10 @@ body {
     </div>
 
 </div>
+
+<?php include '../includes/footer.php'; ?>
+
+<script src="../includes/form-utils.js"></script>
 
 </body>
 </html>

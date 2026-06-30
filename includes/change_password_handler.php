@@ -2,15 +2,28 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/change_password_verification.php';
+
 /**
- * Validate and update a user's password.
+ * Validate and update a user's password (requires email verification code).
  *
  * @return array{ok: bool, message: string}
  */
-function processPasswordChange(mysqli $conn, int $userId, string $currentPassword, string $newPassword, string $confirmPassword): array
-{
-    if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
-        return ['ok' => false, 'message' => 'All password fields are required.'];
+function processPasswordChange(
+    mysqli $conn,
+    int $userId,
+    string $currentPassword,
+    string $newPassword,
+    string $confirmPassword,
+    string $verificationCode
+): array {
+    if ($verificationCode === '' || $currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
+        return ['ok' => false, 'message' => 'All fields are required, including the verification code.'];
+    }
+
+    $codeResult = verifyChangePasswordCode($conn, $userId, $verificationCode);
+    if (!$codeResult['ok']) {
+        return $codeResult;
     }
 
     if (strlen($newPassword) < 6) {
@@ -30,6 +43,10 @@ function processPasswordChange(mysqli $conn, int $userId, string $currentPasswor
         return ['ok' => false, 'message' => 'Current password is incorrect.'];
     }
 
+    if (password_verify($newPassword, $user['password'])) {
+        return ['ok' => false, 'message' => 'New password must be different from your current password.'];
+    }
+
     $hashed = password_hash($newPassword, PASSWORD_DEFAULT);
     $update = $conn->prepare('UPDATE users SET password = ? WHERE id = ?');
     $update->bind_param('si', $hashed, $userId);
@@ -37,6 +54,8 @@ function processPasswordChange(mysqli $conn, int $userId, string $currentPasswor
     if (!$update->execute()) {
         return ['ok' => false, 'message' => 'Update failed. Please try again.'];
     }
+
+    clearChangePasswordVerification($conn, $userId);
 
     return ['ok' => true, 'message' => 'Password updated successfully!'];
 }

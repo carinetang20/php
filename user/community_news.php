@@ -16,7 +16,7 @@ $totalApproved = (int) ($conn->query("SELECT COUNT(*) FROM requests WHERE status
 $featured = [
     'title'   => 'Over 500 Volunteers Joined Community Clean-Up Campaign',
     'excerpt' => 'Community Connect organised one of the largest environmental campaigns this year. Volunteers across multiple locations helped create cleaner, healthier public spaces for everyone.',
-    'date'    => '15 June 2026',
+    'date'    => '15 July 2026',
     'image'   => '../uploads/beachcleanup.jpg',
     'tag'     => 'Featured',
     'link'    => 'services.php',
@@ -26,7 +26,7 @@ $articles = [
     [
         'title'    => 'New Volunteer Programme Launched',
         'excerpt'  => 'Join our latest programme focused on supporting local families and improving community welfare across the region.',
-        'date'     => '12 June 2026',
+        'date'     => '12 July 2026',
         'image'    => '../uploads/soup_kitchen.jpg',
         'category' => 'programmes',
         'tag'      => 'Volunteering',
@@ -36,7 +36,7 @@ $articles = [
     [
         'title'    => 'Digital Skills Workshop',
         'excerpt'  => 'Participants gained practical digital skills through hands-on workshops conducted by industry experts and mentors.',
-        'date'     => '08 June 2026',
+        'date'     => '08 July 2026',
         'image'    => '../uploads/digital_literacy.jpg',
         'category' => 'workshops',
         'tag'      => 'Digital Skills',
@@ -46,7 +46,7 @@ $articles = [
     [
         'title'    => 'Community Fundraising Success',
         'excerpt'  => 'Thanks to generous contributors, our recent fundraising campaign exceeded its target goal ahead of schedule.',
-        'date'     => '02 June 2026',
+        'date'     => '02 July 2026',
         'image'    => '../uploads/communitypic.png',
         'category' => 'achievements',
         'tag'      => 'Fundraising',

@@ -12,5 +12,7 @@
 <link rel="stylesheet" href="../includes/app-background.css">
 <link rel="stylesheet" href="../includes/dark-theme-readable.css">
 <link rel="stylesheet" href="../includes/form-validation.css">
+<link rel="stylesheet" href="../includes/confirm_dialog.css">
 <script src="../includes/theme-toggle.js"></script>
+<script src="../includes/confirm_dialog.js" defer></script>
 <script src="../includes/form-validation.js" defer></script>

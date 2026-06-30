@@ -8,9 +8,12 @@ requireLogin();
 include "../includes/theme.php";
 include "../includes/header.php";
 include "../includes/status_requests.php";
+require_once "../includes/request_notifications.php";
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
+
+bootstrapUserRequestNotifications($conn, $user_id);
 
 $requestData = fetchAllUserRequests($conn, $user_id);
 $requests    = $requestData['requests'];
@@ -23,17 +26,7 @@ $filters = [
     'rejected' => 'Rejected',
 ];
 
-$statusLabels = [
-    'pending'  => 'Pending',
-    'approved' => 'Approved',
-    'rejected' => 'Rejected',
-];
-
-$statusIcons = [
-    'pending'  => 'bi-hourglass-split',
-    'approved' => 'bi-check-circle-fill',
-    'rejected' => 'bi-x-circle-fill',
-];
+$showSubmitSuccess = isset($_GET['submitted']);
 ?>
 
 <!DOCTYPE html>
@@ -43,6 +36,7 @@ $statusIcons = [
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Requests | Community Connect</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../includes/user_request_cards.css">
 
 <style>
 * { box-sizing: border-box; }
@@ -198,137 +192,6 @@ body {
     color: #ffffff;
 }
 
-/* Request cards */
-.requests-list {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    margin-bottom: 2rem;
-}
-
-.request-card {
-    display: grid;
-    grid-template-columns: 240px 1fr;
-    gap: 0;
-    border-radius: 20px;
-    overflow: hidden;
-    transition: 0.2s ease;
-    min-height: 180px;
-}
-
-.request-card.hidden { display: none; }
-
-.dark-theme .request-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.light-theme .request-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-}
-
-.request-card:hover {
-    border-color: rgba(34, 197, 94, 0.35);
-    transform: translateY(-2px);
-}
-
-.request-thumb {
-    width: 100%;
-    height: 100%;
-    min-height: 180px;
-    object-fit: cover;
-    display: block;
-}
-
-.request-body {
-    padding: 1.35rem 1.5rem;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.request-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-}
-
-.request-title {
-    font-size: 1.2rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.status-badge.pending {
-    background: rgba(245, 158, 11, 0.12);
-    color: #f59e0b;
-}
-
-.status-badge.approved {
-    background: rgba(34, 197, 94, 0.12);
-    color: #22c55e;
-}
-
-.status-badge.rejected {
-    background: rgba(239, 68, 68, 0.12);
-    color: #ef4444;
-}
-
-.category-badge {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    background: rgba(34, 197, 94, 0.1);
-    color: #22c55e;
-    margin-bottom: 12px;
-    width: fit-content;
-}
-
-.request-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 20px;
-    font-size: 0.9rem;
-    margin-bottom: 10px;
-}
-
-.dark-theme .request-meta { color: #94a3b8; }
-.light-theme .request-meta { color: #64748b; }
-
-.request-meta span {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.request-meta i { color: #22c55e; }
-
-.request-applied {
-    font-size: 0.85rem;
-    opacity: 0.7;
-    margin-top: 4px;
-}
-
 /* Empty states */
 .empty-card,
 .no-filter-results {
@@ -404,18 +267,6 @@ body {
 
 @media (max-width: 576px) {
     .requests-hero h1 { font-size: 1.65rem; }
-    .request-card {
-        grid-template-columns: 1fr;
-        min-height: 0;
-    }
-    .request-thumb {
-        width: 100%;
-        height: 180px;
-        min-height: 180px;
-    }
-    .request-body {
-        padding: 1.15rem 1.25rem 1.25rem;
-    }
 }
 </style>
 </head>
@@ -426,8 +277,9 @@ body {
 <div class="requests-page">
 
     <section class="requests-hero">
+        <span class="hero-badge"><i class="bi bi-clipboard-check"></i> Application Tracker</span>
         <h1>My Requests</h1>
-        <p>Track the status of every community service you have applied for.</p>
+        <p>Track every community service you have applied for. Expand any card to view full event and application details.</p>
         <div class="hero-stats">
             <div class="hero-stat all">
                 <strong><?= (int) $counts['all'] ?></strong>
@@ -461,42 +313,8 @@ body {
             <?php endforeach; ?>
         </div>
 
-        <div class="requests-list" id="requestsList">
-            <?php foreach ($requests as $req): ?>
-                <article class="request-card <?= htmlspecialchars($req['status']) ?>"
-                         data-status="<?= htmlspecialchars($req['status']) ?>">
-
-                    <img src="<?= htmlspecialchars($req['image']) ?>"
-                         alt=""
-                         class="request-thumb">
-
-                    <div class="request-body">
-                        <div class="request-top">
-                            <div class="request-title"><?= htmlspecialchars($req['title']) ?></div>
-                            <span class="status-badge <?= htmlspecialchars($req['status']) ?>">
-                                <i class="bi <?= htmlspecialchars($statusIcons[$req['status']] ?? 'bi-circle') ?>"></i>
-                                <?= htmlspecialchars($statusLabels[$req['status']] ?? ucfirst($req['status'])) ?>
-                            </span>
-                        </div>
-
-                        <span class="category-badge"><?= htmlspecialchars($req['category']) ?></span>
-
-                        <div class="request-meta">
-                            <span><i class="bi bi-geo-alt"></i><?= htmlspecialchars($req['location']) ?></span>
-                            <span><i class="bi bi-calendar-event"></i><?= date('j M Y', strtotime($req['event_date'])) ?></span>
-                            <span>
-                                <i class="bi bi-clock"></i>
-                                <?= date('g:i A', strtotime($req['start_time'])) ?> – <?= date('g:i A', strtotime($req['end_time'])) ?>
-                            </span>
-                        </div>
-
-                        <div class="request-applied">
-                            Applied <?= date('j M Y, g:i A', strtotime($req['created_at'])) ?>
-                            · Request #<?= (int) $req['id'] ?>
-                        </div>
-                    </div>
-                </article>
-            <?php endforeach; ?>
+        <div class="ur-list" id="requestsList">
+            <?php renderUserRequestCards($requests); ?>
         </div>
 
         <div class="no-filter-results" id="noFilterResults">
@@ -523,10 +341,11 @@ body {
 </div>
 
 <?php if (count($requests) > 0): ?>
+<script src="../includes/request_card_toggle.js" defer></script>
 <script>
 (function () {
     const buttons = document.querySelectorAll('.filter-btn');
-    const cards = document.querySelectorAll('.request-card');
+    const cards = document.querySelectorAll('.ur-card');
     const noResults = document.getElementById('noFilterResults');
 
     buttons.forEach(function (btn) {
@@ -547,6 +366,40 @@ body {
             noResults.classList.toggle('show', visible === 0);
         });
     });
+})();
+</script>
+<?php endif; ?>
+
+<?php if ($showSubmitSuccess): ?>
+<script>
+(function () {
+    function showSubmitSuccessDialog() {
+        if (typeof window.ccAlert !== 'function') {
+            return;
+        }
+
+        window.ccAlert(
+            'Your application has been submitted successfully. An administrator will review it and you will receive a notification when your status is updated.',
+            {
+                title: 'Application Submitted!',
+                variant: 'success',
+                icon: 'bi-clipboard-check-fill',
+                confirmText: 'Got it'
+            }
+        );
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', showSubmitSuccessDialog);
+    } else {
+        showSubmitSuccessDialog();
+    }
+
+    if (window.history.replaceState) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('submitted');
+        window.history.replaceState({}, '', url);
+    }
 })();
 </script>
 <?php endif; ?>

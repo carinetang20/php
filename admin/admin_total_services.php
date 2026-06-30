@@ -5,6 +5,7 @@ include "../includes/auth.php";
 requireAdmin();
 
 include "../includes/theme.php";
+include "../includes/pagination_helpers.php";
 include "../includes/header.php";
 
 $user_id = $_SESSION['user_id'];
@@ -12,6 +13,8 @@ $theme = getTheme($conn, $user_id);
 
 $search = trim($_GET['search'] ?? '');
 $filter = trim($_GET['filter'] ?? 'all');
+$page = paginationCurrentPage();
+$perPage = 12;
 
 $categoryCounts = ['all' => 0];
 $catResult = $conn->query('SELECT category, COUNT(*) AS cnt FROM services GROUP BY category ORDER BY category');
@@ -27,28 +30,27 @@ if (!in_array($filter, $allowedFilters, true)) {
     $filter = 'all';
 }
 
-function totalServicesUrl(string $filter, string $search = ''): string
+function totalServicesUrl(string $filter, string $search = '', int $page = 1): string
 {
-    $params = ['filter' => $filter];
-    if ($search !== '') {
-        $params['search'] = $search;
-    }
-    return 'admin_total_services.php?' . http_build_query($params);
+    return paginationUrl('admin_total_services.php', [
+        'filter' => $filter,
+        'search' => $search,
+    ], $page);
 }
 
-$sql = 'SELECT * FROM services WHERE 1=1';
+$whereSql = ' FROM services WHERE 1=1';
 $params = [];
 $types = '';
 
 if ($filter !== 'all') {
-    $sql .= ' AND category = ?';
+    $whereSql .= ' AND category = ?';
     $params[] = $filter;
     $types .= 's';
 }
 
 if ($search !== '') {
     $like = '%' . $search . '%';
-    $sql .= '
+    $whereSql .= '
         AND (
             LOWER(title) LIKE LOWER(?)
             OR LOWER(description) LIKE LOWER(?)
@@ -60,15 +62,27 @@ if ($search !== '') {
     $types .= 'ssss';
 }
 
-$sql .= ' ORDER BY id ASC';
+$countStmt = $conn->prepare('SELECT COUNT(*)' . $whereSql);
+if ($params !== []) {
+    $countStmt->bind_param($types, ...$params);
+}
+$countStmt->execute();
+$totalFiltered = (int) ($countStmt->get_result()->fetch_row()[0] ?? 0);
+
+$pagination = buildPaginationMeta($totalFiltered, $page, $perPage);
+$page = $pagination['page'];
+
+$sql = 'SELECT *' . $whereSql . ' ORDER BY id ASC LIMIT ? OFFSET ?';
+$dataTypes = $types . 'ii';
+$dataParams = array_merge($params, [$pagination['per_page'], $pagination['offset']]);
 
 $stmt = $conn->prepare($sql);
-if ($params !== []) {
-    $stmt->bind_param($types, ...$params);
-}
+$stmt->bind_param($dataTypes, ...$dataParams);
 $stmt->execute();
 $result = $stmt->get_result();
 $listCount = $result ? $result->num_rows : 0;
+
+$paginationUrlBuilder = static fn (int $targetPage): string => totalServicesUrl($filter, $search, $targetPage);
 ?>
 
 <!DOCTYPE html>
@@ -334,7 +348,7 @@ body {
         </div>
     </form>
 
-    <?php if ($result && $listCount > 0): ?>
+    <?php if ($totalFiltered > 0): ?>
         <div class="cards-grid">
             <?php while ($row = $result->fetch_assoc()):
                 $eventDate = !empty($row['event_date']) ? date('j M Y', strtotime($row['event_date'])) : 'Date TBC';
@@ -376,6 +390,8 @@ body {
                 </article>
             <?php endwhile; ?>
         </div>
+
+        <?php include '../includes/pagination_nav.php'; ?>
 
     <?php else: ?>
         <div class="empty-box <?= $search !== '' ? 'search' : htmlspecialchars($filter) ?>">

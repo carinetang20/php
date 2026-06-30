@@ -6,21 +6,15 @@ requireLogin();
 
 include '../includes/theme.php';
 include '../includes/form_validation.php';
+include '../includes/profile_helpers.php';
 include '../includes/header.php';
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 $errorMessage = '';
 
-$stmt = $conn->prepare('
-    SELECT firstName, lastName, email, phone, gender, dateOfBirth, address, occupation
-    FROM users
-    WHERE id = ?
-    LIMIT 1
-');
-$stmt->bind_param('i', $user_id);
-$stmt->execute();
-$user = $stmt->get_result()->fetch_assoc() ?: [];
+$user = loadUserProfileFields($conn, $user_id);
+syncUserProfileFields($conn, $user_id, $user);
 
 if (isset($_POST['submit'])) {
     $validated = fv_collect([
@@ -36,6 +30,7 @@ if (isset($_POST['submit'])) {
 
     if (!$validated['ok']) {
         $errorMessage = fv_firstError($validated['errors']);
+        $user = array_merge($user, $validated['values']);
     } else {
         $firstName = $validated['values']['firstName'];
         $lastName = $validated['values']['lastName'];
@@ -322,9 +317,9 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> app-bg no-sidebar">
 
-<a href="user_profile.php" class="back-btn ms-4 mt-4">
+<a href="user_profile.php" class="back-btn">
     <i class="bi bi-arrow-left"></i>
 </a>
 

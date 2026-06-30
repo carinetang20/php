@@ -6,6 +6,7 @@ requireAdmin();
 
 include "../includes/header.php";
 include "../includes/theme.php";
+require_once "../includes/request_notifications.php";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['request_id'])) {
     if (!verifyCsrf($_POST['csrf_token'] ?? '')) {
@@ -15,6 +16,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['req
 
     $id = (int) $_POST['request_id'];
     $action = $_POST['action'];
+
+    $reqStmt = $conn->prepare('
+        SELECT r.user_id, r.service_id, COALESCE(s.title, r.service_title) AS service_title
+        FROM requests r
+        LEFT JOIN services s ON s.id = r.service_id
+        WHERE r.id = ?
+        LIMIT 1
+    ');
+    $reqStmt->bind_param('i', $id);
+    $reqStmt->execute();
+    $requestRow = $reqStmt->get_result()->fetch_assoc();
 
     if ($action === 'approve') {
         $status = 'approved';
@@ -41,6 +53,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['req
 
     $stmt->bind_param('si', $status, $id);
     $stmt->execute();
+
+    if ($requestRow && !empty($requestRow['user_id'])) {
+        notifyRequestStatusChange(
+            $conn,
+            (int) $requestRow['user_id'],
+            $id,
+            (int) ($requestRow['service_id'] ?? 0),
+            (string) ($requestRow['service_title'] ?? 'Community Service'),
+            $status
+        );
+    }
 
     $redirectStatus = $_POST['filter_status'] ?? 'pending';
     if (!in_array($redirectStatus, ['pending', 'approved', 'rejected'], true)) {
@@ -542,7 +565,11 @@ $emptyIcons = [
 
                     <?php if ($status === 'pending'): ?>
                     <div class="request-actions">
-                        <form method="POST" onsubmit="return confirm('Approve this request?')">
+                        <form method="POST"
+                              data-cc-confirm="This volunteer will be approved for the selected service."
+                              data-cc-confirm-title="Approve request?"
+                              data-cc-confirm-variant="success"
+                              data-cc-confirm-btn="Approve">
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
                             <input type="hidden" name="action" value="approve">
                             <input type="hidden" name="request_id" value="<?= (int) $row['id'] ?>">
@@ -552,7 +579,11 @@ $emptyIcons = [
                                 <i class="bi bi-check-lg"></i> Approve
                             </button>
                         </form>
-                        <form method="POST" onsubmit="return confirm('Reject this request?')">
+                        <form method="POST"
+                              data-cc-confirm="This volunteer application will be rejected."
+                              data-cc-confirm-title="Reject request?"
+                              data-cc-confirm-variant="danger"
+                              data-cc-confirm-btn="Reject">
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
                             <input type="hidden" name="action" value="reject">
                             <input type="hidden" name="request_id" value="<?= (int) $row['id'] ?>">

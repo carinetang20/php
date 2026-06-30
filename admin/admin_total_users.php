@@ -5,6 +5,7 @@ include "../includes/auth.php";
 requireAdmin();
 
 include "../includes/theme.php";
+include "../includes/pagination_helpers.php";
 include "../includes/header.php";
 
 $user_id = $_SESSION['user_id'];
@@ -12,19 +13,20 @@ $theme = getTheme($conn, $user_id);
 
 $search = trim($_GET['search'] ?? '');
 $filter = trim($_GET['filter'] ?? 'all');
+$page = paginationCurrentPage();
+$perPage = 12;
 
 $allowedFilters = ['all', 'user', 'admin'];
 if (!in_array($filter, $allowedFilters, true)) {
     $filter = 'all';
 }
 
-function totalUsersUrl(string $filter, string $search = ''): string
+function totalUsersUrl(string $filter, string $search = '', int $page = 1): string
 {
-    $params = ['filter' => $filter];
-    if ($search !== '') {
-        $params['search'] = $search;
-    }
-    return 'admin_total_users.php?' . http_build_query($params);
+    return paginationUrl('admin_total_users.php', [
+        'filter' => $filter,
+        'search' => $search,
+    ], $page);
 }
 
 function userInitials(array $row): string
@@ -47,18 +49,20 @@ if ($countResult) {
 }
 
 $sql = 'SELECT id, firstName, lastName, email, phone, role, occupation, gender FROM users WHERE 1=1';
+$countSql = 'SELECT COUNT(*) FROM users WHERE 1=1';
 $params = [];
 $types = '';
 
 if ($filter !== 'all') {
     $sql .= ' AND role = ?';
+    $countSql .= ' AND role = ?';
     $params[] = $filter;
     $types .= 's';
 }
 
 if ($search !== '') {
     $like = '%' . $search . '%';
-    $sql .= '
+    $searchClause = '
         AND (
             LOWER(firstName) LIKE LOWER(?)
             OR LOWER(lastName) LIKE LOWER(?)
@@ -67,19 +71,33 @@ if ($search !== '') {
             OR LOWER(occupation) LIKE LOWER(?)
         )
     ';
+    $sql .= $searchClause;
+    $countSql .= $searchClause;
     $params = array_merge($params, [$like, $like, $like, $like, $like]);
     $types .= 'sssss';
 }
 
-$sql .= ' ORDER BY id DESC';
+$countStmt = $conn->prepare($countSql);
+if ($params !== []) {
+    $countStmt->bind_param($types, ...$params);
+}
+$countStmt->execute();
+$totalFiltered = (int) ($countStmt->get_result()->fetch_row()[0] ?? 0);
+
+$pagination = buildPaginationMeta($totalFiltered, $page, $perPage);
+$page = $pagination['page'];
+
+$sql .= ' ORDER BY id DESC LIMIT ? OFFSET ?';
+$dataTypes = $types . 'ii';
+$dataParams = array_merge($params, [$pagination['per_page'], $pagination['offset']]);
 
 $stmt = $conn->prepare($sql);
-if ($params !== []) {
-    $stmt->bind_param($types, ...$params);
-}
+$stmt->bind_param($dataTypes, ...$dataParams);
 $stmt->execute();
 $result = $stmt->get_result();
 $listCount = $result ? $result->num_rows : 0;
+
+$paginationUrlBuilder = static fn (int $targetPage): string => totalUsersUrl($filter, $search, $targetPage);
 
 $filterLabels = [
     'all'   => 'All Users',
@@ -406,7 +424,7 @@ body {
         </div>
     </form>
 
-    <?php if ($result && $listCount > 0): ?>
+    <?php if ($totalFiltered > 0): ?>
         <div class="user-grid">
             <?php while ($row = $result->fetch_assoc()):
                 $fullName = trim(($row['firstName'] ?? '') . ' ' . ($row['lastName'] ?? ''));
@@ -452,6 +470,8 @@ body {
                 </article>
             <?php endwhile; ?>
         </div>
+
+        <?php include '../includes/pagination_nav.php'; ?>
 
     <?php else: ?>
         <div class="empty-box <?= $search !== '' ? 'search' : htmlspecialchars($filter) ?>">

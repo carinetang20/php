@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/mail.php';
+require_once __DIR__ . '/user_mail_helpers.php';
 
 /**
  * Password reset helpers — token storage, email, verification code, and completion.
@@ -227,6 +228,14 @@ function requestPasswordReset(mysqli $conn, string $email): array
     }
 
     $email = strtolower((string) ($user['email'] ?? $email));
+    $userId = (int) ($user['id'] ?? 0);
+    $deliveryEmail = $userId > 0
+        ? resolveUserOutboundEmail($conn, $userId, $user)
+        : $email;
+
+    if ($deliveryEmail === '' || !filter_var($deliveryEmail, FILTER_VALIDATE_EMAIL)) {
+        return ['ok' => false, 'message' => 'No valid delivery email is configured for this account.'];
+    }
 
     $plainToken       = bin2hex(random_bytes(32));
     $tokenHash        = hashResetToken($plainToken);
@@ -239,7 +248,7 @@ function requestPasswordReset(mysqli $conn, string $email): array
     }
 
     $firstName = (string) ($user['firstName'] ?? '');
-    $mailSent  = sendPasswordResetEmail($email, $firstName, $resetLink, $verificationCode);
+    $mailSent  = sendPasswordResetEmail($deliveryEmail, $firstName, $resetLink, $verificationCode);
 
     if (!$mailSent) {
         return [
@@ -248,10 +257,18 @@ function requestPasswordReset(mysqli $conn, string $email): array
         ];
     }
 
+    $message = 'A reset email has been sent. Check your inbox for the verification code.';
+
+    if (wasLastMailDevLogged()) {
+        $message = 'Reset code saved for local development. Open '
+            . getDevMailLogRelativePath()
+            . ' to read the 6-digit code.';
+    }
+
     return [
         'ok'      => true,
-        'message' => 'A reset email has been sent. Check your inbox for the verification code.',
-        'email'   => $email,
+        'message' => $message,
+        'email'   => $deliveryEmail,
     ];
 }
 

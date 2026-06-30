@@ -8,6 +8,7 @@ requireAdmin();
 include '../includes/theme.php';
 include '../includes/admin_service_categories.php';
 include '../includes/admin_calendar.php';
+include '../includes/service_helpers.php';
 include '../includes/form_validation.php';
 include '../includes/header.php';
 
@@ -32,7 +33,11 @@ if (isset($_POST['submit'])) {
         $endtime = $validated['values']['end_time'];
         $slots = (int) $validated['values']['slots_available'];
         $category = $validated['values']['category'];
-        $image = 'uploads/default.jpg';
+        $imageUpload = uploadServiceImage($_FILES['service_image'] ?? []);
+        if (!$imageUpload['ok']) {
+            $errorMessage = $imageUpload['error'];
+        } else {
+        $image = $imageUpload['path'] !== '' ? $imageUpload['path'] : 'uploads/default.jpg';
         $stmt = $conn->prepare(
             'INSERT INTO services (title, description, location, event_date, start_time, end_time, slots_available, category, image, participants)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)'
@@ -45,7 +50,12 @@ if (isset($_POST['submit'])) {
             exit();
         }
 
+        if ($image !== 'uploads/default.jpg') {
+            deleteServiceImageFile($image);
+        }
+
         $errorMessage = 'Could not add service. Please try again.';
+        }
     }
 }
 
@@ -97,7 +107,7 @@ $calShowManageLink = false;
 
     <div class="settings-stack">
 
-        <form method="POST" data-cc-validate novalidate>
+        <form method="POST" enctype="multipart/form-data" data-cc-validate novalidate>
 
             <div class="panel">
                 <div class="panel-head">
@@ -164,6 +174,28 @@ $calShowManageLink = false;
                     </div>
                     <p class="category-error" id="categoryError">Please select a category.</p>
                     <p class="form-hint">Tap a category to classify this service.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <i class="bi bi-image"></i>
+                    <h2>Service Image</h2>
+                </div>
+
+                <div class="service-image-upload">
+                    <div class="service-image-preview" id="serviceImagePreview">
+                        <img src="../uploads/default.jpg" alt="Service preview" id="serviceImagePreviewImg">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="service_image">Upload Image</label>
+                        <input type="file"
+                               id="service_image"
+                               name="service_image"
+                               class="form-control-custom"
+                               accept="image/jpeg,image/png,image/gif,image/webp">
+                        <p class="form-hint">JPG, PNG, GIF, or WEBP · Max 5MB. Leave empty to use the default image.</p>
+                    </div>
                 </div>
             </div>
 

@@ -6,11 +6,15 @@ requireLogin();
 
 include '../includes/theme.php';
 include '../includes/header.php';
-include '../includes/dashboard_helpers.php';
+require_once '../includes/dashboard_helpers.php';
+require_once '../includes/request_notifications.php';
 
 $user_id = $_SESSION['user_id'];
 $user_name = htmlspecialchars($_SESSION['name'] ?? 'User');
 $theme = getTheme($conn, $user_id);
+
+bootstrapUserRequestNotifications($conn, $user_id);
+$unreadNotifications = countUserNotifications($conn, $user_id, true);
 
 try {
     $stmt = $conn->prepare('SELECT COUNT(*) AS total FROM requests WHERE user_id = ?');
@@ -877,7 +881,9 @@ $sdgFocusAreas = [
         </div>
         <a href="user_notifications.php" class="icon-btn" title="Notifications">
             <i class="bi bi-bell"></i>
-            <span class="notif-dot"></span>
+            <?php if ($unreadNotifications > 0): ?>
+                <span class="notif-dot" aria-label="<?= (int) $unreadNotifications ?> unread notifications"></span>
+            <?php endif; ?>
         </a>
     </div>
 

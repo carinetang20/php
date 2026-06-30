@@ -260,6 +260,29 @@ textarea.form-control-custom {
 
 .category-error.show { display: block; }
 
+.service-image-upload {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.service-image-preview {
+    width: 160px;
+    height: 120px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.service-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
 .btn-save {
     width: 100%;
     display: inline-flex;
@@ -301,4 +324,5 @@ textarea.form-control-custom {
 @media (max-width: 640px) {
     .settings-hero h1 { font-size: 1.65rem; }
     .form-row { grid-template-columns: 1fr; }
+    .service-image-upload { grid-template-columns: 1fr; }
 }

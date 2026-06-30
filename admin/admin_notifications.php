@@ -5,7 +5,6 @@ include "../includes/auth.php";
 requireAdmin();
 
 include "../includes/theme.php";
-include "../includes/header.php";
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
@@ -94,6 +93,7 @@ $filters = [
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Notifications | Community Connect Admin</title>
+<?php include "../includes/header.php"; ?>
 
 <style>
 * { box-sizing: border-box; }
@@ -427,53 +427,6 @@ body {
     margin-bottom: 8px;
 }
 
-.empty-card p {
-    font-size: 0.9rem;
-    line-height: 1.5;
-    margin-bottom: 1.25rem;
-}
-
-.dark-theme .empty-card p { color: #94a3b8; }
-.light-theme .empty-card p { color: #64748b; }
-
-.no-filter-results {
-    display: none;
-    text-align: center;
-    padding: 2.5rem 1rem;
-    border-radius: 16px;
-    margin-bottom: 2rem;
-}
-
-.no-filter-results.show { display: block; }
-
-.dark-theme .no-filter-results {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #94a3b8;
-}
-
-.light-theme .no-filter-results {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    color: #64748b;
-}
-
-.btn-notif {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 11px 18px;
-    border-radius: 12px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    text-decoration: none;
-    background: linear-gradient(135deg, #22c55e, #14b8a6);
-    color: white;
-    transition: 0.2s ease;
-}
-
-.btn-notif:hover { color: white; filter: brightness(1.05); }
-
 @media (max-width: 576px) {
     .notif-hero h1 { font-size: 1.65rem; }
     .notif-top { flex-direction: column; gap: 6px; }
@@ -481,7 +434,7 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> no-sidebar">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> app-bg no-sidebar">
 
 <a href="admin_dashboard.php" class="back-btn ms-4 mt-4">
     <i class="bi bi-arrow-left"></i>
@@ -560,12 +513,6 @@ body {
             <?php endforeach; ?>
         </div>
 
-        <div class="no-filter-results" id="noFilterResults">
-            <i class="bi bi-funnel fs-3 d-block mb-2" style="color:#22c55e;"></i>
-            <h5>No notifications in this category</h5>
-            <p>Try selecting a different filter above.</p>
-        </div>
-
     <?php else: ?>
 
         <div class="empty-card">
@@ -585,7 +532,6 @@ body {
 (function () {
     const buttons = document.querySelectorAll('.filter-btn');
     const items = document.querySelectorAll('.notif-item');
-    const noResults = document.getElementById('noFilterResults');
 
     buttons.forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -593,8 +539,6 @@ body {
 
             buttons.forEach(function (b) { b.classList.remove('active'); });
             btn.classList.add('active');
-
-            let visible = 0;
 
             items.forEach(function (item) {
                 let match = false;
@@ -608,12 +552,7 @@ body {
                 }
 
                 item.classList.toggle('hidden', !match);
-                if (match) {
-                    visible++;
-                }
             });
-
-            noResults.classList.toggle('show', visible === 0);
         });
     });
 })();

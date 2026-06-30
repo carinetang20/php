@@ -5,6 +5,7 @@ include "../includes/auth.php";
 requireAdmin();
 
 include "../includes/theme.php";
+include "../includes/pagination_helpers.php";
 include "../includes/header.php";
 
 $user_id = $_SESSION['user_id'];
@@ -12,19 +13,20 @@ $theme = getTheme($conn, $user_id);
 
 $search = trim($_GET['search'] ?? '');
 $filter = trim($_GET['filter'] ?? 'all');
+$page = paginationCurrentPage();
+$perPage = 12;
 
 $allowedFilters = ['all', 'pending', 'approved', 'rejected'];
 if (!in_array($filter, $allowedFilters, true)) {
     $filter = 'all';
 }
 
-function totalRequestsUrl(string $filter, string $search = ''): string
+function totalRequestsUrl(string $filter, string $search = '', int $page = 1): string
 {
-    $params = ['filter' => $filter];
-    if ($search !== '') {
-        $params['search'] = $search;
-    }
-    return 'admin_total_requests.php?' . http_build_query($params);
+    return paginationUrl('admin_total_requests.php', [
+        'filter' => $filter,
+        'search' => $search,
+    ], $page);
 }
 
 function requestInitials(array $row): string
@@ -48,11 +50,7 @@ if ($countResult) {
     }
 }
 
-$sql = '
-    SELECT r.*,
-           u.firstName AS userFirstName,
-           u.lastName AS userLastName,
-           s.title AS service_name
+$whereSql = '
     FROM requests r
     LEFT JOIN users u ON r.user_id = u.id
     LEFT JOIN services s ON r.service_id = s.id
@@ -62,14 +60,14 @@ $params = [];
 $types = '';
 
 if ($filter !== 'all') {
-    $sql .= ' AND r.status = ?';
+    $whereSql .= ' AND r.status = ?';
     $params[] = $filter;
     $types .= 's';
 }
 
 if ($search !== '') {
     $like = '%' . $search . '%';
-    $sql .= '
+    $whereSql .= '
         AND (
             LOWER(r.firstName) LIKE LOWER(?)
             OR LOWER(r.lastName) LIKE LOWER(?)
@@ -84,15 +82,32 @@ if ($search !== '') {
     $types .= 'sssssss';
 }
 
-$sql .= ' ORDER BY r.id DESC';
+$countStmt = $conn->prepare('SELECT COUNT(*)' . $whereSql);
+if ($params !== []) {
+    $countStmt->bind_param($types, ...$params);
+}
+$countStmt->execute();
+$totalFiltered = (int) ($countStmt->get_result()->fetch_row()[0] ?? 0);
+
+$pagination = buildPaginationMeta($totalFiltered, $page, $perPage);
+$page = $pagination['page'];
+
+$sql = '
+    SELECT r.*,
+           u.firstName AS userFirstName,
+           u.lastName AS userLastName,
+           s.title AS service_name
+' . $whereSql . ' ORDER BY r.id DESC LIMIT ? OFFSET ?';
+$dataTypes = $types . 'ii';
+$dataParams = array_merge($params, [$pagination['per_page'], $pagination['offset']]);
 
 $stmt = $conn->prepare($sql);
-if ($params !== []) {
-    $stmt->bind_param($types, ...$params);
-}
+$stmt->bind_param($dataTypes, ...$dataParams);
 $stmt->execute();
 $result = $stmt->get_result();
 $listCount = $result ? $result->num_rows : 0;
+
+$paginationUrlBuilder = static fn (int $targetPage): string => totalRequestsUrl($filter, $search, $targetPage);
 
 $filterLabels = [
     'all'      => 'All Requests',
@@ -453,7 +468,7 @@ body {
         </div>
     </form>
 
-    <?php if ($result && $listCount > 0): ?>
+    <?php if ($totalFiltered > 0): ?>
         <div class="request-grid">
             <?php while ($row = $result->fetch_assoc()):
                 $fullName = trim(($row['firstName'] ?? '') . ' ' . ($row['lastName'] ?? ''));
@@ -513,6 +528,8 @@ body {
                 </article>
             <?php endwhile; ?>
         </div>
+
+        <?php include '../includes/pagination_nav.php'; ?>
 
     <?php else: ?>
         <div class="empty-box <?= $search !== '' ? 'search' : htmlspecialchars($filter) ?>">

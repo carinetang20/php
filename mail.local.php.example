@@ -16,3 +16,9 @@ define('SMTP_PASS', 'your-gmail-app-password-here');
 
 define('MAIL_FROM_ADDRESS', 'your.email@gmail.com');
 define('MAIL_FROM_NAME', 'Community Connect');
+
+/**
+ * Optional local fallback (no real inbox required on XAMPP):
+ * If SMTP is not configured on localhost, verification codes are written to
+ * storage/dev_mail.log. You can also force this with MAIL_DEV_LOG=1 in .env.
+ */

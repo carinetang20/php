@@ -21,7 +21,8 @@ function getChatbotFaqEntries(): array
 {
     return [
         ['q' => 'How do I join a service?', 'a' => 'Go to Services, pick a programme, click Join Service, fill the form (18+), and submit for admin approval.'],
-        ['q' => 'How do I track requests?', 'a' => 'Open My Requests to see Pending, Approved, or Rejected applications.'],
+        ['q' => 'How do I track requests?', 'a' => 'Open My Requests to see Pending, Approved, or Rejected applications. Notifications also update when your status changes.'],
+        ['q' => 'Service reminders?', 'a' => 'Approved services trigger reminders in Notifications before the event (configurable in Settings).'],
         ['q' => 'Forgot password?', 'a' => 'Login → Forgot Password → enter email → use the 6-digit code from your email.'],
         ['q' => 'How do I donate?', 'a' => 'Go to Donate, submit your pledge, and follow the offline payment instructions.'],
         ['q' => 'Update profile?', 'a' => 'Profile → Edit Profile, Change Password, or Update Photo.'],

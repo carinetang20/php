@@ -42,4 +42,21 @@
             error.classList.add('is-visible');
         }
     });
+
+    const imageInput = document.getElementById('service_image');
+    const imagePreview = document.getElementById('serviceImagePreviewImg');
+    if (imageInput && imagePreview) {
+        imageInput.addEventListener('change', function () {
+            const file = imageInput.files && imageInput.files[0];
+            if (!file) {
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                imagePreview.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
 })();

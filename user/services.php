@@ -6,6 +6,7 @@ requireLogin();
 
 include "../includes/theme.php";
 include "../includes/service_helpers.php";
+include "../includes/pagination_helpers.php";
 include "../includes/header.php";
 
 $user_id = $_SESSION['user_id'];
@@ -13,13 +14,15 @@ $theme = getTheme($conn, $user_id);
 
 $search   = trim($_GET['search'] ?? '');
 $category = trim($_GET['category'] ?? '');
+$page     = paginationCurrentPage();
+$perPage  = 9;
 
-$sql = "SELECT * FROM services WHERE 1=1";
-$params = [];
-$types  = "";
+$whereSql = ' FROM services WHERE 1=1';
+$params   = [];
+$types    = '';
 
 if ($search !== '') {
-    $sql .= " AND (title LIKE ? OR description LIKE ? OR location LIKE ?)";
+    $whereSql .= ' AND (title LIKE ? OR description LIKE ? OR location LIKE ?)';
     $likeSearch = '%' . $search . '%';
     $params[] = $likeSearch;
     $params[] = $likeSearch;
@@ -28,17 +31,27 @@ if ($search !== '') {
 }
 
 if ($category !== '') {
-    $sql .= " AND category = ?";
+    $whereSql .= ' AND category = ?';
     $params[] = $category;
     $types .= 's';
 }
 
-$sql .= " ORDER BY id ASC";
+$countStmt = $conn->prepare('SELECT COUNT(*)' . $whereSql);
+if ($params !== []) {
+    $countStmt->bind_param($types, ...$params);
+}
+$countStmt->execute();
+$totalFiltered = (int) ($countStmt->get_result()->fetch_row()[0] ?? 0);
+
+$pagination = buildPaginationMeta($totalFiltered, $page, $perPage);
+$page = $pagination['page'];
+
+$sql = 'SELECT *' . $whereSql . ' ORDER BY id ASC LIMIT ? OFFSET ?';
+$dataTypes = $types . 'ii';
+$dataParams = array_merge($params, [$pagination['per_page'], $pagination['offset']]);
 
 $stmt = $conn->prepare($sql);
-if ($params !== []) {
-    $stmt->bind_param($types, ...$params);
-}
+$stmt->bind_param($dataTypes, ...$dataParams);
 $stmt->execute();
 $result = $stmt->get_result();
 
@@ -53,13 +66,27 @@ while ($row = $result->fetch_assoc()) {
 
 $resultCount = count($services);
 $totalAll    = (int) ($conn->query("SELECT COUNT(*) FROM services")->fetch_row()[0] ?? 0);
-$showJoinSuccess = isset($_GET['joined']);
+
+if (isset($_GET['joined'])) {
+    header('Location: user_requests.php?submitted=1');
+    exit();
+}
 
 $categories = [];
 $catResult = $conn->query("SELECT DISTINCT category FROM services WHERE category IS NOT NULL AND category != '' ORDER BY category");
 while ($catRow = $catResult->fetch_assoc()) {
     $categories[] = $catRow['category'];
 }
+
+function servicesPageUrl(string $search = '', string $category = '', int $page = 1): string
+{
+    return paginationUrl('services.php', [
+        'search'   => $search,
+        'category' => $category,
+    ], $page);
+}
+
+$paginationUrlBuilder = static fn (int $targetPage): string => servicesPageUrl($search, $category, $targetPage);
 ?>
 
 <!DOCTYPE html>
@@ -620,11 +647,19 @@ body {
         </form>
     </div>
 
-    <?php if ($search !== '' || $category !== ''): ?>
+    <?php if ($search !== '' || $category !== '' || $totalFiltered > 0): ?>
         <div class="results-bar">
-            <a href="services.php" class="clear-filters">
-                <i class="bi bi-x-circle me-1"></i>Clear filters
-            </a>
+            <?php if ($totalFiltered > 0): ?>
+                <span>
+                    Showing <strong><?= (int) $pagination['start_item'] ?>–<?= (int) $pagination['end_item'] ?></strong>
+                    of <strong><?= (int) $pagination['total_items'] ?></strong> service<?= $pagination['total_items'] === 1 ? '' : 's' ?>
+                </span>
+            <?php endif; ?>
+            <?php if ($search !== '' || $category !== ''): ?>
+                <a href="services.php" class="clear-filters">
+                    <i class="bi bi-x-circle me-1"></i>Clear filters
+                </a>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 
@@ -687,6 +722,8 @@ body {
         <?php endif; ?>
     </div>
 
+    <?php include '../includes/pagination_nav.php'; ?>
+
 </div>
 <?php include "../includes/footer.php"; ?>
 </div>
@@ -713,15 +750,6 @@ body {
     categorySelect.addEventListener('change', function () {
         document.getElementById('searchForm').submit();
     });
-
-    <?php if ($showJoinSuccess): ?>
-    alert('Form submitted successfully!');
-    if (window.history.replaceState) {
-        const url = new URL(window.location.href);
-        url.searchParams.delete('joined');
-        window.history.replaceState({}, '', url);
-    }
-    <?php endif; ?>
 })();
 </script>
 

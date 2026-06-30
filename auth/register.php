@@ -2,6 +2,7 @@
 session_start();
 include "../db.php";
 require_once '../includes/form_validation.php';
+require_once '../includes/registration_verification.php';
 
 if (isset($_POST['register'])) {
 
@@ -60,7 +61,7 @@ if (isset($_POST['register'])) {
 
             if ($stmt->execute()) {
                 $user_id = $conn->insert_id;
-                $_SESSION['pending_password_user_id'] = $user_id;
+                $_SESSION['pending_verification_user_id'] = $user_id;
 
                 require_once '../includes/admin_notifications_helper.php';
                 if (systemNotificationEnabled($conn, 'notify_new_user')) {
@@ -72,8 +73,18 @@ if (isset($_POST['register'])) {
                     );
                 }
 
-                header("Location: create_password.php?id=$user_id");
-                exit();
+                $verifyResult = createRegistrationVerification($conn, $user_id);
+
+                if (!$verifyResult['ok']) {
+                    $delete = $conn->prepare('DELETE FROM users WHERE id = ?');
+                    $delete->bind_param('i', $user_id);
+                    $delete->execute();
+                    unset($_SESSION['pending_verification_user_id']);
+                    $error = $verifyResult['message'];
+                } else {
+                    header('Location: verify_registration.php?id=' . $user_id);
+                    exit();
+                }
             }
 
             $error = "Registration failed.";
@@ -575,18 +586,19 @@ textarea.form-control{
                     required>
             </div>
 
-            <div class="mb-3">
+            <div class="mb-3 cc-field-wrap">
 
                 <div class="gender-title">
                     Gender
                 </div>
 
-                <div class="gender-box">
+                <div class="gender-box cc-field-wrap">
 
                     <label class="gender-card">
                         <input type="radio"
                                name="gender"
                                value="Male"
+                               data-validate="gender"
                                required>
                         Male
                     </label>
@@ -594,7 +606,8 @@ textarea.form-control{
                     <label class="gender-card">
                         <input type="radio"
                                name="gender"
-                               value="Female">
+                               value="Female"
+                               data-validate="gender">
                         Female
                     </label>
 

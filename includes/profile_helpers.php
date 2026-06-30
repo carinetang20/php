@@ -115,3 +115,91 @@ function processProfilePictureUpload(
 
     return ['ok' => true, 'data_uri' => $dataUri, 'error' => ''];
 }
+
+/**
+ * Load editable profile fields, backfilling missing values from the latest request.
+ */
+function loadUserProfileFields(mysqli $conn, int $userId): array
+{
+    $stmt = $conn->prepare('
+        SELECT firstName, lastName, email, phone, gender, dateOfBirth, address, occupation
+        FROM users
+        WHERE id = ?
+        LIMIT 1
+    ');
+    $stmt->bind_param('i', $userId);
+    $stmt->execute();
+    $user = $stmt->get_result()->fetch_assoc() ?: [];
+
+    return backfillUserProfileFromRequests($conn, $userId, $user);
+}
+
+/**
+ * Fill empty profile fields from the user's most recent service request.
+ */
+function backfillUserProfileFromRequests(mysqli $conn, int $userId, array $user): array
+{
+    $missing = static function (array $row, string $key): bool {
+        return trim((string) ($row[$key] ?? '')) === '';
+    };
+
+    if (!$missing($user, 'phone') && !$missing($user, 'address') && !$missing($user, 'occupation')) {
+        return $user;
+    }
+
+    $stmt = $conn->prepare('
+        SELECT phone, address, occupation
+        FROM requests
+        WHERE user_id = ?
+        ORDER BY created_at DESC
+        LIMIT 1
+    ');
+    $stmt->bind_param('i', $userId);
+    $stmt->execute();
+    $request = $stmt->get_result()->fetch_assoc();
+
+    if (!$request) {
+        return $user;
+    }
+
+    foreach (['phone', 'address', 'occupation'] as $field) {
+        if ($missing($user, $field) && trim((string) ($request[$field] ?? '')) !== '') {
+            $user[$field] = $request[$field];
+        }
+    }
+
+    return $user;
+}
+
+/**
+ * Persist non-empty profile contact fields to the users table.
+ */
+function syncUserProfileFields(mysqli $conn, int $userId, array $fields): void
+{
+    $phone      = trim((string) ($fields['phone'] ?? ''));
+    $address    = trim((string) ($fields['address'] ?? ''));
+    $occupation = trim((string) ($fields['occupation'] ?? ''));
+
+    if ($phone === '' && $address === '' && $occupation === '') {
+        return;
+    }
+
+    $stmt = $conn->prepare('
+        UPDATE users
+        SET phone = CASE WHEN ? <> "" THEN ? ELSE phone END,
+            address = CASE WHEN ? <> "" THEN ? ELSE address END,
+            occupation = CASE WHEN ? <> "" THEN ? ELSE occupation END
+        WHERE id = ?
+    ');
+    $stmt->bind_param(
+        'ssssssi',
+        $phone,
+        $phone,
+        $address,
+        $address,
+        $occupation,
+        $occupation,
+        $userId
+    );
+    $stmt->execute();
+}

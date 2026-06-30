@@ -7,7 +7,7 @@ requireAdmin();
 
 include "../includes/theme.php";
 include "../includes/header.php";
-include "../includes/dashboard_helpers.php";
+require_once "../includes/dashboard_helpers.php";
 
 $user_id = $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
@@ -1133,7 +1133,7 @@ $quickLinks = [
         return {
             isLight: isLight,
             tickColor: isLight ? '#64748b' : '#94a3b8',
-            legendTextColor: isLight ? '#334155' : '#e2e8f0',
+            legendTextColor: isLight ? '#334155' : '#ffffff',
             gridColor: isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)',
             tooltipBg: isLight ? '#ffffff' : '#1e293b',
             tooltipBorder: isLight ? '#e2e8f0' : 'rgba(255, 255, 255, 0.1)',
@@ -1322,9 +1322,11 @@ $quickLinks = [
                             return chart.data.labels.map(function (label, i) {
                                 const value = dataset.data[i];
                                 const pct = formatPercent(value, sum);
+                                const theme = getChartTheme();
                                 return {
                                     text: label + ' — ' + value + ' (' + pct + ')',
                                     fillStyle: dataset.backgroundColor[i],
+                                    fontColor: theme.legendTextColor,
                                     strokeStyle: 'transparent',
                                     lineWidth: 0,
                                     hidden: false,

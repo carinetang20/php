@@ -196,6 +196,34 @@ function fv_gender(string $value): array
     return fv_field($value);
 }
 
+function fv_password(string $value, int $min = 6): array
+{
+    $value = (string) $value;
+
+    if ($value === '') {
+        return fv_field('', 'Password is required.');
+    }
+
+    if (strlen($value) < $min) {
+        return fv_field('', 'Password must be at least ' . $min . ' characters.');
+    }
+
+    return fv_field($value);
+}
+
+function fv_passwordConfirm(string $password, string $confirm): array
+{
+    if ($confirm === '') {
+        return fv_field('', 'Please confirm your password.');
+    }
+
+    if ($password !== $confirm) {
+        return fv_field($confirm, 'Passwords do not match.');
+    }
+
+    return fv_field($confirm);
+}
+
 function fv_inList(string $value, array $allowed, string $label = 'selection'): array
 {
     $value = fv_trim($value);

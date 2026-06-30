@@ -594,7 +594,10 @@ body {
                         </a>
                         <a href="view_feedback.php?delete=<?= (int) $row['id'] ?>"
                            class="btn-action btn-delete"
-                           onclick="return confirm('Delete this feedback permanently?');">
+                           data-cc-confirm="This feedback and any admin reply will be permanently removed."
+                           data-cc-confirm-title="Delete feedback?"
+                           data-cc-confirm-variant="danger"
+                           data-cc-confirm-btn="Delete">
                             <i class="bi bi-trash"></i>
                             Delete
                         </a>

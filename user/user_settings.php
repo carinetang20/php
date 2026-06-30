@@ -41,7 +41,7 @@ if (isset($_POST['ajax_save'])) {
 
     $allowedGroups = ['notifications', 'appearance'];
     $allowedKeys = [
-        'notifications' => ['service_updates', 'new_events', 'request_updates'],
+        'notifications' => ['service_updates', 'new_events', 'request_updates', 'service_reminders', 'reminder_days'],
         'appearance'    => ['theme'],
     ];
 
@@ -56,7 +56,11 @@ if (isset($_POST['ajax_save'])) {
     }
 
     if ($group === 'notifications') {
-        $value = ($value === '1' || $value === 1 || $value === true) ? '1' : '0';
+        if ($key === 'reminder_days') {
+            $value = in_array((string) $value, ['1', '3', '7'], true) ? (string) $value : '3';
+        } else {
+            $value = ($value === '1' || $value === 1 || $value === true) ? '1' : '0';
+        }
     }
 
     $stmt = $conn->prepare('
@@ -72,9 +76,11 @@ if (isset($_POST['ajax_save'])) {
 }
 
 $currentTheme = getTheme($conn, $user_id);
-$serviceUpdates = setting($conn, 'notifications', 'service_updates', $user_id);
-$newEvents      = setting($conn, 'notifications', 'new_events', $user_id);
-$requestUpdates = setting($conn, 'notifications', 'request_updates', $user_id);
+$serviceUpdates  = setting($conn, 'notifications', 'service_updates', $user_id);
+$newEvents       = setting($conn, 'notifications', 'new_events', $user_id);
+$requestUpdates  = setting($conn, 'notifications', 'request_updates', $user_id);
+$serviceReminders = setting($conn, 'notifications', 'service_reminders', $user_id);
+$reminderDays    = setting($conn, 'notifications', 'reminder_days', $user_id);
 
 $accountLinks = [
     ['icon' => 'bi-person-gear',   'label' => 'Edit Profile',     'desc' => 'Update your personal details',     'link' => 'user_edit_profile.php'],
@@ -101,7 +107,20 @@ $notificationSettings = [
         'desc'  => 'Be notified when your service applications are reviewed.',
         'value' => $requestUpdates !== '' ? $requestUpdates : '1',
     ],
+    [
+        'key'   => 'service_reminders',
+        'label' => 'Service Reminders',
+        'desc'  => 'Get reminded before your approved volunteer events.',
+        'value' => $serviceReminders !== '' ? $serviceReminders : '1',
+    ],
 ];
+
+$reminderDayOptions = [
+    '1' => '1 day before',
+    '3' => '3 days before',
+    '7' => '7 days before',
+];
+$selectedReminderDays = in_array($reminderDays, ['1', '3', '7'], true) ? $reminderDays : '3';
 ?>
 
 <!DOCTYPE html>
@@ -122,7 +141,7 @@ body {
 .settings-page {
     max-width: 900px;
     margin: 0 auto;
-    padding: 1.5rem 1.25rem 0;
+    padding: 1.5rem 1.25rem 2rem;
 }
 
 /* Hero */
@@ -479,6 +498,25 @@ body {
     box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
 }
 
+.reminder-select {
+    min-width: 150px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    padding: 8px 12px;
+}
+
+.dark-theme .reminder-select {
+    background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+}
+
+.light-theme .reminder-select {
+    background: #f8fafc;
+    color: #334155;
+}
+
 
 
 
@@ -519,9 +557,9 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> app-bg no-sidebar">
 
-<a href="user_profile.php" class="back-btn ms-4 mt-4">
+<a href="user_profile.php" class="back-btn">
     <i class="bi bi-arrow-left"></i>
 </a>
 
@@ -631,6 +669,21 @@ body {
                     </label>
                 </div>
             <?php endforeach; ?>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <strong>Reminder Timing</strong>
+                    <span>How many days before an approved service should we remind you?</span>
+                </div>
+                <select class="form-select form-select-sm reminder-select"
+                        onchange="saveSetting('notifications', 'reminder_days', this.value)">
+                    <?php foreach ($reminderDayOptions as $value => $label): ?>
+                        <option value="<?= htmlspecialchars($value) ?>" <?= $selectedReminderDays === $value ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($label) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
         </div>
 
     </div>

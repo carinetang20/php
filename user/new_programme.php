@@ -12,7 +12,7 @@ $theme = getTheme($conn, $user_id);
 
 $article = [
     'title'     => 'New Volunteer Programme Launched',
-    'date'      => '12 June 2026',
+    'date'      => '12 July 2026',
     'read_mins' => 4,
     'tag'       => 'Volunteering',
     'image'     => '../uploads/soup_kitchen.jpg',

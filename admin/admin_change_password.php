@@ -8,11 +8,26 @@ include "../includes/theme.php";
 include "../includes/header.php";
 require_once '../includes/change_password_handler.php';
 
-$user_id = $_SESSION['user_id'];
+$user_id = (int) $_SESSION['user_id'];
 $theme = getTheme($conn, $user_id);
 
 $errorMessage = '';
 $successMessage = '';
+$accountEmail = getChangePasswordAccountEmail($conn, $user_id);
+$maskedEmail = maskEmailAddress($accountEmail);
+$codeSent = hasActiveChangePasswordVerification($conn, $user_id);
+$mailDevHint = getMailDevLogHint();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_code'])) {
+    $sendResult = sendChangePasswordVerificationCode($conn, $user_id);
+
+    if ($sendResult['ok']) {
+        $successMessage = $sendResult['message'];
+        $codeSent = true;
+    } else {
+        $errorMessage = $sendResult['message'];
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     $result = processPasswordChange(
@@ -20,7 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
         $user_id,
         trim($_POST['current_password'] ?? ''),
         trim($_POST['new_password'] ?? ''),
-        trim($_POST['confirm_password'] ?? '')
+        trim($_POST['confirm_password'] ?? ''),
+        trim($_POST['verification_code'] ?? '')
     );
 
     if ($result['ok']) {
@@ -70,6 +86,82 @@ body {
     background: rgba(239, 68, 68, 0.1);
     border: 1px solid rgba(239, 68, 68, 0.22);
     color: #dc2626;
+}
+
+.alert-success {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    font-size: 0.88rem;
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    color: #16a34a;
+}
+
+.verify-panel {
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 1.1rem;
+}
+
+.dark-theme .verify-panel {
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.18);
+}
+
+.light-theme .verify-panel {
+    background: rgba(239, 246, 255, 0.9);
+    border: 1px solid rgba(59, 130, 246, 0.15);
+}
+
+.verify-panel p {
+    margin: 0 0 0.85rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+}
+
+.dark-theme .verify-panel p { color: #cbd5e1; }
+.light-theme .verify-panel p { color: #475569; }
+
+.verify-panel strong { color: #22c55e; }
+
+.dev-mail-note {
+    margin-top: 0.85rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.22);
+    color: #b45309;
+}
+
+.dark-theme .dev-mail-note { color: #fbbf24; }
+
+.btn-send-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    transition: 0.2s ease;
+}
+
+.btn-send-code:hover {
+    background: rgba(34, 197, 94, 0.18);
+}
+
+.code-input {
+    letter-spacing: 0.25em;
+    font-weight: 700;
+    text-align: center;
 }
 
 .form-group {
@@ -179,7 +271,7 @@ body {
         <div class="page-head">
             <div>
                 <h1>Change Password</h1>
-                <p>Update your admin account password.</p>
+                <p>Verify your email, then update your admin account password.</p>
             </div>
         </div>
 
@@ -189,7 +281,48 @@ body {
                 <div class="alert-error"><?= htmlspecialchars($errorMessage) ?></div>
             <?php endif; ?>
 
+            <?php if ($successMessage !== ''): ?>
+                <div class="alert-success"><?= htmlspecialchars($successMessage) ?></div>
+            <?php endif; ?>
+
+            <div class="verify-panel">
+                <p>
+                    <i class="bi bi-envelope-check"></i>
+                    For security, we will send a 6-digit verification code to
+                    <strong><?= htmlspecialchars($maskedEmail !== '' ? $maskedEmail : 'your email') ?></strong>.
+                </p>
+                <form method="POST" style="margin:0;">
+                    <button type="submit" name="send_code" value="1" class="btn-send-code">
+                        <i class="bi bi-send"></i>
+                        <?= $codeSent ? 'Resend verification code' : 'Send verification code' ?>
+                    </button>
+                </form>
+                <?php if ($mailDevHint !== ''): ?>
+                    <div class="dev-mail-note">
+                        <i class="bi bi-terminal"></i>
+                        <?= htmlspecialchars($mailDevHint) ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
             <form method="POST">
+
+                <div class="form-group">
+                    <label for="verification_code">Email Verification Code</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-shield-check field-icon"></i>
+                        <input type="text"
+                               id="verification_code"
+                               name="verification_code"
+                               class="form-control-custom code-input"
+                               inputmode="numeric"
+                               pattern="\d{6}"
+                               maxlength="6"
+                               placeholder="000000"
+                               autocomplete="one-time-code"
+                               required>
+                    </div>
+                </div>
 
                 <div class="form-group">
                     <label for="current_password">Current Password</label>
@@ -200,7 +333,7 @@ body {
                                name="current_password"
                                class="form-control-custom"
                                placeholder="Enter current password"
-                               autocomplete="current-password"
+                               autocomplete="new-password"
                                required>
                         <i class="bi bi-eye toggle-eye" onclick="togglePassword('current_password', this)"></i>
                     </div>

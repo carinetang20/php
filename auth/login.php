@@ -2,6 +2,7 @@
 session_start();
 include "../db.php";
 require_once '../includes/form_validation.php';
+require_once '../includes/registration_verification.php';
 
 $error = "";
 $success = "";
@@ -12,6 +13,10 @@ if(isset($_GET['registered'])){
 
 if(isset($_GET['reset']) && $_GET['reset'] === 'success'){
     $success = "Password updated successfully! Please login.";
+}
+
+if(isset($_GET['msg']) && $_GET['msg'] === 'session_expired'){
+    $error = "Your session expired after a database update. Please sign in again.";
 }
 
 if(isset($_POST['login'])){
@@ -36,6 +41,12 @@ if(isset($_POST['login'])){
 
         if($user && password_verify($password,$user['password'])){
 
+            if (($user['role'] ?? '') !== 'admin' && (int) ($user['email_verified'] ?? 0) !== 1) {
+                $_SESSION['pending_verification_user_id'] = (int) $user['id'];
+                $error = 'Please verify your email before logging in. '
+                    . '<a href="verify_registration.php?id=' . (int) $user['id'] . '">Enter verification code</a>';
+            } else {
+
             session_regenerate_id(true);
 
             $_SESSION['user_id'] = $user['id'];
@@ -50,6 +61,8 @@ if(isset($_POST['login'])){
             }
 
             exit();
+
+            }
 
         }else{
 

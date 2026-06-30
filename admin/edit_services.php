@@ -7,6 +7,7 @@ requireAdmin();
 
 include '../includes/theme.php';
 include '../includes/admin_service_categories.php';
+include '../includes/service_helpers.php';
 include '../includes/form_validation.php';
 
 $id = isset($_POST['id']) ? (int) $_POST['id'] : (int) ($_GET['id'] ?? 0);
@@ -36,10 +37,26 @@ if (isset($_POST['submit'])) {
         $endtime = $validated['values']['end_time'];
         $slots = (int) $validated['values']['slots_available'];
         $category = $validated['values']['category'];
+
+        $currentStmt = $conn->prepare('SELECT image FROM services WHERE id = ? LIMIT 1');
+        $currentStmt->bind_param('i', $id);
+        $currentStmt->execute();
+        $currentRow = $currentStmt->get_result()->fetch_assoc();
+        $currentImage = $currentRow['image'] ?? 'uploads/default.jpg';
+
+        $imageUpload = uploadServiceImage($_FILES['service_image'] ?? []);
+        if (!$imageUpload['ok']) {
+            $errorMessage = $imageUpload['error'];
+        } else {
+        $image = $imageUpload['path'] !== '' ? $imageUpload['path'] : $currentImage;
+        if (isset($_FILES['service_image']['error']) && $_FILES['service_image']['error'] !== UPLOAD_ERR_NO_FILE) {
+            deleteServiceImageFile($currentImage);
+        }
+
         $stmt = $conn->prepare(
-            'UPDATE services SET title=?, description=?, location=?, event_date=?, start_time=?, end_time=?, slots_available=?, category=? WHERE id=?'
+            'UPDATE services SET title=?, description=?, location=?, event_date=?, start_time=?, end_time=?, slots_available=?, category=?, image=? WHERE id=?'
         );
-        $stmt->bind_param('ssssssisi', $title, $desc, $location, $date, $starttime, $endtime, $slots, $category, $id);
+        $stmt->bind_param('ssssssissi', $title, $desc, $location, $date, $starttime, $endtime, $slots, $category, $image, $id);
 
         if ($stmt->execute()) {
             $_SESSION['success'] = 'Service updated successfully!';
@@ -47,12 +64,17 @@ if (isset($_POST['submit'])) {
             exit();
         }
 
+        if ($image !== $currentImage && $image !== 'uploads/default.jpg') {
+            deleteServiceImageFile($image);
+        }
+
         $errorMessage = 'Could not update service. Please try again.';
+        }
     }
 }
 
 $stmt = $conn->prepare(
-    'SELECT title, description, location, event_date, start_time, end_time, slots_available, category FROM services WHERE id=?'
+    'SELECT title, description, location, event_date, start_time, end_time, slots_available, category, image FROM services WHERE id=?'
 );
 $stmt->bind_param('i', $id);
 $stmt->execute();
@@ -72,6 +94,7 @@ $form = [
     'end_time'        => $_POST['end_time'] ?? substr($row['end_time'], 0, 5),
     'slots_available' => $_POST['slots_available'] ?? $row['slots_available'],
     'category'        => $_POST['category'] ?? $row['category'],
+    'image'           => $row['image'] ?? 'uploads/default.jpg',
 ];
 
 include '../includes/header.php';
@@ -102,7 +125,7 @@ include '../includes/header.php';
 
     <div class="settings-stack">
 
-        <form method="POST" data-cc-validate novalidate>
+        <form method="POST" enctype="multipart/form-data" data-cc-validate novalidate>
             <input type="hidden" name="id" value="<?= $id ?>">
 
             <div class="panel">
@@ -166,6 +189,30 @@ include '../includes/header.php';
                         <?php endforeach; ?>
                     </div>
                     <p class="category-error" id="categoryError">Please select a category.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <i class="bi bi-image"></i>
+                    <h2>Service Image</h2>
+                </div>
+
+                <div class="service-image-upload">
+                    <div class="service-image-preview" id="serviceImagePreview">
+                        <img src="../<?= htmlspecialchars($form['image']) ?>"
+                             alt="Service preview"
+                             id="serviceImagePreviewImg">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="service_image">Replace Image</label>
+                        <input type="file"
+                               id="service_image"
+                               name="service_image"
+                               class="form-control-custom"
+                               accept="image/jpeg,image/png,image/gif,image/webp">
+                        <p class="form-hint">JPG, PNG, GIF, or WEBP · Max 5MB. Leave empty to keep the current image.</p>
+                    </div>
                 </div>
             </div>
 

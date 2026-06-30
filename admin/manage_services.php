@@ -5,6 +5,7 @@ include "../includes/auth.php";
 requireAdmin();
 
 include "../includes/theme.php";
+include "../includes/pagination_helpers.php";
 include "../includes/header.php";
 
 $user_id = $_SESSION['user_id'];
@@ -16,7 +17,9 @@ if (isset($_GET['delete'])) {
     require_once '../includes/service_helpers.php';
 
     if (archiveAndDeleteService($conn, $delete_id)) {
-        $_SESSION['success'] = 'Service deleted successfully.';
+        $_SESSION['success'] = 'Service archived. You can restore it from Recently Deleted.';
+    } else {
+        $_SESSION['error'] = 'Could not delete service. Please try again.';
     }
 
     header('Location: manage_services.php');
@@ -25,8 +28,11 @@ if (isset($_GET['delete'])) {
 
 $search = trim($_GET['search'] ?? '');
 $filter = trim($_GET['filter'] ?? 'all');
+$page   = paginationCurrentPage();
+$perPage = 12;
 $flashMessage = trim($_SESSION['success'] ?? '');
-unset($_SESSION['success']);
+$flashError   = trim($_SESSION['error'] ?? '');
+unset($_SESSION['success'], $_SESSION['error']);
 
 $categoryCounts = ['all' => 0];
 $catResult = $conn->query('SELECT category, COUNT(*) AS cnt FROM services GROUP BY category ORDER BY category');
@@ -42,28 +48,27 @@ if (!in_array($filter, $allowedFilters, true)) {
     $filter = 'all';
 }
 
-function manageServicesUrl(string $filter, string $search = ''): string
+function manageServicesUrl(string $filter, string $search = '', int $page = 1): string
 {
-    $params = ['filter' => $filter];
-    if ($search !== '') {
-        $params['search'] = $search;
-    }
-    return 'manage_services.php?' . http_build_query($params);
+    return paginationUrl('manage_services.php', [
+        'filter' => $filter,
+        'search' => $search,
+    ], $page);
 }
 
-$sql = 'SELECT * FROM services WHERE 1=1';
+$whereSql = ' FROM services WHERE 1=1';
 $params = [];
 $types = '';
 
 if ($filter !== 'all') {
-    $sql .= ' AND category = ?';
+    $whereSql .= ' AND category = ?';
     $params[] = $filter;
     $types .= 's';
 }
 
 if ($search !== '') {
     $like = '%' . $search . '%';
-    $sql .= '
+    $whereSql .= '
         AND (
             LOWER(title) LIKE LOWER(?)
             OR LOWER(description) LIKE LOWER(?)
@@ -75,15 +80,27 @@ if ($search !== '') {
     $types .= 'ssss';
 }
 
-$sql .= ' ORDER BY id ASC';
+$countStmt = $conn->prepare('SELECT COUNT(*)' . $whereSql);
+if ($params !== []) {
+    $countStmt->bind_param($types, ...$params);
+}
+$countStmt->execute();
+$totalFiltered = (int) ($countStmt->get_result()->fetch_row()[0] ?? 0);
+
+$pagination = buildPaginationMeta($totalFiltered, $page, $perPage);
+$page = $pagination['page'];
+
+$sql = 'SELECT *' . $whereSql . ' ORDER BY id ASC LIMIT ? OFFSET ?';
+$dataTypes = $types . 'ii';
+$dataParams = array_merge($params, [$pagination['per_page'], $pagination['offset']]);
 
 $stmt = $conn->prepare($sql);
-if ($params !== []) {
-    $stmt->bind_param($types, ...$params);
-}
+$stmt->bind_param($dataTypes, ...$dataParams);
 $stmt->execute();
 $result = $stmt->get_result();
 $listCount = $result ? $result->num_rows : 0;
+
+$paginationUrlBuilder = static fn (int $targetPage): string => manageServicesUrl($filter, $search, $targetPage);
 
 ?>
 
@@ -134,6 +151,16 @@ body {
     flex-direction: column;
     gap: 12px;
 }
+
+.results-summary {
+    margin: 0;
+    font-size: 0.88rem;
+}
+
+.dark-theme .results-summary { color: #94a3b8; }
+.light-theme .results-summary { color: #64748b; }
+
+.results-summary strong { color: #22c55e; }
 
 .results-section .empty-box {
     width: 100%;
@@ -190,6 +217,12 @@ body {
     background: rgba(34, 197, 94, 0.12);
     border: 1px solid rgba(34, 197, 94, 0.25);
     color: #22c55e;
+}
+
+.flash-msg.error {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.22);
+    color: #ef4444;
 }
 
 .service-card {
@@ -473,6 +506,12 @@ body {
         </div>
     <?php endif; ?>
 
+    <?php if ($flashError !== ''): ?>
+        <div class="flash-msg error" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i><?= htmlspecialchars($flashError) ?>
+        </div>
+    <?php endif; ?>
+
     <div class="results-section">
     <form method="GET" class="search-form standalone-search">
         <input type="hidden" name="filter" value="<?= htmlspecialchars($filter) ?>">
@@ -484,6 +523,13 @@ body {
             <i class="bi bi-search"></i>
         </div>
     </form>
+
+    <?php if ($listCount > 0): ?>
+        <p class="results-summary">
+            Showing <strong><?= (int) $pagination['start_item'] ?>–<?= (int) $pagination['end_item'] ?></strong>
+            of <strong><?= (int) $pagination['total_items'] ?></strong> service<?= $pagination['total_items'] === 1 ? '' : 's' ?>
+        </p>
+    <?php endif; ?>
 
     <?php if ($result && $listCount > 0): ?>
         <div class="cards-grid">
@@ -532,7 +578,10 @@ body {
                         </a>
                         <a href="manage_services.php?delete=<?= (int) $row['id'] ?>"
                            class="btn-action btn-delete"
-                           onclick="return confirm('Delete this service permanently?');">
+                           data-cc-confirm="This service will be archived and removed from active listings."
+                           data-cc-confirm-title="Delete service?"
+                           data-cc-confirm-variant="danger"
+                           data-cc-confirm-btn="Delete">
                             <i class="bi bi-trash"></i>
                             Delete
                         </a>
@@ -540,6 +589,8 @@ body {
                 </article>
             <?php endwhile; ?>
         </div>
+
+        <?php include '../includes/pagination_nav.php'; ?>
 
     <?php else: ?>
         <div class="empty-box <?= $search !== '' ? 'search' : htmlspecialchars($filter) ?>">

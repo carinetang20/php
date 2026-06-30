@@ -12,7 +12,7 @@ $theme = getTheme($conn, $user_id);
 
 $article = [
     'title'     => 'Community Fundraising Success',
-    'date'      => '02 June 2026',
+    'date'      => '02 July 2026',
     'read_mins' => 3,
     'tag'       => 'Fundraising',
     'image'     => '../uploads/communitypic.png',

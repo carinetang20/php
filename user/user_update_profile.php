@@ -441,9 +441,9 @@ body {
 </style>
 </head>
 
-<body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
+<body class="<?= htmlspecialchars(bodyTheme($theme)) ?> app-bg no-sidebar">
 
-<a href="user_profile.php" class="back-btn ms-4 mt-4">
+<a href="user_profile.php" class="back-btn">
     <i class="bi bi-arrow-left"></i>
 </a>
 
@@ -544,6 +544,8 @@ document.getElementById('pictureInput').addEventListener('change', function () {
     reader.readAsDataURL(file);
 });
 </script>
+
+<?php include '../includes/footer.php'; ?>
 
 </body>
 </html>

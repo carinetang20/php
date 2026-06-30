@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <link rel="stylesheet" href="../includes/status_requests.css">
+<link rel="stylesheet" href="../includes/user_request_cards.css">
 </head>
 
 <body class="<?= htmlspecialchars(bodyTheme($theme)) ?>">
@@ -38,9 +39,11 @@
 
     <?php if (count($requests) > 0): ?>
 
-        <div class="requests-list">
+        <div class="ur-list">
             <?php renderStatusRequestCards($requests, $config, $status); ?>
         </div>
+
+        <script src="../includes/request_card_toggle.js" defer></script>
 
     <?php else: ?>
 

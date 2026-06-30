@@ -12,7 +12,7 @@ $theme = getTheme($conn, $user_id);
 
 $article = [
     'title'     => 'Digital Skills Workshop',
-    'date'      => '08 June 2026',
+    'date'      => '08 July 2026',
     'read_mins' => 5,
     'tag'       => 'Digital Skills',
     'image'     => '../uploads/digital_literacy.jpg',
@@ -637,7 +637,7 @@ body {
         </div>
 
         <p>
-            Priority registration is open to those who attended the June event.
+            Priority registration is open to those who attended the July event.
             General registration opens on 1 July 2026.
         </p>
 

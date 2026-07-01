@@ -16,15 +16,40 @@ function ensureRequestNotificationSchema(mysqli $conn): void
             user_id INT NOT NULL,
             request_id INT DEFAULT NULL,
             service_id INT DEFAULT NULL,
-            type ENUM('request_submitted', 'request_approved', 'request_rejected', 'service_reminder') NOT NULL,
+            feedback_id INT DEFAULT NULL,
+            type ENUM(
+                'request_submitted',
+                'request_approved',
+                'request_rejected',
+                'service_reminder',
+                'feedback_reply'
+            ) NOT NULL,
             title VARCHAR(255) NOT NULL,
             message TEXT NOT NULL,
             is_read TINYINT(1) NOT NULL DEFAULT 0,
             created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_user_notifications_user (user_id),
             INDEX idx_user_notifications_read (user_id, is_read),
-            INDEX idx_user_notifications_type (user_id, type)
+            INDEX idx_user_notifications_type (user_id, type),
+            INDEX idx_user_notifications_feedback (feedback_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+    ");
+
+    $feedbackCol = $conn->query("SHOW COLUMNS FROM user_notifications LIKE 'feedback_id'");
+    if ($feedbackCol && $feedbackCol->num_rows === 0) {
+        @$conn->query('ALTER TABLE user_notifications ADD COLUMN feedback_id INT DEFAULT NULL AFTER service_id');
+        @$conn->query('ALTER TABLE user_notifications ADD KEY idx_user_notifications_feedback (feedback_id)');
+    }
+
+    @$conn->query("
+        ALTER TABLE user_notifications
+        MODIFY type ENUM(
+            'request_submitted',
+            'request_approved',
+            'request_rejected',
+            'service_reminder',
+            'feedback_reply'
+        ) NOT NULL
     ");
 
     $conn->query("
@@ -69,21 +94,92 @@ function createUserNotification(
     string $title,
     string $message,
     ?int $requestId = null,
-    ?int $serviceId = null
+    ?int $serviceId = null,
+    ?int $feedbackId = null
 ): void {
     ensureRequestNotificationSchema($conn);
 
-    $allowed = ['request_submitted', 'request_approved', 'request_rejected', 'service_reminder'];
+    $allowed = [
+        'request_submitted',
+        'request_approved',
+        'request_rejected',
+        'service_reminder',
+        'feedback_reply',
+    ];
     if (!in_array($type, $allowed, true)) {
         return;
     }
 
     $stmt = $conn->prepare('
-        INSERT INTO user_notifications (user_id, request_id, service_id, type, title, message, is_read)
-        VALUES (?, ?, ?, ?, ?, ?, 0)
+        INSERT INTO user_notifications (
+            user_id, request_id, service_id, feedback_id, type, title, message, is_read
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, 0)
     ');
-    $stmt->bind_param('iiisss', $userId, $requestId, $serviceId, $type, $title, $message);
+
+    $requestIdVal  = $requestId;
+    $serviceIdVal  = $serviceId;
+    $feedbackIdVal = $feedbackId;
+
+    $stmt->bind_param(
+        'iiiisss',
+        $userId,
+        $requestIdVal,
+        $serviceIdVal,
+        $feedbackIdVal,
+        $type,
+        $title,
+        $message
+    );
+
     $stmt->execute();
+}
+
+function notificationMessagePreview(string $text, int $max = 120): string
+{
+    $text = trim($text);
+    if ($text === '') {
+        return '';
+    }
+
+    if (function_exists('mb_strlen') && mb_strlen($text) > $max) {
+        return mb_substr($text, 0, $max - 3) . '...';
+    }
+
+    if (strlen($text) > $max) {
+        return substr($text, 0, $max - 3) . '...';
+    }
+
+    return $text;
+}
+
+function notifyFeedbackReply(
+    mysqli $conn,
+    int $userId,
+    int $feedbackId,
+    string $feedbackType,
+    string $adminReply
+): void {
+    if ($userId <= 0 || $feedbackId <= 0) {
+        return;
+    }
+
+    $typeLabel = trim($feedbackType) !== '' ? $feedbackType : 'feedback';
+    $preview   = notificationMessagePreview($adminReply, 100);
+    $message   = 'Admin has replied to your ' . $typeLabel . ' feedback.';
+    if ($preview !== '') {
+        $message .= ' "' . $preview . '"';
+    }
+
+    createUserNotification(
+        $conn,
+        $userId,
+        'feedback_reply',
+        'Admin has replied to your feedback',
+        $message,
+        null,
+        null,
+        $feedbackId
+    );
 }
 
 function notifyRequestSubmitted(
@@ -403,13 +499,17 @@ function fetchUserNotifications(mysqli $conn, int $userId, ?string $filter = nul
             n.created_at,
             n.request_id,
             n.service_id,
+            n.feedback_id,
             r.status AS request_status,
             s.title AS service_title,
             s.event_date,
-            s.location
+            s.location,
+            f.type AS feedback_type,
+            f.admin_reply AS feedback_admin_reply
         FROM user_notifications n
         LEFT JOIN requests r ON r.id = n.request_id
         LEFT JOIN services s ON s.id = n.service_id
+        LEFT JOIN feedback f ON f.id = n.feedback_id
         WHERE n.user_id = ?
     ";
 
@@ -424,7 +524,9 @@ function fetchUserNotifications(mysqli $conn, int $userId, ?string $filter = nul
             $params[] = $filter;
             $types .= 's';
         } elseif ($filter === 'updates') {
-            $sql .= " AND n.type IN ('request_submitted', 'request_approved', 'request_rejected')";
+            $sql .= " AND n.type IN ('request_submitted', 'request_approved', 'request_rejected', 'feedback_reply')";
+        } elseif ($filter === 'feedback') {
+            $sql .= " AND n.type = 'feedback_reply'";
         }
     }
 
@@ -498,6 +600,11 @@ function userNotificationCounts(mysqli $conn, int $userId): array
             continue;
         }
 
+        if (($row['type'] ?? '') === 'feedback_reply') {
+            $counts['updates'] += $total;
+            continue;
+        }
+
         $counts['updates'] += $total;
         $status = strtolower(trim((string) ($row['status'] ?? '')));
         if (isset($counts[$status])) {
@@ -549,6 +656,11 @@ function notificationDisplayMeta(string $type, string $requestStatus = ''): arra
             'icon'   => 'bi-alarm-fill',
             'badge'  => 'Reminder',
         ],
+        'feedback_reply' => [
+            'status' => 'feedback',
+            'icon'   => 'bi-chat-left-text-fill',
+            'badge'  => 'Feedback Reply',
+        ],
     ];
 
     if (isset($map[$type])) {
@@ -560,8 +672,14 @@ function notificationDisplayMeta(string $type, string $requestStatus = ''): arra
     return $map['request_' . $status] ?? $map['request_submitted'];
 }
 
-function notificationLinkForType(string $type, string $requestStatus = ''): string
+function notificationLinkForType(string $type, string $requestStatus = '', ?int $feedbackId = null): string
 {
+    if ($type === 'feedback_reply') {
+        return $feedbackId
+            ? 'user_feedback.php?feedback_id=' . $feedbackId
+            : 'user_feedback.php';
+    }
+
     if ($type === 'service_reminder') {
         return 'approved.php';
     }

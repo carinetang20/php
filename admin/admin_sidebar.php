@@ -229,7 +229,13 @@ $theme = $theme ?? 'light';
             Theme
         </a>
 
-        <a href="../auth/logout.php" class="nav-link text-danger">
+        <a href="../auth/logout.php"
+           class="nav-link text-danger"
+           data-cc-confirm="Are you sure you want to log out of your account?"
+           data-cc-confirm-title="Confirm logout?"
+           data-cc-confirm-variant="warning"
+           data-cc-confirm-btn="Logout"
+           data-cc-cancel-btn="Cancel">
             <i class="bi bi-box-arrow-right"></i>
             Logout
         </a>

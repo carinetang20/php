@@ -2,7 +2,7 @@
 -- Safe for fresh install: drops and recreates all tables in dependency order.
 --
 -- ┌─────────────────────────────────────────────────────────────────────┐
--- │ ADMIN ACCOUNT (only seeded user)                                    │
+-- │ ADMIN ACCOUNT                                                       │
 -- │   Email:    carinetang20@gmail.com                                  │
 -- │   Password: admin123                                                │
 -- │   Role:     admin                                                   │
@@ -10,13 +10,23 @@
 -- ├─────────────────────────────────────────────────────────────────────┤
 -- │ system_settings.admin_email = carinetang20@gmail.com                │
 -- │ (used for verification codes and system notifications)              │
+-- ├─────────────────────────────────────────────────────────────────────┤
+-- │ DEMO USER ACCOUNT (sample volunteer)                                │
+-- │   Email:    sdg3goodhealth0@gmail.com                               │
+-- │   Password: user123                                                 │
+-- │   Role:     user                                                    │
+-- │   Name:     SDG Health                                              │
+-- ├─────────────────────────────────────────────────────────────────────┤
+-- │ Seeded: 3 service requests, 2 feedback items, notifications         │
 -- └─────────────────────────────────────────────────────────────────────┘
 --
 -- After import: log in at /auth/login.php, then log out and back in if
 -- you had an old session from a previous database version.
 --
--- Regular user accounts are not seeded — register through the app.
+-- Demo user sdg3goodhealth0@gmail.com is seeded with sample requests,
+-- feedback, and notifications. Other users register through the app.
 -- Deleted services are archived in deleted_services and can be restored by admin.
+-- User notifications include feedback replies when an admin responds to feedback.
 
 CREATE DATABASE IF NOT EXISTS communityconnect
   CHARACTER SET utf8mb4
@@ -240,9 +250,10 @@ CREATE TABLE `users` (
 
 
 
--- Single admin account — login and notification email are the same address.
+-- Admin + demo user accounts.
 INSERT INTO `users` (`id`, `email`, `email_verified`, `dateOfBirth`, `password`, `role`, `profile_picture`, `firstName`, `lastName`, `phone`, `gender`, `address`, `occupation`, `theme`) VALUES
-(1, 'carinetang20@gmail.com', 1, '1990-01-01', '$2y$10$T9SKe0/sGVoc70o/QpexHOi4sg4QtmEIk9Zu8x2J09YYFr4YKpaj2', 'admin', NULL, 'Carine', 'Tang', '012-3452323', NULL, '78, Jalan Bunga 24/5, Taman Pink', NULL, 'dark');
+(1, 'carinetang20@gmail.com', 1, '1990-01-01', '$2y$10$T9SKe0/sGVoc70o/QpexHOi4sg4QtmEIk9Zu8x2J09YYFr4YKpaj2', 'admin', NULL, 'Carine', 'Tang', '012-3452323', NULL, '78, Jalan Bunga 24/5, Taman Pink', NULL, 'dark'),
+(2, 'sdg3goodhealth0@gmail.com', 1, '1998-05-15', '$2y$10$WSqibHjPzXBbDDDiZxgRR.jCqCHZHht9RnHVkU231aajSewO4Qh66', 'user', NULL, 'SDG', 'Health', '012-9876543', 'Male', '12, Jalan Harmoni, Petaling Jaya', 'Student', 'light');
 
 
 
@@ -267,7 +278,12 @@ CREATE TABLE `user_settings` (
 
 
 INSERT INTO `user_settings` (`id`, `user_id`, `setting_group`, `setting_key`, `setting_value`) VALUES
-(1, 1, 'appearance', 'theme', 'dark');
+(1, 1, 'appearance', 'theme', 'dark'),
+(2, 2, 'appearance', 'theme', 'light'),
+(3, 2, 'notifications', 'service_updates', '1'),
+(4, 2, 'notifications', 'request_updates', '1'),
+(5, 2, 'notifications', 'service_reminders', '1'),
+(6, 2, 'notifications', 'reminder_days', '3');
 
 
 
@@ -301,7 +317,8 @@ CREATE TABLE `user_notifications` (
   `user_id` int(11) NOT NULL,
   `request_id` int(11) DEFAULT NULL,
   `service_id` int(11) DEFAULT NULL,
-  `type` enum('request_submitted','request_approved','request_rejected','service_reminder') NOT NULL,
+  `feedback_id` int(11) DEFAULT NULL,
+  `type` enum('request_submitted','request_approved','request_rejected','service_reminder','feedback_reply') NOT NULL,
   `title` varchar(255) NOT NULL,
   `message` text NOT NULL,
   `is_read` tinyint(1) NOT NULL DEFAULT 0,
@@ -317,6 +334,27 @@ CREATE TABLE `service_reminder_log` (
   `days_before` int(11) NOT NULL,
   `reminded_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+
+INSERT INTO `requests` (`id`, `user_id`, `service_id`, `status`, `firstName`, `lastName`, `email`, `phone`, `pax`, `gender`, `age`, `address`, `emergency_contact`, `occupation`, `approved_at`, `rejected_at`, `service_title`, `created_at`) VALUES
+(1, 2, 1, 'pending', 'SDG', 'Health', 'sdg3goodhealth0@gmail.com', '012-9876543', 1, 'Male', 22, '12, Jalan Harmoni, Petaling Jaya', 'Ahmad Ali', 'Student', NULL, NULL, 'Beach Cleanup', '2026-06-01 10:00:00'),
+(2, 2, 3, 'approved', 'SDG', 'Health', 'sdg3goodhealth0@gmail.com', '012-9876543', 1, 'Male', 22, '12, Jalan Harmoni, Petaling Jaya', 'Ahmad Ali', 'Student', '2026-06-10 14:30:00', NULL, 'Tree Planting Campaign', '2026-06-05 09:30:00'),
+(3, 2, 4, 'rejected', 'SDG', 'Health', 'sdg3goodhealth0@gmail.com', '012-9876543', 1, 'Male', 22, '12, Jalan Harmoni, Petaling Jaya', 'Ahmad Ali', 'Student', NULL, '2026-06-08 09:15:00', 'Blood Donation', '2026-06-03 11:20:00');
+
+
+
+INSERT INTO `feedback` (`id`, `user_id`, `message`, `created_at`, `type`, `rating`, `admin_reply`, `replied_at`) VALUES
+(1, 2, 'The join service form is very clear and easy to use. Thank you for making volunteering accessible!', '2026-06-12 11:00:00', 'Suggestion', 5.0, 'Thank you for your feedback! We are glad the experience was smooth.', '2026-06-13 10:00:00'),
+(2, 2, 'Would love to see more health-related volunteer programmes in the Petaling Jaya area.', '2026-06-15 16:00:00', 'Suggestion', 4.0, NULL, NULL);
+
+
+
+INSERT INTO `user_notifications` (`id`, `user_id`, `request_id`, `service_id`, `feedback_id`, `type`, `title`, `message`, `is_read`, `created_at`) VALUES
+(1, 2, 1, 1, NULL, 'request_submitted', 'Application Submitted', 'Your application for "Beach Cleanup" was submitted and is pending review.', 0, '2026-06-01 10:00:00'),
+(2, 2, 2, 3, NULL, 'request_approved', 'Application Approved', 'Your application for "Tree Planting Campaign" has been approved!', 0, '2026-06-10 14:30:00'),
+(3, 2, 3, 4, NULL, 'request_rejected', 'Application Not Approved', 'Your application for "Blood Donation" was not approved this time.', 0, '2026-06-08 09:15:00'),
+(4, 2, NULL, NULL, 1, 'feedback_reply', 'Admin has replied to your feedback', 'Admin has replied to your Suggestion feedback. "Thank you for your feedback! We are glad the experience was smooth."', 0, '2026-06-13 10:00:00');
 
 
 
@@ -369,7 +407,8 @@ ALTER TABLE `user_notifications`
   ADD KEY `idx_user_notifications_read` (`user_id`,`is_read`),
   ADD KEY `idx_user_notifications_type` (`user_id`,`type`),
   ADD KEY `idx_user_notifications_request` (`request_id`),
-  ADD KEY `idx_user_notifications_service` (`service_id`);
+  ADD KEY `idx_user_notifications_service` (`service_id`),
+  ADD KEY `idx_user_notifications_feedback` (`feedback_id`);
 
 ALTER TABLE `service_reminder_log`
   ADD PRIMARY KEY (`id`),
@@ -377,16 +416,16 @@ ALTER TABLE `service_reminder_log`
   ADD KEY `idx_service_reminder_request` (`request_id`);
 
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 ALTER TABLE `services`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=40;
 
 ALTER TABLE `requests`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 ALTER TABLE `feedback`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 ALTER TABLE `admin_notifications`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
@@ -401,7 +440,7 @@ ALTER TABLE `system_settings`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 ALTER TABLE `user_settings`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 ALTER TABLE `registration_verifications`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
@@ -410,7 +449,7 @@ ALTER TABLE `password_change_verifications`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `user_notifications`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 ALTER TABLE `service_reminder_log`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
@@ -434,7 +473,8 @@ ALTER TABLE `password_change_verifications`
 ALTER TABLE `user_notifications`
   ADD CONSTRAINT `fk_user_notifications_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_user_notifications_request` FOREIGN KEY (`request_id`) REFERENCES `requests` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_user_notifications_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_user_notifications_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_user_notifications_feedback` FOREIGN KEY (`feedback_id`) REFERENCES `feedback` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 ALTER TABLE `service_reminder_log`
   ADD CONSTRAINT `fk_service_reminder_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,

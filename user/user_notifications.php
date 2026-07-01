@@ -15,7 +15,7 @@ $theme = getTheme($conn, $user_id);
 if (isset($_GET['mark_read'])) {
     $notificationId = (int) $_GET['mark_read'];
     $notifStmt = $conn->prepare('
-        SELECT n.type, r.status AS request_status
+        SELECT n.type, n.feedback_id, r.status AS request_status
         FROM user_notifications n
         LEFT JOIN requests r ON r.id = n.request_id
         WHERE n.id = ? AND n.user_id = ?
@@ -28,7 +28,11 @@ if (isset($_GET['mark_read'])) {
     markNotificationRead($conn, $user_id, $notificationId);
 
     $redirect = $notifRow
-        ? notificationLinkForType((string) $notifRow['type'], (string) ($notifRow['request_status'] ?? ''))
+        ? notificationLinkForType(
+            (string) $notifRow['type'],
+            (string) ($notifRow['request_status'] ?? ''),
+            isset($notifRow['feedback_id']) ? (int) $notifRow['feedback_id'] : null
+        )
         : 'user_notifications.php';
 
     header('Location: ' . $redirect);
@@ -290,6 +294,11 @@ body {
     color: #ef4444;
 }
 
+.notif-item.feedback .notif-icon {
+    background: rgba(59, 130, 246, 0.12);
+    color: #3b82f6;
+}
+
 .notif-icon {
     width: 44px;
     height: 44px;
@@ -341,6 +350,11 @@ body {
 .notif-item.rejected .notif-badge {
     background: rgba(239, 68, 68, 0.12);
     color: #ef4444;
+}
+
+.notif-item.feedback .notif-badge {
+    background: rgba(59, 130, 246, 0.12);
+    color: #3b82f6;
 }
 
 .notif-message {

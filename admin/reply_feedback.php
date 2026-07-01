@@ -3,6 +3,7 @@ session_start();
 include "../db.php";
 include "../includes/auth.php";
 requireAdmin();
+require_once "../includes/request_notifications.php";
 
 include "../includes/theme.php";
 include "../includes/header.php";
@@ -41,6 +42,21 @@ if (isset($_POST['reply_btn'])) {
         $stmt->bind_param('si', $admin_reply, $feedback_id);
 
         if ($stmt->execute()) {
+            $ownerStmt = $conn->prepare('SELECT user_id, type FROM feedback WHERE id = ? LIMIT 1');
+            $ownerStmt->bind_param('i', $feedback_id);
+            $ownerStmt->execute();
+            $ownerRow = $ownerStmt->get_result()->fetch_assoc();
+
+            if ($ownerRow) {
+                notifyFeedbackReply(
+                    $conn,
+                    (int) $ownerRow['user_id'],
+                    $feedback_id,
+                    (string) ($ownerRow['type'] ?? 'Feedback'),
+                    $admin_reply
+                );
+            }
+
             $_SESSION['success'] = 'Reply sent successfully.';
             header('Location: view_feedback.php?filter=replied');
             exit();

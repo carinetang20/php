@@ -52,6 +52,14 @@ $helpTopics = [
         'tags'  => 'feedback support help issue report',
     ],
     [
+        'icon'  => 'bi-hand-index',
+        'title' => 'SignBridge Interpreter',
+        'text'  => 'Use the two-way sign assistant: camera signs become speech, and typed or spoken replies become signed avatar animations.',
+        'link'  => 'signbridge.php',
+        'label' => 'Open SignBridge',
+        'tags'  => 'sign language interpreter accessibility deaf bim avatar speech',
+    ],
+    [
         'icon'  => 'bi-journal-text',
         'title' => 'Community Guidelines',
         'text'  => 'Understand the rules and expectations for participating in community programmes.',

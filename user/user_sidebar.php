@@ -204,6 +204,14 @@ $theme = $theme ?? 'light';
         </li>
 
         <li>
+            <a href="signbridge.php"
+               class="nav-link <?= $current_page === 'signbridge.php' ? 'active' : '' ?>">
+                <i class="bi bi-hand-index"></i>
+                SignBridge
+            </a>
+        </li>
+
+        <li>
             <a href="user_profile.php"
                class="nav-link <?= $current_page === 'user_profile.php' ? 'active' : '' ?>">
                 <i class="bi bi-person"></i>

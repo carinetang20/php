@@ -35,6 +35,7 @@ $sections = [
             'Keyboard-accessible navigation where possible.',
             'High-contrast design elements for improved visibility.',
             'Meaningful labels for forms and interactive elements.',
+            'SignBridge two-way interpreter: sign to speech, and speech or text to a signing avatar.',
         ],
     ],
     [
@@ -58,9 +59,19 @@ $sections = [
         ],
     ],
     [
+        'category' => 'features',
+        'icon'     => 'bi-hand-index',
+        'num'      => 5,
+        'title'    => 'SignBridge Interpreter',
+        'paragraphs' => [
+            'SignBridge is a bidirectional communication assistant for Deaf and hearing users. Sign into the camera to build a sentence that is shown as text and read aloud, or type or speak a reply to see a signer avatar perform the signs.',
+            'The interpreter uses on-device hand landmark detection, confidence scoring, and optional personalised calibration. It is designed for a community vocabulary (greetings, help, directions, food, library, and similar everyday phrases), not unrestricted Malaysian Sign Language translation.',
+        ],
+    ],
+    [
         'category' => 'improvement',
         'icon'     => 'bi-tools',
-        'num'      => 5,
+        'num'      => 6,
         'title'    => 'Continuous Improvement',
         'paragraphs' => [
             'Accessibility is an ongoing effort. We regularly review our platform and identify opportunities to improve accessibility, usability, and compatibility with assistive technologies.',
@@ -70,7 +81,7 @@ $sections = [
     [
         'category' => 'feedback',
         'icon'     => 'bi-chat-dots',
-        'num'      => 6,
+        'num'      => 7,
         'title'    => 'Feedback and Assistance',
         'paragraphs' => [
             'If you encounter any accessibility barriers while using Community Connect, or if you have suggestions on how we can improve accessibility, please contact our support team.',
@@ -687,6 +698,9 @@ body {
         </p>
         <a href="contact_us.php" class="btn-a11y">
             <i class="bi bi-envelope"></i> Report an Issue
+        </a>
+        <a href="signbridge.php" class="btn-a11y outline">
+            <i class="bi bi-hand-index"></i> Open SignBridge
         </a>
         <a href="user_feedback.php" class="btn-a11y outline">
             <i class="bi bi-chat-dots"></i> Send Feedback

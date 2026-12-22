@@ -907,6 +907,9 @@ $sdgFocusAreas = [
                     <a href="user_feedback.php" class="btn-sdg-outline">
                         <i class="bi bi-chat-dots"></i> Give Feedback
                     </a>
+                    <a href="signbridge.php" class="btn-sdg-outline">
+                        <i class="bi bi-hand-index"></i> SignBridge
+                    </a>
                 </div>
             </div>
             <div class="sdg-emblem" aria-hidden="true">

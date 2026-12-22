@@ -55,6 +55,12 @@ $faqs = [
     ],
     [
         'category' => 'support',
+        'icon'     => 'bi-hand-index',
+        'q'        => 'What is SignBridge?',
+        'a'        => 'SignBridge is Community Connect’s two-way sign-language assistant. Open it from the sidebar. Use Sign → Speech to interpret webcam signs into text and voice, or Speech → Sign to type or speak a message and watch the avatar sign it back. You can also calibrate the recogniser to your signing style.',
+    ],
+    [
+        'category' => 'support',
         'icon'     => 'bi-chat-dots',
         'q'        => 'How do I contact support?',
         'a'        => 'Visit the Contact Us page or the Support Centre to get help. You can also send feedback directly through the Feedback page in your profile area.',

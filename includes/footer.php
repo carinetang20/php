@@ -237,6 +237,7 @@ body {
                     <a href="<?= htmlspecialchars(footerLink('support_centre.php')) ?>">Support Centre</a>
                     <a href="<?= htmlspecialchars(footerLink('faq.php')) ?>">FAQs</a>
                     <a href="<?= htmlspecialchars(footerLink('community_guidelines.php')) ?>">Guidelines</a>
+                    <a href="<?= htmlspecialchars(footerLink('signbridge.php')) ?>">SignBridge</a>
                 </div>
 
                 <div class="site-footer-col">

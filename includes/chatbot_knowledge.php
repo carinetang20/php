@@ -11,6 +11,7 @@ function getChatbotQuickPrompts(): array
         'What is the status of my requests?',
         'What programmes are available?',
         'How can I donate?',
+        'What is SignBridge?',
     ];
 }
 
@@ -27,6 +28,7 @@ function getChatbotFaqEntries(): array
         ['q' => 'How do I donate?', 'a' => 'Go to Donate, submit your pledge, and follow the offline payment instructions.'],
         ['q' => 'Update profile?', 'a' => 'Profile → Edit Profile, Change Password, or Update Photo.'],
         ['q' => 'Contact support?', 'a' => 'Use Contact Us, Support Centre, or the Feedback page.'],
+        ['q' => 'What is SignBridge?', 'a' => 'SignBridge is a two-way sign-language interpreter. Open SignBridge from the sidebar: sign into the camera for text and speech, or type/speak to see the avatar sign back.'],
     ];
 }
 
@@ -34,7 +36,8 @@ function getChatbotPlatformOverview(): string
 {
     return <<<'TEXT'
 Community Connect is a Malaysian volunteering platform (UN SDG 11).
-Pages: Dashboard, Services, My Requests, Profile, Donate, Events Calendar, FAQ, Support Centre, Contact Us.
+Pages: Dashboard, Services, My Requests, SignBridge, Profile, Donate, Events Calendar, FAQ, Support Centre, Contact Us.
+SignBridge: bidirectional sign interpreter (webcam sign → text/speech, speech/text → signing avatar), with confidence clarification and optional calibration.
 Flow: browse service → join → admin approves/rejects → notifications update.
 Categories: Cleaning, Health, Education, Workshop, Food Aid, Environment, Social Welfare, Donation, Arts & Culture.
 TEXT;
@@ -67,6 +70,9 @@ function getChatbotPageLinks(): array
         'Change Password' => 'user_change_password.php',
         'Settings'        => 'user_settings.php',
         'Guidelines'      => 'community_guidelines.php',
+        'SignBridge'      => 'signbridge.php',
+        'Sign Language'   => 'signbridge.php',
+        'Interpreter'     => 'signbridge.php',
         'Community News'  => 'community_news.php',
     ];
 }
